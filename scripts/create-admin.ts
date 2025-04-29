@@ -4,13 +4,13 @@ const { hash } = require('bcryptjs')
 const prisma = new PrismaClient()
 
 async function main() {
-  const password = 'admin123' // You should change this password
+  const password = 'cjdWalker0376' // You should change this password
   const hashedPassword = await hash(password, 12)
 
   const admin = await prisma.user.create({
     data: {
-      email: 'admin@homebase.dev',
-      name: 'Admin User',
+      email: 'cjd@chrisjdavis.org',
+      name: 'Chris J. Davis',
       password: hashedPassword,
       role: 'ADMIN',
     },

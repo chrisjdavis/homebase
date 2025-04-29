@@ -8,6 +8,7 @@ interface User {
   id: string;
   email: string;
   name: string;
+  role: string;
 }
 
 export const authConfig: NextAuthOptions = {
@@ -41,6 +42,7 @@ export const authConfig: NextAuthOptions = {
           id: user.id,
           email: user.email,
           name: user.name,
+          role: user.role,
         };
       },
     }),
@@ -56,12 +58,14 @@ export const authConfig: NextAuthOptions = {
     async jwt({ token, user }) {
       if (user) {
         token.id = (user as User).id;
+        token.role = (user as User).role;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string;
+        (session.user as any).role = token.role;
       }
       return session;
     },
