@@ -9,8 +9,11 @@ export function QueryProvider({ children }: { children: ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 60 * 1000, // 1 minute
-            refetchOnWindowFocus: false,
+            staleTime: 0, // Consider all data stale immediately
+            gcTime: 0, // Disable garbage collection (caching)
+            refetchOnWindowFocus: true, // Refetch when window gains focus
+            refetchOnMount: true, // Refetch when component mounts
+            retry: 0, // Don't retry failed requests
           },
         },
       })

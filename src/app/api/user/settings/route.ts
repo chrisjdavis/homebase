@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server"
-import { auth } from "@/auth"
+import { getServerSession } from "next-auth"
 import { db } from "@/lib/db"
 import { hash, compare } from "bcrypt"
 import { uploadImage } from "@/lib/uploadImage"
+import { authConfig } from "@/auth.config"
 
 export async function PATCH(request: Request) {
   try {
-    const session = await auth()
+    const session = await getServerSession(authConfig)
 
     if (!session?.user) {
       return new NextResponse("Unauthorized", { status: 401 })
@@ -15,9 +16,19 @@ export async function PATCH(request: Request) {
     const formData = await request.formData()
     const name = formData.get("name") as string
     const email = formData.get("email") as string
-    const currentPassword = formData.get("currentPassword") as string
-    const newPassword = formData.get("newPassword") as string
+    const currentPassword = formData.get("currentPassword") as string | null
+    const newPassword = formData.get("newPassword") as string | null
     const avatar = formData.get("avatar") as File | null
+    const removeAvatar = formData.get("removeAvatar") === "true"
+
+    console.log('Received form data:', {
+      name,
+      email,
+      hasCurrentPassword: !!currentPassword,
+      hasNewPassword: !!newPassword,
+      hasAvatar: !!avatar,
+      removeAvatar,
+    })
 
     // Get current user
     const user = await db.user.findUnique({
@@ -44,7 +55,7 @@ export async function PATCH(request: Request) {
       }
     }
 
-    // Handle password change
+    // Handle password change only if both passwords are provided
     let hashedPassword: string | undefined
     if (newPassword && currentPassword) {
       const isValidPassword = await compare(currentPassword, user.password)
@@ -54,10 +65,21 @@ export async function PATCH(request: Request) {
       hashedPassword = await hash(newPassword, 12)
     }
 
-    // Handle avatar upload
-    let avatarUrl: string | undefined
-    if (avatar) {
-      avatarUrl = await uploadImage(avatar)
+    // Handle avatar upload or removal
+    let imageUpdate = {}
+    if (removeAvatar) {
+      console.log('Removing avatar')
+      imageUpdate = { image: null }
+    } else if (avatar) {
+      console.log('Uploading avatar:', avatar.name, avatar.type, avatar.size)
+      try {
+        const avatarUrl = await uploadImage(avatar)
+        console.log('Avatar uploaded successfully:', avatarUrl)
+        imageUpdate = { image: avatarUrl }
+      } catch (error) {
+        console.error('Error uploading avatar:', error)
+        return new NextResponse("Failed to upload avatar", { status: 500 })
+      }
     }
 
     // Update user
@@ -67,8 +89,15 @@ export async function PATCH(request: Request) {
         name,
         email,
         ...(hashedPassword && { password: hashedPassword }),
-        ...(avatarUrl && { image: avatarUrl }),
+        ...imageUpdate,
       },
+    })
+
+    console.log('User updated successfully:', {
+      id: updatedUser.id,
+      name: updatedUser.name,
+      email: updatedUser.email,
+      image: updatedUser.image,
     })
 
     return NextResponse.json({

@@ -8,14 +8,12 @@ interface ProjectPageProps {
   };
 }
 
-export default async function ProjectPage({ params }: ProjectPageProps) {
-  if (!params.id) {
-    notFound();
-  }
-
+export default async function ProjectPage(props: ProjectPageProps) {
+  const projectId = props.params.id;
+  
   const project = await db.project.findUnique({
     where: { 
-      id: params.id 
+      id: projectId 
     },
     include: {
       owner: true,
@@ -24,6 +22,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           assignee: true,
         },
       },
+      tasks: true,
     },
   });
 

@@ -18,35 +18,46 @@ import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
 import { AvatarUpload } from "@/components/ui/avatar-upload"
 import { User } from "next-auth"
+import { useSession } from "next-auth/react"
 
 const userSettingsSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email address"),
-  currentPassword: z.string().optional(),
-  newPassword: z.string().min(6, "Password must be at least 6 characters").optional(),
-  confirmPassword: z.string().optional(),
-  avatar: z.any().optional(), // We'll validate this on the server
-}).refine((data) => {
-  // If either password field is filled, both must be filled
-  if (data.newPassword || data.confirmPassword) {
-    return data.newPassword === data.confirmPassword;
-  }
-  return true;
-}, {
-  message: "Passwords do not match",
-  path: ["confirmPassword"],
-}).refine((data) => {
-  // If new password is provided, current password is required
-  if (data.newPassword) {
-    return !!data.currentPassword;
-  }
-  return true;
-}, {
-  message: "Current password is required to set a new password",
-  path: ["currentPassword"],
-});
+  currentPassword: z.string().min(1, "Current password is required").optional().or(z.literal("")),
+  newPassword: z.string().min(6, "Password must be at least 6 characters").optional().or(z.literal("")),
+  confirmPassword: z.string().optional().or(z.literal("")),
+  avatar: z.any().optional(),
+}).superRefine((data, ctx) => {
+  // Only validate passwords if any password field is filled
+  if (data.newPassword || data.currentPassword || data.confirmPassword) {
+    // If new password is provided, require current password
+    if (data.newPassword && !data.currentPassword) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Current password is required to set a new password",
+        path: ["currentPassword"],
+      });
+    }
 
-type UserSettingsValues = z.infer<typeof userSettingsSchema>
+    // If new password is provided, require confirmation
+    if (data.newPassword && data.newPassword !== data.confirmPassword) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Passwords do not match",
+        path: ["confirmPassword"],
+      });
+    }
+
+    // If confirmation is provided but no new password
+    if (data.confirmPassword && !data.newPassword) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Please enter a new password",
+        path: ["newPassword"],
+      });
+    }
+  }
+});
 
 interface UserSettingsFormProps {
   user: User
@@ -55,8 +66,10 @@ interface UserSettingsFormProps {
 export function UserSettingsForm({ user }: UserSettingsFormProps) {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
+  const [removeAvatar, setRemoveAvatar] = useState(false)
+  const { update } = useSession()
 
-  const form = useForm<UserSettingsValues>({
+  const form = useForm<z.infer<typeof userSettingsSchema>>({
     resolver: zodResolver(userSettingsSchema),
     defaultValues: {
       name: user.name || "",
@@ -68,12 +81,14 @@ export function UserSettingsForm({ user }: UserSettingsFormProps) {
     },
   })
 
-  async function onSubmit(data: UserSettingsValues) {
+  async function onSubmit(data: z.infer<typeof userSettingsSchema>) {
     setIsLoading(true)
     try {
       const formData = new FormData()
       formData.append("name", data.name)
       formData.append("email", data.email)
+      formData.append("removeAvatar", removeAvatar.toString())
+      
       if (data.currentPassword) {
         formData.append("currentPassword", data.currentPassword)
       }
@@ -90,13 +105,25 @@ export function UserSettingsForm({ user }: UserSettingsFormProps) {
       })
 
       if (!response.ok) {
-        throw new Error("Failed to update settings")
+        const error = await response.text()
+        throw new Error(error || "Failed to update settings")
       }
 
-      toast.success("Settings updated successfully")
+      const result = await response.json()
+
+      // Update the session with the new user data
+      await update({
+        ...result.user,
+        expires: undefined,
+      })
+
+      // Force a client-side navigation to refresh the page
       router.refresh()
+
+      toast.success("Settings updated successfully")
       
-      // Clear password fields
+      // Reset form state
+      setRemoveAvatar(false)
       form.reset({
         ...data,
         currentPassword: "",
@@ -105,7 +132,7 @@ export function UserSettingsForm({ user }: UserSettingsFormProps) {
       })
     } catch (error) {
       console.error(error)
-      toast.error("Failed to update settings")
+      toast.error(error instanceof Error ? error.message : "Failed to update settings")
     } finally {
       setIsLoading(false)
     }
@@ -124,7 +151,8 @@ export function UserSettingsForm({ user }: UserSettingsFormProps) {
                 <AvatarUpload
                   value={value}
                   onChange={onChange}
-                  currentImage={user.image}
+                  currentImage={!removeAvatar ? user.image : null}
+                  onRemove={() => setRemoveAvatar(true)}
                 />
               </FormControl>
               <FormMessage />

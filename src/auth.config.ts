@@ -9,6 +9,7 @@ interface User {
   email: string;
   name: string;
   role: string;
+  image?: string | null;
 }
 
 export const authConfig: NextAuthOptions = {
@@ -43,6 +44,7 @@ export const authConfig: NextAuthOptions = {
           email: user.email,
           name: user.name,
           role: user.role,
+          image: user.image,
         };
       },
     }),
@@ -53,12 +55,19 @@ export const authConfig: NextAuthOptions = {
   session: {
     strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60, // 30 days
+    updateAge: 0, // Update session immediately
   },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
+      if (trigger === "update") {
+        // Return the new session data directly
+        return { ...token, ...session }
+      }
+      
       if (user) {
         token.id = (user as User).id;
         token.role = (user as User).role;
+        token.picture = (user as User).image;
       }
       return token;
     },
@@ -66,6 +75,7 @@ export const authConfig: NextAuthOptions = {
       if (session.user) {
         session.user.id = token.id as string;
         (session.user as any).role = token.role;
+        session.user.image = token.picture as string | null;
       }
       return session;
     },

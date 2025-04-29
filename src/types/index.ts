@@ -27,6 +27,20 @@ export type ProjectWithOwner = Project & {
   issues: IssueWithAssignee[];
 };
 
-export type TaskStatus = "OPEN" | "IN_PROGRESS" | "DONE";
-export type TaskPriority = "LOW" | "MEDIUM" | "HIGH";
-export type TaskType = "BUG" | "STORY" | "TASK"; 
+export enum TaskStatus {
+  OPEN = "OPEN",
+  IN_PROGRESS = "IN_PROGRESS",
+  DONE = "DONE"
+}
+
+export enum TaskPriority {
+  LOW = "LOW",
+  MEDIUM = "MEDIUM",
+  HIGH = "HIGH"
+}
+
+export enum TaskType {
+  BUG = "BUG",
+  STORY = "STORY",
+  TASK = "TASK"
+} 

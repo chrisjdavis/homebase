@@ -1,99 +1,114 @@
 "use client";
 
 import { useDraggable } from "@dnd-kit/core";
-import { CSS } from "@dnd-kit/utilities";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { TaskStatus, TaskPriority, TaskType } from "@/types";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { MessageSquare, Calendar, GripVertical, Bug, BookOpen, ListTodo } from "lucide-react";
-import { IssueWithAssignee, TaskPriority, TaskType } from "@/types";
+import { Card, CardContent } from "@/components/ui/card";
+import { useEffect, useState } from "react";
 
 interface TaskCardProps {
-  task: IssueWithAssignee;
+  task: {
+    id: string;
+    title: string;
+    description: string | null;
+    status: TaskStatus;
+    priority: TaskPriority;
+    type: TaskType;
+    projectId: string;
+    createdAt: Date;
+    updatedAt: Date;
+  };
 }
 
-const priorityColors: Record<TaskPriority, string> = {
-  LOW: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
-  MEDIUM: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
-  HIGH: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
-};
-
-const typeIcons: Record<TaskType, typeof Bug | typeof BookOpen | typeof ListTodo> = {
-  BUG: Bug,
-  STORY: BookOpen,
-  TASK: ListTodo,
-};
-
 export function TaskCard({ task }: TaskCardProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: task.id,
-    data: task,
+    data: {
+      task,
+    },
   });
 
-  const style = {
-    transform: CSS.Transform.toString(transform),
-  };
+  const style = transform
+    ? {
+        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
+      }
+    : undefined;
 
-  const TypeIcon = task.type ? typeIcons[task.type as TaskType] : ListTodo;
+  if (!mounted) {
+    return (
+      <Card className="rounded-lg border bg-card text-card-foreground shadow-sm">
+        <CardContent className="p-4">
+          <div className="flex items-start justify-between">
+            <div className="space-y-1">
+              <h4 className="font-medium">{task.title}</h4>
+              {task.description && (
+                <p className="text-sm text-muted-foreground line-clamp-2">
+                  {task.description}
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            <Badge variant="outline">{task.type}</Badge>
+            <Badge
+              variant="outline"
+              className={cn(
+                task.priority === TaskPriority.HIGH && "bg-red-100 text-red-700",
+                task.priority === TaskPriority.MEDIUM && "bg-yellow-100 text-yellow-700",
+                task.priority === TaskPriority.LOW && "bg-green-100 text-green-700"
+              )}
+            >
+              {task.priority}
+            </Badge>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
-    <div
+    <Card
       ref={setNodeRef}
       style={style}
-      className={`bg-card rounded-lg p-4 shadow-sm border ${
-        isDragging ? "opacity-50" : ""
-      }`}
       {...attributes}
+      {...listeners}
+      className={cn(
+        "cursor-move hover:shadow-md transition-shadow",
+        isDragging && "opacity-50"
+      )}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex-1">
-          <div className="flex items-center gap-2 mb-2">
-            <TypeIcon className="h-4 w-4 text-muted-foreground" />
+      <CardContent className="p-4">
+        <div className="flex items-start justify-between">
+          <div className="space-y-1">
             <h4 className="font-medium">{task.title}</h4>
+            {task.description && (
+              <p className="text-sm text-muted-foreground line-clamp-2">
+                {task.description}
+              </p>
+            )}
           </div>
-          {task.description && (
-            <p className="text-sm text-muted-foreground line-clamp-2">
-              {task.description}
-            </p>
-          )}
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className={priorityColors[task.priority as TaskPriority]}>
-            {task.priority.toLowerCase()}
-          </Badge>
-          <div
-            {...listeners}
-            className="cursor-grab active:cursor-grabbing p-1 hover:bg-muted rounded"
+        <div className="mt-3 flex items-center gap-2">
+          <Badge variant="outline">{task.type}</Badge>
+          <Badge
+            variant="outline"
+            className={cn(
+              task.priority === TaskPriority.HIGH && "bg-red-100 text-red-700",
+              task.priority === TaskPriority.MEDIUM && "bg-yellow-100 text-yellow-700",
+              task.priority === TaskPriority.LOW && "bg-green-100 text-green-700"
+            )}
           >
-            <GripVertical className="h-4 w-4 text-muted-foreground" />
-          </div>
+            {task.priority}
+          </Badge>
         </div>
-      </div>
-
-      <div className="mt-4 flex items-center justify-between">
-        {task.assignee && (
-          <Avatar className="h-6 w-6">
-            <AvatarImage src={task.assignee.image || undefined} alt={task.assignee.name || ""} />
-            <AvatarFallback>
-              {task.assignee.name?.split(" ").map((n: string) => n[0]).join("")}
-            </AvatarFallback>
-          </Avatar>
-        )}
-
-        <div className="flex items-center gap-3 text-muted-foreground">
-          {task.commentsCount !== undefined && (
-            <div className="flex items-center gap-1 text-xs">
-              <MessageSquare className="h-3 w-3" />
-              {task.commentsCount}
-            </div>
-          )}
-          {task.dueDate && (
-            <div className="flex items-center gap-1 text-xs">
-              <Calendar className="h-3 w-3" />
-              {new Date(task.dueDate).toLocaleDateString()}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 } 

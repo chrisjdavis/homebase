@@ -9,9 +9,10 @@ interface AvatarUploadProps {
   value: File | null
   onChange: (file: File | null) => void
   currentImage?: string | null
+  onRemove?: () => void
 }
 
-export function AvatarUpload({ value, onChange, currentImage }: AvatarUploadProps) {
+export function AvatarUpload({ value, onChange, currentImage, onRemove }: AvatarUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [preview, setPreview] = useState<string | null>(null)
 
@@ -33,12 +34,15 @@ export function AvatarUpload({ value, onChange, currentImage }: AvatarUploadProp
     if (inputRef.current) {
       inputRef.current.value = ""
     }
+    onRemove?.()
   }
+
+  const imageToShow = preview || currentImage
 
   return (
     <div className="flex items-center gap-4">
       <Avatar className="h-20 w-20">
-        <AvatarImage src={preview || currentImage || undefined} />
+        <AvatarImage src={imageToShow || undefined} />
         <AvatarFallback>
           <Camera className="h-8 w-8 text-muted-foreground" />
         </AvatarFallback>
@@ -60,7 +64,7 @@ export function AvatarUpload({ value, onChange, currentImage }: AvatarUploadProp
           >
             Change
           </Button>
-          {(preview || currentImage) && (
+          {imageToShow && (
             <Button
               type="button"
               variant="outline"

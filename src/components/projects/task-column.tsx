@@ -1,13 +1,23 @@
 "use client";
 
 import { useDroppable } from "@dnd-kit/core";
-import { TaskStatus, IssueWithAssignee } from "@/types";
+import { TaskStatus, TaskPriority, TaskType } from "@/types";
 import { TaskCard } from "./task-card";
 
 interface TaskColumnProps {
   title: string;
   status: TaskStatus;
-  tasks: IssueWithAssignee[];
+  tasks: {
+    id: string;
+    title: string;
+    description: string | null;
+    status: TaskStatus;
+    priority: TaskPriority;
+    type: TaskType;
+    projectId: string;
+    createdAt: Date;
+    updatedAt: Date;
+  }[];
   onDrop?: (taskId: string, status: TaskStatus) => void;
 }
 

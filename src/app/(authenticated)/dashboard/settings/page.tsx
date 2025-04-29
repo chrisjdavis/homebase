@@ -1,18 +1,25 @@
-import { auth } from "@/auth"
+"use client"
+
+import { useSession } from "next-auth/react"
 import { redirect } from "next/navigation"
 import { UserSettingsForm } from "@/components/settings/user-settings-form"
 
-export default async function SettingsPage() {
-  const session = await auth()
-  
+export default function SettingsPage() {
+  const { data: session } = useSession({
+    required: true,
+    onUnauthenticated() {
+      redirect("/auth/signin")
+    },
+  })
+
   if (!session?.user) {
-    redirect("/auth/signin")
+    return null
   }
 
   return (
     <div className="container max-w-2xl py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold">Account Settings</h1>
+        <h1 className="text-3xl font-bold">Settings</h1>
         <p className="text-muted-foreground">
           Manage your account settings and preferences
         </p>

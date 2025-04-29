@@ -1,6 +1,7 @@
 "use client"
 
-import { signOut, useSession } from "next-auth/react"
+import { useSession } from "next-auth/react"
+import { useRouter } from "next/navigation"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -10,17 +11,39 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { LogOut, User, Settings } from "lucide-react"
-import Link from "next/link"
+import { useQuery } from "@tanstack/react-query"
+import { signOut } from "next-auth/react"
+
+async function getUser() {
+  const res = await fetch('/api/user', {
+    cache: 'no-store',
+    headers: {
+      'Cache-Control': 'no-cache',
+      'Pragma': 'no-cache',
+    },
+  })
+  if (!res.ok) throw new Error('Failed to fetch user')
+  return res.json()
+}
 
 export function UserAvatarMenu() {
   const { data: session } = useSession()
+  const router = useRouter()
+  const { data: user } = useQuery({
+    queryKey: ['user'],
+    queryFn: getUser,
+    enabled: !!session?.user.id,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+  })
 
   if (!session?.user) return null
 
-  const userInitials = session.user.name
+  const userInitials = user?.name
     ?.split(" ")
-    .map((n) => n[0])
+    .map((n: string) => n[0])
     .join("")
     .toUpperCase()
 
@@ -28,31 +51,21 @@ export function UserAvatarMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Avatar className="cursor-pointer">
-          <AvatarImage src={session.user.image || undefined} alt={session.user.name || ""} />
+          <AvatarImage src={user?.image || undefined} alt={user?.name || ""} />
           <AvatarFallback>{userInitials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>My Account</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/dashboard/profile" className="flex items-center">
-            <User className="mr-2 h-4 w-4" />
-            Profile
-          </Link>
+        <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
+          Profile
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href="/dashboard/settings" className="flex items-center">
-            <Settings className="mr-2 h-4 w-4" />
-            Settings
-          </Link>
+        <DropdownMenuItem onClick={() => router.push("/dashboard/settings")}>
+          Settings
         </DropdownMenuItem>
-        <DropdownMenuItem
-          className="text-red-600 focus:text-red-600"
-          onClick={() => signOut({ callbackUrl: "/auth/signin" })}
-        >
-          <LogOut className="mr-2 h-4 w-4" />
-          Logout
+        <DropdownMenuItem onClick={() => signOut({ callbackUrl: "/auth/signin" })}>
+          Log out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
