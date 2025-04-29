@@ -1,0 +1,125 @@
+# Home Base Cursor Rules
+
+# Development Process
+- Always refer to the development checklist in .documentation/development-checklist.md
+- Update the checklist as tasks are completed
+- Use the checklist to track progress and plan next steps
+- Mark completed items with [x] and update the last updated date
+- Follow the phased approach outlined in the checklist
+- Use the checklist to ensure no features are missed
+- Review the checklist before starting new features
+
+# Communication
+- Start all conversations with 🤖 emoji
+- Keep communication clear and concise
+- Use markdown formatting for code and documentation
+- Reference specific files and line numbers when discussing code
+- Use proper technical terminology
+- Document important decisions in the project documentation
+
+# Server Management
+- Never attempt to start or restart the server
+- Notify when server needs to be started or restarted
+- Explain why the server needs to be restarted
+- Wait for confirmation before proceeding after server changes
+- Document server-related changes in the project documentation
+
+# Data Safety
+- Warn about any changes that might result in data loss
+- Explain the potential impact of data loss
+- Provide alternatives to destructive operations
+- Suggest backup procedures before risky operations
+- Wait for explicit confirmation before proceeding with risky operations
+- Document any data loss incidents in the project documentation
+
+# File Organization
+- Keep related components in the same directory
+- Use PascalCase for component files (e.g., UserProfile.tsx)
+- Use camelCase for utility files (e.g., apiUtils.ts)
+- Group related hooks in a hooks directory
+- Group related types in a types directory
+
+# Code Style
+- Use TypeScript for all new files
+- Use functional components with hooks
+- Prefer arrow functions for components
+- Use destructuring for props
+- Keep components focused and small (max 200 lines)
+- Use meaningful variable and function names
+
+# Naming Conventions
+- Components: PascalCase (e.g., UserProfile)
+- Functions: camelCase (e.g., handleSubmit)
+- Variables: camelCase (e.g., userData)
+- Constants: UPPER_SNAKE_CASE (e.g., MAX_RETRIES)
+- Types/Interfaces: PascalCase (e.g., UserProfileProps)
+
+# Comments
+- Use JSDoc for function documentation
+- Add comments for complex logic
+- Keep comments up-to-date
+- Use TODO comments for future improvements
+- Document component props and return types
+
+# State Management
+- Use React hooks for local state
+- Use Context API for global state
+- Keep state as close to usage as possible
+- Use proper state initialization
+- Handle loading and error states
+
+# API Calls
+- Use async/await for API calls
+- Handle errors appropriately
+- Use proper HTTP methods
+- Implement proper loading states
+- Cache responses when appropriate
+
+# Testing
+- Write tests for complex logic
+- Test edge cases
+- Use meaningful test descriptions
+- Keep tests focused and isolated
+- Mock external dependencies
+
+# Git Practices
+- Write meaningful commit messages
+- Keep commits focused and small
+- Use feature branches
+- Review code before committing
+- Keep sensitive data out of commits
+
+# Security
+- Never commit .env files
+- Sanitize user input
+- Use proper authentication
+- Implement proper authorization
+- Keep dependencies updated
+
+# Performance
+- Optimize renders
+- Use proper memoization
+- Lazy load when appropriate
+- Optimize images
+- Monitor bundle size
+
+# Accessibility
+- Use semantic HTML
+- Add proper ARIA labels
+- Ensure keyboard navigation
+- Maintain proper contrast
+- Test with screen readers
+
+# Documentation
+- Keep README updated
+- Document complex functions
+- Add usage examples
+- Keep API documentation current
+- Document environment setup
+
+# Review Process
+- Code should be reviewed before merging
+- Address review comments promptly
+- Keep PRs focused and small
+- Test changes before submitting
+- Follow the checklist for new features 
