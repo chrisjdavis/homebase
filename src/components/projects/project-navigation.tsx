@@ -1,7 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, ListTodo, Kanban, FileText, Calendar, MessageSquare } from "lucide-react";
+import { LayoutDashboard, ListTodo, Kanban, FileText, Calendar, MessageSquare, Settings } from "lucide-react";
 
 interface NavItem {
   label: string;
@@ -46,6 +48,11 @@ export function ProjectNavigation({ projectId }: ProjectNavigationProps) {
       label: "Messages",
       href: `/projects/${projectId}/messages`,
       icon: MessageSquare,
+    },
+    {
+      label: "Settings",
+      href: `/projects/${projectId}/settings`,
+      icon: Settings,
     },
   ];
 

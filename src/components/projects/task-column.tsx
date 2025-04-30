@@ -1,51 +1,85 @@
 "use client";
 
 import { useDroppable } from "@dnd-kit/core";
-import { TaskStatus, TaskPriority, TaskType } from "@/types";
 import { TaskCard } from "./task-card";
+import { TaskPriority, TaskType, TaskWithAssignee } from "@/types";
 
 interface TaskColumnProps {
+  id: string;
   title: string;
-  status: TaskStatus;
   tasks: {
     id: string;
     title: string;
     description: string | null;
-    status: TaskStatus;
+    status: string;
     priority: TaskPriority;
     type: TaskType;
     projectId: string;
     createdAt: Date;
     updatedAt: Date;
+    assignee: {
+      id: string;
+      name: string | null;
+      email: string;
+      image: string | null;
+    } | null;
   }[];
-  onDrop?: (taskId: string, status: TaskStatus) => void;
+  teamMembers: {
+    id: string;
+    name: string | null;
+    email: string;
+    image: string | null;
+  }[];
+  onStatusChange: (taskId: string, status: string) => void;
+  onPriorityChange: (taskId: string, priority: TaskPriority) => void;
+  onTypeChange: (taskId: string, type: TaskType) => void;
+  onAssigneeChange: (taskId: string, userId: string | null) => void;
+  onSave: (taskId: string, updates: Partial<TaskWithAssignee>) => Promise<void>;
 }
 
-export function TaskColumn({ title, status, tasks, onDrop }: TaskColumnProps) {
-  const { setNodeRef, isOver } = useDroppable({
-    id: status,
+export function TaskColumn({
+  id,
+  title,
+  tasks,
+  teamMembers,
+  onStatusChange,
+  onPriorityChange,
+  onTypeChange,
+  onAssigneeChange,
+  onSave,
+}: TaskColumnProps) {
+  const { setNodeRef } = useDroppable({
+    id,
     data: {
-      status,
+      type: "column",
+      column: { id, title, tasks },
     },
   });
 
   return (
     <div
       ref={setNodeRef}
-      className={`bg-muted/50 rounded-lg p-4 ${
-        isOver ? "ring-2 ring-primary" : ""
-      }`}
+      className="w-full"
+      id={`column-${id}`}
     >
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-medium">{title}</h3>
-        <span className="text-xs text-muted-foreground">
-          {tasks.length} tasks
-        </span>
-      </div>
-      <div className="space-y-2">
-        {tasks.map((task) => (
-          <TaskCard key={task.id} task={task} />
-        ))}
+      <div className="bg-background rounded-lg shadow-sm border h-full">
+        <div className="p-4 border-b">
+          <h3 className="font-semibold">{title}</h3>
+        </div>
+        <div className="p-4 space-y-4">
+          {tasks.map((task) => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              teamMembers={teamMembers}
+              onStatusChange={onStatusChange}
+              onPriorityChange={onPriorityChange}
+              onTypeChange={onTypeChange}
+              onAssigneeChange={onAssigneeChange}
+              onSave={(updates) => onSave(task.id, updates)}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

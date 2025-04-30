@@ -45,7 +45,10 @@
   - [x] Task sorting implementation
   - [x] Task creation and management
   - [x] Task drag and drop
-- [ ] Project settings and configuration
+- [x] Project settings and configuration
+  - [x] Basic settings (name, description, avatar)
+  - [x] Project archiving
+  - [x] Project deletion
 - [ ] Project deletion and archiving
 
 ### Issue Tracking
@@ -169,5 +172,5 @@
 - [ ] User feedback system
 
 ---
-*Last Updated: April 29, 2024*
+*Last Updated: April 30, 2024*
 *Status: In Progress - Phase 2* 

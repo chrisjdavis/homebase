@@ -6,7 +6,7 @@ import { authConfig } from "@/auth.config";
 
 export async function PATCH(
   req: Request,
-  context: { params: { projectId: string; taskId: string } }
+  context: { params: Promise<{ projectId: string; taskId: string }> }
 ) {
   try {
     const session = await getServerSession(authConfig);
@@ -16,7 +16,8 @@ export async function PATCH(
     }
 
     const { status } = await req.json();
-    const { projectId, taskId } = context.params;
+    const resolvedParams = await context.params;
+    const { projectId, taskId } = resolvedParams;
 
     // Verify project ownership
     const project = await prisma.project.findUnique({

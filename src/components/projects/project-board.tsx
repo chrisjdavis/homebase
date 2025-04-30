@@ -27,6 +27,12 @@ interface ProjectBoardProps {
       projectId: string;
       createdAt: Date;
       updatedAt: Date;
+      assignee: {
+        id: string;
+        name: string | null;
+        email: string;
+        image: string | null;
+      } | null;
     }[];
   };
 }
@@ -85,7 +91,13 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
     
     if (!over) return;
 
-    const taskId = active.id as string;
+    const taskData = active.data.current;
+    if (!taskData || taskData.type !== "task") {
+      console.error("Invalid drag data:", taskData);
+      return;
+    }
+
+    const taskId = taskData.task.id;
     const newStatus = over.id as TaskStatus;
 
     try {
@@ -107,6 +119,106 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
       window.location.reload();
     } catch (error) {
       console.error("Failed to update task status:", error);
+    }
+  }
+
+  async function handleStatusChange(taskId: string, status: string) {
+    try {
+      const response = await fetch(`/api/projects/${project.id}/tasks/${taskId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update task status");
+      }
+
+      window.location.reload();
+    } catch (error) {
+      console.error("Failed to update task status:", error);
+    }
+  }
+
+  async function handlePriorityChange(taskId: string, priority: TaskPriority) {
+    try {
+      const response = await fetch(`/api/projects/${project.id}/tasks/${taskId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ priority }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update task priority");
+      }
+
+      window.location.reload();
+    } catch (error) {
+      console.error("Failed to update task priority:", error);
+    }
+  }
+
+  async function handleTypeChange(taskId: string, type: TaskType) {
+    try {
+      const response = await fetch(`/api/projects/${project.id}/tasks/${taskId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ type }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update task type");
+      }
+
+      window.location.reload();
+    } catch (error) {
+      console.error("Failed to update task type:", error);
+    }
+  }
+
+  async function handleAssigneeChange(taskId: string, userId: string | null) {
+    try {
+      const response = await fetch(`/api/tasks/${taskId}/assign`, {
+        method: userId ? "POST" : "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: userId ? JSON.stringify({ assigneeId: userId }) : undefined,
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update task assignment");
+      }
+
+      window.location.reload();
+    } catch (error) {
+      console.error("Failed to update task assignment:", error);
+    }
+  }
+
+  async function handleTaskUpdate(taskId: string, updates: Partial<TaskWithAssignee>) {
+    try {
+      const response = await fetch(`/api/projects/${project.id}/tasks/${taskId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(updates),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update task");
+      }
+
+      window.location.reload();
+    } catch (error) {
+      console.error("Failed to update task:", error);
     }
   }
 
@@ -177,22 +289,40 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
           <CreateTaskDialog projectId={project.id} />
         </div>
 
-        <DndContext onDragEnd={handleDragEnd}>
+        <DndContext id="project-board" onDragEnd={handleDragEnd}>
           <div className="grid grid-cols-3 gap-6">
             <TaskColumn
+              id={TaskStatus.OPEN}
               title="To Do"
               tasks={tasksByStatus[TaskStatus.OPEN]}
-              status={TaskStatus.OPEN}
+              teamMembers={[project.owner]}
+              onStatusChange={handleStatusChange}
+              onPriorityChange={handlePriorityChange}
+              onTypeChange={handleTypeChange}
+              onAssigneeChange={handleAssigneeChange}
+              onSave={handleTaskUpdate}
             />
             <TaskColumn
+              id={TaskStatus.IN_PROGRESS}
               title="In Progress"
               tasks={tasksByStatus[TaskStatus.IN_PROGRESS]}
-              status={TaskStatus.IN_PROGRESS}
+              teamMembers={[project.owner]}
+              onStatusChange={handleStatusChange}
+              onPriorityChange={handlePriorityChange}
+              onTypeChange={handleTypeChange}
+              onAssigneeChange={handleAssigneeChange}
+              onSave={handleTaskUpdate}
             />
             <TaskColumn
+              id={TaskStatus.DONE}
               title="Done"
               tasks={tasksByStatus[TaskStatus.DONE]}
-              status={TaskStatus.DONE}
+              teamMembers={[project.owner]}
+              onStatusChange={handleStatusChange}
+              onPriorityChange={handlePriorityChange}
+              onTypeChange={handleTypeChange}
+              onAssigneeChange={handleAssigneeChange}
+              onSave={handleTaskUpdate}
             />
           </div>
         </DndContext>

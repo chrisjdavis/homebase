@@ -10,15 +10,22 @@ interface ProjectHeaderProps {
 export function ProjectHeader({ project }: ProjectHeaderProps) {
   return (
     <div className="flex items-center justify-between border-b pb-4">
-      <div className="flex items-center gap-4">
-        <h1 className="text-2xl font-semibold flex items-center gap-2">
-          {project.name}
-          {project.status === "public" && (
-            <span className="text-muted-foreground">
-              <Share className="h-4 w-4" />
-            </span>
-          )}
-        </h1>
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-4">
+          <h1 className="text-2xl font-semibold flex items-center gap-2">
+            {project.name}
+            {project.status === "public" && (
+              <span className="text-muted-foreground">
+                <Share className="h-4 w-4" />
+              </span>
+            )}
+          </h1>
+        </div>
+        {project.description && (
+          <p className="text-sm text-muted-foreground max-w-2xl">
+            {project.description}
+          </p>
+        )}
       </div>
 
       <div className="flex items-center gap-4">
@@ -27,7 +34,7 @@ export function ProjectHeader({ project }: ProjectHeaderProps) {
           <Avatar className="h-8 w-8">
             <AvatarImage src={project.owner.image || undefined} alt={project.owner.name || ""} />
             <AvatarFallback>
-              {project.owner.name?.split(" ").map((n) => n[0]).join("")}
+              {project.owner.name?.split(" ").map((n: string) => n[0]).join("")}
             </AvatarFallback>
           </Avatar>
           <span className="text-sm text-muted-foreground">Owner</span>

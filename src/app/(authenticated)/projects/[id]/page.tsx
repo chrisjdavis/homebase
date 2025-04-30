@@ -3,13 +3,14 @@ import { ProjectBoard } from "@/components/projects/project-board";
 import { db } from "@/lib/db";
 
 interface ProjectPageProps {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
-export default async function ProjectPage(props: ProjectPageProps) {
-  const projectId = props.params.id;
+export default async function ProjectPage({ params }: ProjectPageProps) {
+  const resolvedParams = await params;
+  const projectId = resolvedParams.id;
   
   const project = await db.project.findUnique({
     where: { 
@@ -22,7 +23,12 @@ export default async function ProjectPage(props: ProjectPageProps) {
           assignee: true,
         },
       },
-      tasks: true,
+      tasks: {
+        include: {
+          assignee: true,
+          creator: true,
+        },
+      },
     },
   });
 
