@@ -55,13 +55,15 @@ export const authConfig: NextAuthOptions = {
   session: {
     strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60, // 30 days
-    updateAge: 0, // Update session immediately
+    updateAge: 24 * 60 * 60, // Update session every 24 hours
+  },
+  jwt: {
+    maxAge: 30 * 24 * 60 * 60, // 30 days
   },
   callbacks: {
     async jwt({ token, user, trigger, session }) {
       if (trigger === "update") {
-        // Return the new session data directly
-        return { ...token, ...session }
+        return { ...token, ...session };
       }
       
       if (user) {

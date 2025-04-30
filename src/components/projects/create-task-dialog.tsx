@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus } from "lucide-react";
-import { TaskPriority, TaskStatus, TaskType } from "@/types";
+import { TaskPriority, TaskStatus, TaskType, TaskWithAssignee } from "@/types";
+import { toast } from "sonner";
 
 interface CreateTaskDialogProps {
   projectId: string;
@@ -18,16 +19,19 @@ interface CreateTaskDialogProps {
     email: string;
     image: string | null;
   }[];
+  onTaskCreated?: (task: TaskWithAssignee) => void;
 }
 
-export function CreateTaskDialog({ projectId, teamMembers }: CreateTaskDialogProps) {
+export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: CreateTaskDialogProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
+    setError(null);
 
     const formData = new FormData(event.currentTarget);
     const title = formData.get("title") as string;
@@ -36,6 +40,35 @@ export function CreateTaskDialog({ projectId, teamMembers }: CreateTaskDialogPro
     const status = formData.get("status") as TaskStatus;
     const type = formData.get("type") as TaskType;
     const assigneeId = formData.get("assignee") as string;
+
+    // Validate input
+    if (!title.trim()) {
+      setError("Title is required");
+      setLoading(false);
+      return;
+    }
+
+    if (title.length > 100) {
+      setError("Title must be less than 100 characters");
+      setLoading(false);
+      return;
+    }
+
+    if (description && description.length > 1000) {
+      setError("Description must be less than 1000 characters");
+      setLoading(false);
+      return;
+    }
+
+    console.log("[CreateTaskDialog] Creating task with data:", {
+      title,
+      description,
+      priority,
+      status,
+      type,
+      assigneeId: assigneeId === "unassigned" ? null : assigneeId,
+      projectId,
+    });
 
     try {
       const response = await fetch(`/api/projects/${projectId}/tasks`, {
@@ -54,13 +87,24 @@ export function CreateTaskDialog({ projectId, teamMembers }: CreateTaskDialogPro
       });
 
       if (!response.ok) {
-        throw new Error("Failed to create task");
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to create task");
+      }
+
+      const task = await response.json();
+      console.log("[CreateTaskDialog] Task created successfully:", task);
+
+      if (onTaskCreated) {
+        console.log("[CreateTaskDialog] Calling onTaskCreated callback");
+        onTaskCreated(task);
       }
 
       setOpen(false);
-      router.refresh();
+      toast.success("Task created successfully");
     } catch (error) {
-      console.error("Failed to create task:", error);
+      console.error("[CreateTaskDialog] Failed to create task:", error);
+      setError(error instanceof Error ? error.message : "Failed to create task");
+      toast.error(error instanceof Error ? error.message : "Failed to create task");
     } finally {
       setLoading(false);
     }
@@ -152,7 +196,7 @@ export function CreateTaskDialog({ projectId, teamMembers }: CreateTaskDialogPro
             <label htmlFor="assignee" className="text-sm font-medium">
               Assignee
             </label>
-            <Select name="assignee" defaultValue="unassigned">
+            <Select name="assignee">
               <SelectTrigger>
                 <SelectValue placeholder="Select assignee" />
               </SelectTrigger>
@@ -166,6 +210,11 @@ export function CreateTaskDialog({ projectId, teamMembers }: CreateTaskDialogPro
               </SelectContent>
             </Select>
           </div>
+          {error && (
+            <div className="text-sm text-red-500">
+              {error}
+            </div>
+          )}
           <div className="flex justify-end gap-2">
             <Button
               type="button"

@@ -56,6 +56,7 @@ model User {
   projects           Project[]           @relation("ProjectTeamMembers")
   ownedProjects      Project[]           @relation("ProjectOwner")
   sessions           Session[]
+  comments           Comment[]
 }
 
 model VerificationToken {
@@ -147,6 +148,18 @@ model Task {
   project     Project      @relation("ProjectTasks", fields: [projectId], references: [id], onDelete: Cascade)
   assignee    User?        @relation("TaskAssignee", fields: [assigneeId], references: [id])
   creator     User         @relation("TaskCreator", fields: [creatorId], references: [id])
+  comments    Comment[]
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  taskId    String
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
 }
 
 enum Role {

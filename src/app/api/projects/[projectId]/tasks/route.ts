@@ -1,12 +1,18 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
-import { TaskPriority, TaskStatus, TaskType } from "@/types";
+import { TaskPriority, TaskStatus, taskTypes, taskPriorities, taskStatuses } from "@/types";
 import { authConfig } from "@/auth.config";
+import { Task, User } from "@prisma/client";
+
+interface TaskWithRelations extends Task {
+  assignee: Pick<User, 'id' | 'name' | 'email' | 'image'> | null;
+  creator: Pick<User, 'id' | 'name' | 'email' | 'image'>;
+}
 
 export async function POST(
   req: Request,
-  context: { params: { projectId: string } }
+  context: { params: Promise<{ projectId: string }> }
 ) {
   try {
     console.log("[TASKS_POST] Starting task creation...");
@@ -15,47 +21,198 @@ export async function POST(
 
     if (!session?.user?.id) {
       console.log("[TASKS_POST] No session or user ID found");
-      return new NextResponse("Unauthorized", { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { title, description, priority, status, type } = await req.json();
-    console.log("[TASKS_POST] Request data:", { title, description, priority, status, type });
+    const { title, description, priority, status, type, assigneeId } = await req.json();
+    console.log("[TASKS_POST] Request data:", { title, description, priority, status, type, assigneeId });
 
-    if (!title) {
+    // Validate input
+    if (!title || !title.trim()) {
       console.log("[TASKS_POST] Title is missing");
-      return new NextResponse("Title is required", { status: 400 });
+      return NextResponse.json({ error: "Title is required" }, { status: 400 });
     }
 
-    const projectId = context.params.projectId;
+    if (title.length > 100) {
+      console.log("[TASKS_POST] Title is too long");
+      return NextResponse.json({ error: "Title must be less than 100 characters" }, { status: 400 });
+    }
+
+    if (description && description.length > 1000) {
+      console.log("[TASKS_POST] Description is too long");
+      return NextResponse.json({ error: "Description must be less than 1000 characters" }, { status: 400 });
+    }
+
+    // Validate task type and status combinations
+    if (type === "BUG" && status === "DONE") {
+      console.log("[TASKS_POST] Invalid status for bug type");
+      return NextResponse.json({ error: "Bugs cannot be marked as done" }, { status: 400 });
+    }
+
+    const params = await context.params;
+    const projectId = params.projectId;
     console.log("[TASKS_POST] Looking for project:", projectId);
-    const project = await prisma.project.findUnique({
+    const project = await prisma.project.findFirst({
       where: {
         id: projectId,
-        ownerId: session.user.id,
-      },
+        ownerId: session.user.id
+      }
     });
 
     if (!project) {
-      console.log("[TASKS_POST] Project not found");
-      return new NextResponse("Project not found", { status: 404 });
+      console.log("[TASKS_POST] Project not found or user is not the owner");
+      return NextResponse.json({ error: "Project not found or access denied" }, { status: 404 });
     }
 
-    console.log("[TASKS_POST] Creating task...");
+    // Verify assignee is a team member if provided
+    if (assigneeId) {
+      console.log("[TASKS_POST] Verifying assignee:", assigneeId);
+      const isTeamMember = await prisma.user.findFirst({
+        where: {
+          id: assigneeId,
+          OR: [
+            { id: project.ownerId },
+            { projects: { some: { id: projectId } } }
+          ]
+        }
+      });
+
+      if (!isTeamMember) {
+        console.log("[TASKS_POST] Assignee is not a team member");
+        return NextResponse.json({ error: "Assignee must be a team member" }, { status: 400 });
+      }
+      console.log("[TASKS_POST] Assignee verified as team member");
+    }
+
+    console.log("[TASKS_POST] Creating task with data:", {
+      title,
+      description,
+      priority: priority || "MEDIUM",
+      status: status || "OPEN",
+      type: type || "TASK",
+      projectId,
+      assigneeId,
+      creatorId: session.user.id,
+    });
+
     const task = await prisma.task.create({
       data: {
         title,
         description,
-        priority: priority || TaskPriority.MEDIUM,
-        status: status || TaskStatus.OPEN,
-        type: type || TaskType.TASK,
+        priority: priority || "MEDIUM",
+        status: status || "OPEN",
+        type: type || "TASK",
         projectId,
+        assigneeId,
+        creatorId: session.user.id,
       },
+      include: {
+        assignee: true,
+        creator: true,
+      }
     });
     console.log("[TASKS_POST] Task created successfully:", task);
 
     return NextResponse.json(task);
   } catch (error) {
     console.error("[TASKS_POST] Error details:", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return NextResponse.json({ error: "Internal Error" }, { status: 500 });
   }
-} 
+}
+
+export async function GET(
+  req: Request,
+  context: { params: Promise<{ projectId: string }> }
+) {
+  try {
+    console.log("[TASKS_GET] Starting task fetch...");
+    const session = await getServerSession(authConfig);
+    console.log("[TASKS_GET] Session:", session);
+
+    if (!session?.user?.id) {
+      console.log("[TASKS_GET] No session or user ID found");
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const params = await context.params;
+    const projectId = params.projectId;
+    console.log("[TASKS_GET] Looking for project:", projectId);
+    
+    const project = await prisma.project.findFirst({
+      where: {
+        id: projectId,
+        OR: [
+          { ownerId: session.user.id },
+          { teamMembers: { some: { id: session.user.id } } }
+        ]
+      },
+      include: {
+        tasks: {
+          include: {
+            assignee: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                image: true
+              }
+            },
+            creator: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                image: true
+              }
+            }
+          },
+          orderBy: {
+            createdAt: 'desc'
+          }
+        },
+        owner: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true
+          }
+        },
+        teamMembers: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true
+          }
+        }
+      }
+    });
+
+    if (!project) {
+      console.log("[TASKS_GET] Project not found or user does not have access:", projectId);
+      return NextResponse.json({ error: "Project not found or access denied" }, { status: 404 });
+    }
+
+    // Transform the response to include project data with each task
+    const tasksWithProject = project.tasks.map(task => ({
+      ...task,
+      project: {
+        id: project.id,
+        name: project.name,
+        ownerId: project.ownerId,
+        owner: project.owner,
+        teamMembers: project.teamMembers
+      }
+    }));
+
+    console.log("[TASKS_GET] Found tasks:", tasksWithProject.length);
+    return NextResponse.json(tasksWithProject);
+  } catch (error) {
+    console.error("[TASKS_GET] Error details:", error);
+    return NextResponse.json({ error: "Internal Error" }, { status: 500 });
+  }
+}
+
+// Use taskTypes array for validation
+const validTaskTypes = taskTypes; 

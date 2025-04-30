@@ -1,17 +1,21 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { DndContext, DragEndEvent } from "@dnd-kit/core";
+import { DndContext, DragEndEvent, closestCenter, DragStartEvent, DragOverlay } from "@dnd-kit/core";
 import { ProjectHeader } from "@/components/projects/project-header";
 import { ProjectNavigation } from "@/components/projects/project-navigation";
+import { TaskCard } from "./task-card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Filter } from "lucide-react";
-import { ProjectWithOwner, IssueWithAssignee, TaskStatus, TaskPriority, TaskType, TaskWithAssignee } from "@/types";
+import type { ProjectWithOwner, IssueWithAssignee, TaskStatus, TaskPriority, TaskType, TaskWithAssignee } from "@/types";
+import { taskStatuses, taskPriorities, taskTypes } from "@/types";
 import { CreateTaskDialog } from "./create-task-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { TaskColumn } from "./task-column";
+import { toast } from "sonner";
 
 type SortOption = "priority" | "dueDate" | "status";
 
@@ -34,6 +38,12 @@ interface ProjectBoardProps {
         image: string | null;
       } | null;
     }[];
+    teamMembers: {
+      id: string;
+      name: string | null;
+      email: string;
+      image: string | null;
+    }[];
   };
 }
 
@@ -42,31 +52,70 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
   const [sortBy, setSortBy] = useState<SortOption>("priority");
   const [filterDialogOpen, setFilterDialogOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<TaskStatus | "ALL">("ALL");
-  const [priorityFilter, setPriorityFilter] = useState<"ALL" | "LOW" | "MEDIUM" | "HIGH">("ALL");
+  const [priorityFilter, setPriorityFilter] = useState<TaskPriority | "ALL">("ALL");
+  const [tasks, setTasks] = useState(project.tasks);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeTask, setActiveTask] = useState<TaskWithAssignee | null>(null);
+
+  const handleTaskCreated = async (task: TaskWithAssignee) => {
+    console.log("[ProjectBoard] Task created callback received:", task);
+    try {
+      // Update local state immediately with the new task
+      setTasks(prevTasks => [...prevTasks, task]);
+      toast.success("Task created successfully");
+    } catch (error) {
+      console.error("[ProjectBoard] Failed to update tasks after creation:", error);
+      toast.error("Failed to update tasks");
+    }
+  };
+
+  const fetchTasks = async () => {
+    try {
+      console.log("[ProjectBoard] Fetching tasks for project:", project.id);
+      const response = await fetch(`/api/projects/${project.id}/tasks`);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch tasks: ${response.statusText}`);
+      }
+      const data = await response.json();
+      console.log("[ProjectBoard] Fetched tasks response:", data);
+      return data;
+    } catch (error) {
+      console.error("[ProjectBoard] Failed to fetch tasks:", error);
+      toast.error("Failed to fetch tasks");
+      return [];
+    }
+  };
 
   const filteredAndSortedTasks = useMemo(() => {
-    let tasks = project.tasks;
+    console.log("[ProjectBoard] Current tasks state:", tasks);
+    let filteredTasks = tasks;
 
     // Apply search filter
     if (searchQuery) {
-      tasks = tasks.filter((task: { title: string; description: string | null }) =>
+      console.log("[ProjectBoard] Applying search filter:", searchQuery);
+      filteredTasks = filteredTasks.filter((task: typeof project.tasks[0]) =>
         task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         task.description?.toLowerCase().includes(searchQuery.toLowerCase())
       );
+      console.log("[ProjectBoard] Tasks after search filter:", filteredTasks);
     }
 
     // Apply status filter
     if (statusFilter !== "ALL") {
-      tasks = tasks.filter((task: { status: TaskStatus }) => task.status === statusFilter);
+      console.log("[ProjectBoard] Applying status filter:", statusFilter);
+      filteredTasks = filteredTasks.filter((task: typeof project.tasks[0]) => task.status === statusFilter);
+      console.log("[ProjectBoard] Tasks after status filter:", filteredTasks);
     }
 
     // Apply priority filter
     if (priorityFilter !== "ALL") {
-      tasks = tasks.filter((task: { priority: TaskPriority }) => task.priority === priorityFilter);
+      console.log("[ProjectBoard] Applying priority filter:", priorityFilter);
+      filteredTasks = filteredTasks.filter((task: typeof project.tasks[0]) => task.priority === priorityFilter);
+      console.log("[ProjectBoard] Tasks after priority filter:", filteredTasks);
     }
 
     // Sort tasks
-    return [...tasks].sort((a, b) => {
+    const sortedTasks = [...filteredTasks].sort((a, b) => {
       switch (sortBy) {
         case "priority":
           return getPriorityWeight(b.priority) - getPriorityWeight(a.priority);
@@ -76,69 +125,141 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
           return 0;
       }
     });
-  }, [project.tasks, searchQuery, sortBy, statusFilter, priorityFilter]);
+    console.log("[ProjectBoard] Final sorted tasks:", sortedTasks);
+    return sortedTasks;
+  }, [tasks, searchQuery, sortBy, statusFilter, priorityFilter]);
+
+  const getDisplayStatus = (apiStatus: TaskStatus): string => {
+    if (apiStatus === "OPEN") return "TODO";
+    return apiStatus;
+  };
+
+  const getApiStatus = (displayStatus: string): TaskStatus => {
+    if (displayStatus === "TODO") return "OPEN";
+    return displayStatus as TaskStatus;
+  };
 
   const tasksByStatus = useMemo(() => {
-    return {
-      [TaskStatus.OPEN]: filteredAndSortedTasks.filter(task => task.status === TaskStatus.OPEN),
-      [TaskStatus.IN_PROGRESS]: filteredAndSortedTasks.filter(task => task.status === TaskStatus.IN_PROGRESS),
-      [TaskStatus.DONE]: filteredAndSortedTasks.filter(task => task.status === TaskStatus.DONE),
-    };
+    console.log("[ProjectBoard] Creating tasksByStatus from filtered tasks:", filteredAndSortedTasks);
+    const result = {
+      "TODO": [],
+      "IN_PROGRESS": [],
+      "DONE": []
+    } as Record<string, typeof project.tasks[0][]>;
+    
+    filteredAndSortedTasks.forEach((task: typeof project.tasks[0]) => {
+      // For display purposes, treat OPEN as TODO
+      const column = task.status === "OPEN" ? "TODO" : task.status;
+      if (result[column]) {
+        result[column].push(task);
+      }
+    });
+    
+    console.log("[ProjectBoard] Final tasksByStatus:", result);
+    return result;
   }, [filteredAndSortedTasks]);
 
-  async function handleDragEnd(event: DragEndEvent) {
+  function handleDragStart(event: DragStartEvent) {
+    const { active } = event;
+    const taskData = active.data.current;
+    
+    if (taskData?.type === "task") {
+      setActiveId(active.id as string);
+      const task = tasks.find((t: TaskWithAssignee) => t.id === active.id);
+      if (task) {
+        setActiveTask(task);
+      }
+    }
+  }
+
+  function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     
+    setActiveId(null);
+    setActiveTask(null);
+
     if (!over) return;
 
     const taskData = active.data.current;
     if (!taskData || taskData.type !== "task") {
-      console.error("Invalid drag data:", taskData);
+      console.error("[ProjectBoard] Invalid drag data:", taskData);
       return;
     }
 
     const taskId = taskData.task.id;
-    const newStatus = over.id as TaskStatus;
+    const newColumn = over.id as string;
+    const currentColumn = taskData.task.status === "OPEN" ? "TODO" : taskData.task.status;
+    
+    console.log("[ProjectBoard] Drag end:", {
+      taskId,
+      currentColumn,
+      newColumn
+    });
 
-    try {
-      const response = await fetch(`/api/projects/${project.id}/tasks/${taskId}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          status: newStatus,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to update task status");
-      }
-
-      // Refresh the page to get updated data
-      window.location.reload();
-    } catch (error) {
-      console.error("Failed to update task status:", error);
+    // Only update if moving to a different column
+    if (currentColumn !== newColumn) {
+      handleStatusChange(taskId, newColumn);
     }
   }
 
-  async function handleStatusChange(taskId: string, status: string) {
+  async function handleStatusChange(taskId: string, newColumn: string) {
+    type TaskType = typeof project.tasks[0];
+    let savedTask: TaskType | undefined;
+
     try {
+      // Find the task we're updating
+      const taskToUpdate = tasks.find((t: TaskType) => t.id === taskId);
+      if (!taskToUpdate) {
+        console.error("[ProjectBoard] Task not found:", taskId);
+        return;
+      }
+
+      // Save the current state
+      savedTask = { ...taskToUpdate };
+
+      // Convert column name to API status
+      const newStatus = (newColumn === "TODO" ? "OPEN" : newColumn) as TaskStatus;
+
+      console.log("[ProjectBoard] Updating task:", {
+        taskId,
+        oldStatus: taskToUpdate.status,
+        newStatus,
+        oldColumn: taskToUpdate.status === "OPEN" ? "TODO" : taskToUpdate.status,
+        newColumn
+      });
+
+      // Update local state immediately
+      const updatedTasks = tasks.map((task: TaskType) =>
+        task.id === taskId ? { ...task, status: newStatus } : task
+      );
+      setTasks(updatedTasks);
+
+      // Send update to server
       const response = await fetch(`/api/projects/${project.id}/tasks/${taskId}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status: newStatus }),
       });
 
       if (!response.ok) {
         throw new Error("Failed to update task status");
       }
 
-      window.location.reload();
+      toast.success("Task status updated");
     } catch (error) {
-      console.error("Failed to update task status:", error);
+      console.error("[ProjectBoard] Failed to update task status:", error);
+      
+      // Restore the previous state if we have it
+      if (savedTask) {
+        const revertedTasks = tasks.map((task: TaskType) =>
+          task.id === taskId ? savedTask! : task
+        );
+        setTasks(revertedTasks);
+      }
+      
+      toast.error("Failed to update task status");
     }
   }
 
@@ -156,9 +277,13 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
         throw new Error("Failed to update task priority");
       }
 
-      window.location.reload();
+      // Update local state instead of reloading
+      const updatedTasks = await fetchTasks();
+      setTasks(updatedTasks);
+      toast.success("Task priority updated");
     } catch (error) {
       console.error("Failed to update task priority:", error);
+      toast.error("Failed to update task priority");
     }
   }
 
@@ -176,15 +301,19 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
         throw new Error("Failed to update task type");
       }
 
-      window.location.reload();
+      // Update local state instead of reloading
+      const updatedTasks = await fetchTasks();
+      setTasks(updatedTasks);
+      toast.success("Task type updated");
     } catch (error) {
       console.error("Failed to update task type:", error);
+      toast.error("Failed to update task type");
     }
   }
 
   async function handleAssigneeChange(taskId: string, userId: string | null) {
     try {
-      const response = await fetch(`/api/tasks/${taskId}/assign`, {
+      const response = await fetch(`/api/projects/${project.id}/tasks/${taskId}/assign`, {
         method: userId ? "POST" : "DELETE",
         headers: {
           "Content-Type": "application/json",
@@ -196,14 +325,29 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
         throw new Error("Failed to update task assignment");
       }
 
-      window.location.reload();
+      // Update local state instead of reloading
+      const updatedTasks = await fetchTasks();
+      setTasks(updatedTasks);
+      toast.success("Task assignment updated");
     } catch (error) {
       console.error("Failed to update task assignment:", error);
+      toast.error("Failed to update task assignment");
     }
   }
 
   async function handleTaskUpdate(taskId: string, updates: Partial<TaskWithAssignee>) {
     try {
+      // Validate updates
+      if (updates.title && updates.title.length > 100) {
+        toast.error("Title must be less than 100 characters");
+        return;
+      }
+
+      if (updates.description && updates.description.length > 1000) {
+        toast.error("Description must be less than 1000 characters");
+        return;
+      }
+
       const response = await fetch(`/api/projects/${project.id}/tasks/${taskId}`, {
         method: "PATCH",
         headers: {
@@ -213,149 +357,167 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to update task");
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to update task");
       }
 
-      window.location.reload();
+      // Update local state instead of reloading
+      const updatedTasks = await fetchTasks();
+      setTasks(updatedTasks);
+      toast.success("Task updated successfully");
     } catch (error) {
       console.error("Failed to update task:", error);
+      toast.error(error instanceof Error ? error.message : "Failed to update task");
     }
   }
 
+  function getPriorityWeight(priority: TaskPriority): number {
+    switch (priority) {
+      case "HIGH":
+        return 3;
+      case "MEDIUM":
+        return 2;
+      case "LOW":
+        return 1;
+      default:
+        return 0;
+    }
+  }
+
+  function getStatusWeight(status: TaskStatus): number {
+    switch (status) {
+      case "TODO":
+        return 1;
+      case "IN_PROGRESS":
+        return 2;
+      case "DONE":
+        return 3;
+      default:
+        return 0;
+    }
+  }
+
+  const getColumnTitle = (status: string): string => {
+    switch (status) {
+      case "TODO":
+        return "To Do";
+      case "IN_PROGRESS":
+        return "In Progress";
+      case "DONE":
+        return "Done";
+      default:
+        return status;
+    }
+  };
+
   return (
-    <div className="flex flex-col h-full">
+    <div className="space-y-8">
       <ProjectHeader project={project} />
       <ProjectNavigation projectId={project.id} />
-      
-      <div className="flex-1 py-6 px-0">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-4">
-            <Input
-              placeholder="Search tasks..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-64"
-            />
-            <Dialog open={filterDialogOpen} onOpenChange={setFilterDialogOpen}>
-              <DialogTrigger asChild>
-                <Button variant="outline">
-                  <Filter className="h-4 w-4 mr-2" />
-                  Filter
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Filter Tasks</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Status</label>
-                    <Select
-                      value={statusFilter}
-                      onValueChange={(value: TaskStatus | "ALL") => setStatusFilter(value)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select status" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="ALL">All Statuses</SelectItem>
-                        <SelectItem value={TaskStatus.OPEN}>Open</SelectItem>
-                        <SelectItem value={TaskStatus.IN_PROGRESS}>In Progress</SelectItem>
-                        <SelectItem value={TaskStatus.DONE}>Done</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Priority</label>
-                    <Select
-                      value={priorityFilter}
-                      onValueChange={(value: "ALL" | "LOW" | "MEDIUM" | "HIGH") => setPriorityFilter(value)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select priority" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="ALL">All Priorities</SelectItem>
-                        <SelectItem value="LOW">Low</SelectItem>
-                        <SelectItem value="MEDIUM">Medium</SelectItem>
-                        <SelectItem value="HIGH">High</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
-          </div>
-          <CreateTaskDialog 
-            projectId={project.id} 
-            teamMembers={[project.owner, ...(project.teamMembers || [])]} 
-          />
-        </div>
 
-        <DndContext id="project-board" onDragEnd={handleDragEnd}>
-          <div className="grid grid-cols-3 gap-6">
-            <TaskColumn
-              id={TaskStatus.OPEN}
-              title="To Do"
-              tasks={tasksByStatus[TaskStatus.OPEN]}
-              teamMembers={[project.owner, ...(project.teamMembers || [])]}
-              onStatusChange={handleStatusChange}
-              onPriorityChange={handlePriorityChange}
-              onTypeChange={handleTypeChange}
-              onAssigneeChange={handleAssigneeChange}
-              onSave={handleTaskUpdate}
-            />
-            <TaskColumn
-              id={TaskStatus.IN_PROGRESS}
-              title="In Progress"
-              tasks={tasksByStatus[TaskStatus.IN_PROGRESS]}
-              teamMembers={[project.owner, ...(project.teamMembers || [])]}
-              onStatusChange={handleStatusChange}
-              onPriorityChange={handlePriorityChange}
-              onTypeChange={handleTypeChange}
-              onAssigneeChange={handleAssigneeChange}
-              onSave={handleTaskUpdate}
-            />
-            <TaskColumn
-              id={TaskStatus.DONE}
-              title="Done"
-              tasks={tasksByStatus[TaskStatus.DONE]}
-              teamMembers={[project.owner, ...(project.teamMembers || [])]}
-              onStatusChange={handleStatusChange}
-              onPriorityChange={handlePriorityChange}
-              onTypeChange={handleTypeChange}
-              onAssigneeChange={handleAssigneeChange}
-              onSave={handleTaskUpdate}
-            />
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Input
+            placeholder="Search tasks..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-64"
+          />
+          <Dialog open={filterDialogOpen} onOpenChange={setFilterDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="icon">
+                <Filter className="h-4 w-4" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Filter Tasks</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-4">
+                <div className="grid gap-2">
+                  <label className="text-sm font-medium">Status</label>
+                  <Select
+                    value={statusFilter}
+                    onValueChange={(value) => setStatusFilter(value as TaskStatus | "ALL")}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ALL">All</SelectItem>
+                      {taskStatuses.map((status) => (
+                        <SelectItem key={status} value={status}>
+                          {status.charAt(0) + status.slice(1).toLowerCase()}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid gap-2">
+                  <label className="text-sm font-medium">Priority</label>
+                  <Select
+                    value={priorityFilter}
+                    onValueChange={(value) => setPriorityFilter(value as TaskPriority | "ALL")}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ALL">All</SelectItem>
+                      {taskPriorities.map((priority) => (
+                        <SelectItem key={priority} value={priority}>
+                          {priority.charAt(0) + priority.slice(1).toLowerCase()}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+        <CreateTaskDialog
+          projectId={project.id}
+          teamMembers={project.teamMembers || []}
+          onTaskCreated={handleTaskCreated}
+        />
+      </div>
+
+      <div className="mt-6">
+        <DndContext 
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+          collisionDetection={closestCenter}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {Object.entries(tasksByStatus).map(([status, tasks]) => (
+              <TaskColumn
+                key={status}
+                id={status}
+                title={getColumnTitle(status)}
+                tasks={tasks}
+                teamMembers={project.teamMembers}
+                onStatusChange={handleStatusChange}
+                onPriorityChange={handlePriorityChange}
+                onTypeChange={handleTypeChange}
+                onAssigneeChange={handleAssigneeChange}
+                onTaskUpdate={handleTaskUpdate}
+              />
+            ))}
           </div>
+          <DragOverlay>
+            {activeTask ? (
+              <div style={{ width: "100%" }}>
+                <TaskCard
+                  task={activeTask}
+                  teamMembers={project.teamMembers}
+                  onSave={updates => handleTaskUpdate(activeTask.id, updates)}
+                />
+              </div>
+            ) : null}
+          </DragOverlay>
         </DndContext>
       </div>
     </div>
   );
-}
-
-function getPriorityWeight(priority: TaskPriority): number {
-  switch (priority) {
-    case "HIGH":
-      return 3;
-    case "MEDIUM":
-      return 2;
-    case "LOW":
-      return 1;
-    default:
-      return 0;
-  }
-}
-
-function getStatusWeight(status: TaskStatus): number {
-  switch (status) {
-    case "DONE":
-      return 3;
-    case "IN_PROGRESS":
-      return 2;
-    case "OPEN":
-      return 1;
-    default:
-      return 0;
-  }
 } 

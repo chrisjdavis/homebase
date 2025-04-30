@@ -36,20 +36,10 @@ export type ProjectWithOwner = Project & {
   teamMembers: User[];
 };
 
-export enum TaskStatus {
-  OPEN = "OPEN",
-  IN_PROGRESS = "IN_PROGRESS",
-  DONE = "DONE"
-}
+export const taskStatuses = ["OPEN", "IN_PROGRESS", "DONE"] as const;
+export const taskPriorities = ["LOW", "MEDIUM", "HIGH"] as const;
+export const taskTypes = ["BUG", "STORY", "TASK"] as const;
 
-export enum TaskPriority {
-  LOW = "LOW",
-  MEDIUM = "MEDIUM",
-  HIGH = "HIGH"
-}
-
-export enum TaskType {
-  BUG = "BUG",
-  STORY = "STORY",
-  TASK = "TASK"
-} 
+export type TaskStatus = typeof taskStatuses[number];
+export type TaskPriority = typeof taskPriorities[number];
+export type TaskType = typeof taskTypes[number]; 

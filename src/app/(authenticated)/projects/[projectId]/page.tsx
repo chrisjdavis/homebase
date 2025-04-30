@@ -4,13 +4,13 @@ import { db } from "@/lib/db";
 
 interface ProjectPageProps {
   params: Promise<{
-    id: string;
+    projectId: string;
   }>;
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const resolvedParams = await params;
-  const projectId = resolvedParams.id;
+  const projectId = resolvedParams.projectId;
   
   const project = await db.project.findUnique({
     where: { 
@@ -29,12 +29,36 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           creator: true,
         },
       },
+      _count: {
+        select: {
+          tasks: true,
+          issues: true,
+          invoices: true
+        }
+      }
     },
+  });
+
+  // Get team members in a separate query
+  const teamMembers = await db.user.findMany({
+    where: {
+      projects: {
+        some: {
+          id: projectId
+        }
+      }
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      image: true
+    }
   });
 
   if (!project) {
     notFound();
   }
 
-  return <ProjectBoard project={project} />;
+  return <ProjectBoard project={{ ...project, teamMembers }} />;
 } 

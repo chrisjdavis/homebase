@@ -228,6 +228,15 @@ exports.Prisma.TaskScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.CommentScalarFieldEnum = {
+  id: 'id',
+  content: 'content',
+  taskId: 'taskId',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -287,7 +296,8 @@ exports.Prisma.ModelName = {
   Invoice: 'Invoice',
   GitHubIntegration: 'GitHubIntegration',
   AuditLog: 'AuditLog',
-  Task: 'Task'
+  Task: 'Task',
+  Comment: 'Comment'
 };
 
 /**

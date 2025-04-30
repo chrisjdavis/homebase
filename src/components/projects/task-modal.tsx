@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TaskStatus, TaskPriority, TaskType, TaskWithAssignee } from "@/types";
+import type { TaskStatus, TaskPriority, TaskType, TaskWithAssignee } from "@/types";
+import { taskStatuses, taskPriorities, taskTypes } from "@/types";
 
 interface TeamMember {
   id: string;
@@ -20,7 +22,7 @@ interface TaskModalProps {
   teamMembers: TeamMember[];
   isOpen: boolean;
   onClose: () => void;
-  onSave: (task: Partial<TaskWithAssignee>) => Promise<void>;
+  onSave: (updates: Partial<TaskWithAssignee>) => Promise<void>;
 }
 
 export function TaskModal({
@@ -30,122 +32,133 @@ export function TaskModal({
   onClose,
   onSave,
 }: TaskModalProps) {
-  const [title, setTitle] = useState(task.title);
-  const [description, setDescription] = useState(task.description || "");
-  const [status, setStatus] = useState<TaskStatus>(task.status);
-  const [priority, setPriority] = useState<TaskPriority>(task.priority);
-  const [type, setType] = useState<TaskType>(task.type);
-  const [assigneeId, setAssigneeId] = useState<string | null>(task.assigneeId);
-  const [isSaving, setIsSaving] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState({
+    title: task.title,
+    description: task.description || "",
+    status: task.status,
+    priority: task.priority,
+    type: task.type,
+    assigneeId: task.assigneeId || "unassigned",
+  });
 
-  const handleSave = async () => {
-    setIsSaving(true);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
     try {
       await onSave({
-        title,
-        description,
-        status,
-        priority,
-        type,
-        assigneeId,
+        title: formData.title,
+        description: formData.description || null,
+        status: formData.status as TaskStatus,
+        priority: formData.priority as TaskPriority,
+        type: formData.type as TaskType,
+        assigneeId: formData.assigneeId === "unassigned" ? null : formData.assigneeId,
       });
       onClose();
     } catch (error) {
-      console.error("Failed to save task:", error);
+      console.error("Failed to update task:", error);
     } finally {
-      setIsSaving(false);
+      setIsSubmitting(false);
     }
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit Task</DialogTitle>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid gap-2">
-            <label htmlFor="title" className="text-sm font-medium">
-              Title
-            </label>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="title">Title</Label>
             <Input
               id="title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              value={formData.title}
+              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              required
             />
           </div>
-          <div className="grid gap-2">
-            <label htmlFor="description" className="text-sm font-medium">
-              Description
-            </label>
+
+          <div className="space-y-2">
+            <Label htmlFor="description">Description</Label>
             <Textarea
               id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             />
           </div>
+
           <div className="grid grid-cols-2 gap-4">
-            <div className="grid gap-2">
-              <label htmlFor="status" className="text-sm font-medium">
-                Status
-              </label>
-              <Select value={status} onValueChange={(value: TaskStatus) => setStatus(value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={TaskStatus.OPEN}>Open</SelectItem>
-                  <SelectItem value={TaskStatus.IN_PROGRESS}>In Progress</SelectItem>
-                  <SelectItem value={TaskStatus.DONE}>Done</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid gap-2">
-              <label htmlFor="priority" className="text-sm font-medium">
-                Priority
-              </label>
-              <Select value={priority} onValueChange={(value: TaskPriority) => setPriority(value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select priority" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={TaskPriority.LOW}>Low</SelectItem>
-                  <SelectItem value={TaskPriority.MEDIUM}>Medium</SelectItem>
-                  <SelectItem value={TaskPriority.HIGH}>High</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="grid gap-2">
-              <label htmlFor="type" className="text-sm font-medium">
-                Type
-              </label>
-              <Select value={type} onValueChange={(value: TaskType) => setType(value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={TaskType.BUG}>Bug</SelectItem>
-                  <SelectItem value={TaskType.TASK}>Task</SelectItem>
-                  <SelectItem value={TaskType.STORY}>Story</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid gap-2">
-              <label htmlFor="assignee" className="text-sm font-medium">
-                Assignee
-              </label>
+            <div className="space-y-2">
+              <Label htmlFor="status">Status</Label>
               <Select
-                value={assigneeId || "unassigned"}
-                onValueChange={(value) => setAssigneeId(value === "unassigned" ? null : value)}
+                value={formData.status}
+                onValueChange={(value) => setFormData({ ...formData, status: value as TaskStatus })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select assignee" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {taskStatuses.map((status) => (
+                    <SelectItem key={status} value={status}>
+                      {status.charAt(0) + status.slice(1).toLowerCase()}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="priority">Priority</Label>
+              <Select
+                value={formData.priority}
+                onValueChange={(value) => setFormData({ ...formData, priority: value as TaskPriority })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {taskPriorities.map((priority) => (
+                    <SelectItem key={priority} value={priority}>
+                      {priority.charAt(0) + priority.slice(1).toLowerCase()}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="type">Type</Label>
+              <Select
+                value={formData.type}
+                onValueChange={(value) => setFormData({ ...formData, type: value as TaskType })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {taskTypes.map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {type.charAt(0) + type.slice(1).toLowerCase()}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="assignee">Assignee</Label>
+              <Select
+                value={formData.assigneeId}
+                onValueChange={(value) => setFormData({ ...formData, assigneeId: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Unassigned" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="unassigned">Unassigned</SelectItem>
-                  {teamMembers.map((member) => (
+                  {teamMembers?.map((member) => (
                     <SelectItem key={member.id} value={member.id}>
                       {member.name || member.email}
                     </SelectItem>
@@ -154,15 +167,16 @@ export function TaskModal({
               </Select>
             </div>
           </div>
-        </div>
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button onClick={handleSave} disabled={isSaving}>
-            Save Changes
-          </Button>
-        </div>
+
+          <div className="flex justify-end gap-4">
+            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Saving..." : "Save Changes"}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );

@@ -34,7 +34,7 @@ interface TaskColumnProps {
   onPriorityChange: (taskId: string, priority: TaskPriority) => void;
   onTypeChange: (taskId: string, type: TaskType) => void;
   onAssigneeChange: (taskId: string, userId: string | null) => void;
-  onSave: (taskId: string, updates: Partial<TaskWithAssignee>) => Promise<void>;
+  onTaskUpdate: (taskId: string, updates: Partial<TaskWithAssignee>) => Promise<void>;
 }
 
 export function TaskColumn({
@@ -46,7 +46,7 @@ export function TaskColumn({
   onPriorityChange,
   onTypeChange,
   onAssigneeChange,
-  onSave,
+  onTaskUpdate,
 }: TaskColumnProps) {
   const { setNodeRef } = useDroppable({
     id,
@@ -72,11 +72,7 @@ export function TaskColumn({
               key={task.id}
               task={task}
               teamMembers={teamMembers}
-              onStatusChange={onStatusChange}
-              onPriorityChange={onPriorityChange}
-              onTypeChange={onTypeChange}
-              onAssigneeChange={onAssigneeChange}
-              onSave={(updates) => onSave(task.id, updates)}
+              onSave={(updates) => onTaskUpdate(task.id, updates)}
             />
           ))}
         </div>

@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useDraggable } from "@dnd-kit/core";
-import { TaskStatus, TaskPriority, TaskType, TaskWithAssignee } from "@/types";
+import type { TaskStatus, TaskPriority, TaskType, TaskWithAssignee } from "@/types";
+import { taskStatuses, taskPriorities, taskTypes } from "@/types";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { TaskModal } from "./task-modal";
 import { Button } from "@/components/ui/button";
-import { Eye } from "lucide-react";
+import { Eye, GripVertical } from "lucide-react";
 
 interface TaskCardProps {
   task: TaskWithAssignee;
@@ -18,6 +19,10 @@ interface TaskCardProps {
     email: string;
     image: string | null;
   }[];
+  onStatusChange?: (taskId: string, status: string) => void;
+  onPriorityChange?: (taskId: string, priority: TaskPriority) => void;
+  onTypeChange?: (taskId: string, type: TaskType) => void;
+  onAssigneeChange?: (taskId: string, userId: string | null) => void;
   onSave: (updates: Partial<TaskWithAssignee>) => Promise<void>;
 }
 
@@ -26,7 +31,7 @@ export function TaskCard({
   teamMembers,
   onSave,
 }: TaskCardProps) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const router = useRouter();
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: task.id,
     data: {
@@ -40,7 +45,7 @@ export function TaskCard({
         projectId: task.projectId,
         assigneeId: task.assigneeId,
       },
-    },
+    }
   });
 
   const style = transform
@@ -50,57 +55,56 @@ export function TaskCard({
     : undefined;
 
   return (
-    <>
-      <Card
-        ref={setNodeRef}
-        style={style}
-        className={cn(
-          "cursor-move hover:shadow-md transition-shadow",
-          isDragging && "opacity-50"
-        )}
-        id={`task-${task.id}`}
+    <Card
+      ref={setNodeRef}
+      style={style}
+      className={cn(
+        "group relative hover:shadow-md transition-shadow",
+        isDragging && "opacity-50"
+      )}
+      id={`task-${task.id}`}
+    >
+      <div
+        {...attributes}
+        {...listeners}
+        className="absolute left-2 top-1/2 -translate-y-1/2 cursor-move opacity-0 group-hover:opacity-100 transition-opacity"
+        aria-describedby={`task-${task.id}-description`}
       >
-        <CardContent className="p-4">
-          <div className="flex items-start justify-between">
-            <div className="space-y-1" {...attributes} {...listeners}>
-              <h4 className="font-medium">{task.title}</h4>
-              {task.description && (
-                <p className="text-sm text-muted-foreground line-clamp-2">
-                  {task.description}
-                </p>
-              )}
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setIsModalOpen(true)}
-              className="h-8 w-8"
-            >
-              <Eye className="h-4 w-4" />
-            </Button>
+        <GripVertical className="h-4 w-4 text-muted-foreground" />
+      </div>
+      <CardContent className="pl-8 pr-4 py-4">
+        <div className="flex items-start justify-between">
+          <div className="space-y-1">
+            <h4 className="font-medium">{task.title}</h4>
+            {task.description && (
+              <p className="text-sm text-muted-foreground line-clamp-2">
+                {task.description}
+              </p>
+            )}
           </div>
-          <div className="mt-3 flex items-center gap-2">
-            <Badge variant="outline">{task.type}</Badge>
-            <Badge
-              variant="outline"
-              className={cn(
-                task.priority === TaskPriority.HIGH && "bg-red-100 text-red-700",
-                task.priority === TaskPriority.MEDIUM && "bg-yellow-100 text-yellow-700",
-                task.priority === TaskPriority.LOW && "bg-green-100 text-green-700"
-              )}
-            >
-              {task.priority}
-            </Badge>
-          </div>
-        </CardContent>
-      </Card>
-      <TaskModal
-        task={task}
-        teamMembers={teamMembers}
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSave={onSave}
-      />
-    </>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => router.push(`/projects/${task.projectId}/tasks/${task.id}`)}
+            className="h-8 w-8"
+          >
+            <Eye className="h-4 w-4" />
+          </Button>
+        </div>
+        <div className="mt-3 flex items-center gap-2">
+          <Badge variant="outline">{task.type}</Badge>
+          <Badge
+            variant="outline"
+            className={cn(
+              task.priority === "HIGH" && "bg-red-100 text-red-700",
+              task.priority === "MEDIUM" && "bg-yellow-100 text-yellow-700",
+              task.priority === "LOW" && "bg-green-100 text-green-700"
+            )}
+          >
+            {task.priority}
+          </Badge>
+        </div>
+      </CardContent>
+    </Card>
   );
 } 
