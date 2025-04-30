@@ -1,6 +1,6 @@
 import { Issue, Project, Task, User } from "@prisma/client";
 
-export type { User };
+export type { User, Issue, Project, Task };
 
 export interface DashboardActivity {
   id: string;
@@ -33,6 +33,7 @@ export type ProjectWithOwner = Project & {
   owner: User;
   issues: IssueWithAssignee[];
   tasks: TaskWithAssignee[];
+  teamMembers: User[];
 };
 
 export enum TaskStatus {

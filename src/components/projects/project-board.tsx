@@ -6,7 +6,7 @@ import { ProjectHeader } from "@/components/projects/project-header";
 import { ProjectNavigation } from "@/components/projects/project-navigation";
 import { Button } from "@/components/ui/button";
 import { Filter } from "lucide-react";
-import { ProjectWithOwner, IssueWithAssignee, TaskStatus, TaskPriority, TaskType } from "@/types";
+import { ProjectWithOwner, IssueWithAssignee, TaskStatus, TaskPriority, TaskType, TaskWithAssignee } from "@/types";
 import { CreateTaskDialog } from "./create-task-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -227,7 +227,7 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
       <ProjectHeader project={project} />
       <ProjectNavigation projectId={project.id} />
       
-      <div className="flex-1 p-6">
+      <div className="flex-1 py-6 px-0">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
             <Input
@@ -286,7 +286,10 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
               </DialogContent>
             </Dialog>
           </div>
-          <CreateTaskDialog projectId={project.id} />
+          <CreateTaskDialog 
+            projectId={project.id} 
+            teamMembers={[project.owner, ...(project.teamMembers || [])]} 
+          />
         </div>
 
         <DndContext id="project-board" onDragEnd={handleDragEnd}>
@@ -295,7 +298,7 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
               id={TaskStatus.OPEN}
               title="To Do"
               tasks={tasksByStatus[TaskStatus.OPEN]}
-              teamMembers={[project.owner]}
+              teamMembers={[project.owner, ...(project.teamMembers || [])]}
               onStatusChange={handleStatusChange}
               onPriorityChange={handlePriorityChange}
               onTypeChange={handleTypeChange}
@@ -306,7 +309,7 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
               id={TaskStatus.IN_PROGRESS}
               title="In Progress"
               tasks={tasksByStatus[TaskStatus.IN_PROGRESS]}
-              teamMembers={[project.owner]}
+              teamMembers={[project.owner, ...(project.teamMembers || [])]}
               onStatusChange={handleStatusChange}
               onPriorityChange={handlePriorityChange}
               onTypeChange={handleTypeChange}
@@ -317,7 +320,7 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
               id={TaskStatus.DONE}
               title="Done"
               tasks={tasksByStatus[TaskStatus.DONE]}
-              teamMembers={[project.owner]}
+              teamMembers={[project.owner, ...(project.teamMembers || [])]}
               onStatusChange={handleStatusChange}
               onPriorityChange={handlePriorityChange}
               onTypeChange={handleTypeChange}

@@ -53,7 +53,8 @@ model User {
   createdIssues      Issue[]             @relation("Creator")
   assignedTasks      Task[]              @relation("TaskAssignee")
   createdTasks       Task[]              @relation("TaskCreator")
-  projects           Project[]
+  projects           Project[]           @relation("ProjectTeamMembers")
+  ownedProjects      Project[]           @relation("ProjectOwner")
   sessions           Session[]
 }
 
@@ -76,8 +77,9 @@ model Project {
   status      String    @default("active")
   invoices    Invoice[]
   issues      Issue[]
-  owner       User      @relation(fields: [ownerId], references: [id])
+  owner       User      @relation("ProjectOwner", fields: [ownerId], references: [id])
   tasks       Task[]    @relation("ProjectTasks")
+  teamMembers User[]    @relation("ProjectTeamMembers")
 }
 
 model Issue {

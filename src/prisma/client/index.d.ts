@@ -1753,6 +1753,7 @@ export namespace Prisma {
     assignedTasks: number
     createdTasks: number
     projects: number
+    ownedProjects: number
     sessions: number
   }
 
@@ -1765,6 +1766,7 @@ export namespace Prisma {
     assignedTasks?: boolean | UserCountOutputTypeCountAssignedTasksArgs
     createdTasks?: boolean | UserCountOutputTypeCountCreatedTasksArgs
     projects?: boolean | UserCountOutputTypeCountProjectsArgs
+    ownedProjects?: boolean | UserCountOutputTypeCountOwnedProjectsArgs
     sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   }
 
@@ -1838,6 +1840,13 @@ export namespace Prisma {
   /**
    * UserCountOutputType without action
    */
+  export type UserCountOutputTypeCountOwnedProjectsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProjectWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
   export type UserCountOutputTypeCountSessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SessionWhereInput
   }
@@ -1851,12 +1860,14 @@ export namespace Prisma {
     invoices: number
     issues: number
     tasks: number
+    teamMembers: number
   }
 
   export type ProjectCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     invoices?: boolean | ProjectCountOutputTypeCountInvoicesArgs
     issues?: boolean | ProjectCountOutputTypeCountIssuesArgs
     tasks?: boolean | ProjectCountOutputTypeCountTasksArgs
+    teamMembers?: boolean | ProjectCountOutputTypeCountTeamMembersArgs
   }
 
   // Custom InputTypes
@@ -1889,6 +1900,13 @@ export namespace Prisma {
    */
   export type ProjectCountOutputTypeCountTasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TaskWhereInput
+  }
+
+  /**
+   * ProjectCountOutputType without action
+   */
+  export type ProjectCountOutputTypeCountTeamMembersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserWhereInput
   }
 
 
@@ -4344,6 +4362,7 @@ export namespace Prisma {
     assignedTasks?: boolean | User$assignedTasksArgs<ExtArgs>
     createdTasks?: boolean | User$createdTasksArgs<ExtArgs>
     projects?: boolean | User$projectsArgs<ExtArgs>
+    ownedProjects?: boolean | User$ownedProjectsArgs<ExtArgs>
     sessions?: boolean | User$sessionsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
@@ -4400,6 +4419,7 @@ export namespace Prisma {
     assignedTasks?: boolean | User$assignedTasksArgs<ExtArgs>
     createdTasks?: boolean | User$createdTasksArgs<ExtArgs>
     projects?: boolean | User$projectsArgs<ExtArgs>
+    ownedProjects?: boolean | User$ownedProjectsArgs<ExtArgs>
     sessions?: boolean | User$sessionsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -4417,6 +4437,7 @@ export namespace Prisma {
       assignedTasks: Prisma.$TaskPayload<ExtArgs>[]
       createdTasks: Prisma.$TaskPayload<ExtArgs>[]
       projects: Prisma.$ProjectPayload<ExtArgs>[]
+      ownedProjects: Prisma.$ProjectPayload<ExtArgs>[]
       sessions: Prisma.$SessionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -4833,6 +4854,7 @@ export namespace Prisma {
     assignedTasks<T extends User$assignedTasksArgs<ExtArgs> = {}>(args?: Subset<T, User$assignedTasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     createdTasks<T extends User$createdTasksArgs<ExtArgs> = {}>(args?: Subset<T, User$createdTasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     projects<T extends User$projectsArgs<ExtArgs> = {}>(args?: Subset<T, User$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ownedProjects<T extends User$ownedProjectsArgs<ExtArgs> = {}>(args?: Subset<T, User$ownedProjectsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     sessions<T extends User$sessionsArgs<ExtArgs> = {}>(args?: Subset<T, User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -5433,6 +5455,30 @@ export namespace Prisma {
    * User.projects
    */
   export type User$projectsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Project
+     */
+    select?: ProjectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Project
+     */
+    omit?: ProjectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProjectInclude<ExtArgs> | null
+    where?: ProjectWhereInput
+    orderBy?: ProjectOrderByWithRelationInput | ProjectOrderByWithRelationInput[]
+    cursor?: ProjectWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProjectScalarFieldEnum | ProjectScalarFieldEnum[]
+  }
+
+  /**
+   * User.ownedProjects
+   */
+  export type User$ownedProjectsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Project
      */
@@ -6657,6 +6703,7 @@ export namespace Prisma {
     issues?: boolean | Project$issuesArgs<ExtArgs>
     owner?: boolean | UserDefaultArgs<ExtArgs>
     tasks?: boolean | Project$tasksArgs<ExtArgs>
+    teamMembers?: boolean | Project$teamMembersArgs<ExtArgs>
     _count?: boolean | ProjectCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["project"]>
 
@@ -6701,6 +6748,7 @@ export namespace Prisma {
     issues?: boolean | Project$issuesArgs<ExtArgs>
     owner?: boolean | UserDefaultArgs<ExtArgs>
     tasks?: boolean | Project$tasksArgs<ExtArgs>
+    teamMembers?: boolean | Project$teamMembersArgs<ExtArgs>
     _count?: boolean | ProjectCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProjectIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -6717,6 +6765,7 @@ export namespace Prisma {
       issues: Prisma.$IssuePayload<ExtArgs>[]
       owner: Prisma.$UserPayload<ExtArgs>
       tasks: Prisma.$TaskPayload<ExtArgs>[]
+      teamMembers: Prisma.$UserPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -7125,6 +7174,7 @@ export namespace Prisma {
     issues<T extends Project$issuesArgs<ExtArgs> = {}>(args?: Subset<T, Project$issuesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IssuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     owner<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     tasks<T extends Project$tasksArgs<ExtArgs> = {}>(args?: Subset<T, Project$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    teamMembers<T extends Project$teamMembersArgs<ExtArgs> = {}>(args?: Subset<T, Project$teamMembersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7627,6 +7677,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: TaskScalarFieldEnum | TaskScalarFieldEnum[]
+  }
+
+  /**
+   * Project.teamMembers
+   */
+  export type Project$teamMembersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+    orderBy?: UserOrderByWithRelationInput | UserOrderByWithRelationInput[]
+    cursor?: UserWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: UserScalarFieldEnum | UserScalarFieldEnum[]
   }
 
   /**
@@ -13768,6 +13842,7 @@ export namespace Prisma {
     assignedTasks?: TaskListRelationFilter
     createdTasks?: TaskListRelationFilter
     projects?: ProjectListRelationFilter
+    ownedProjects?: ProjectListRelationFilter
     sessions?: SessionListRelationFilter
   }
 
@@ -13791,6 +13866,7 @@ export namespace Prisma {
     assignedTasks?: TaskOrderByRelationAggregateInput
     createdTasks?: TaskOrderByRelationAggregateInput
     projects?: ProjectOrderByRelationAggregateInput
+    ownedProjects?: ProjectOrderByRelationAggregateInput
     sessions?: SessionOrderByRelationAggregateInput
   }
 
@@ -13817,6 +13893,7 @@ export namespace Prisma {
     assignedTasks?: TaskListRelationFilter
     createdTasks?: TaskListRelationFilter
     projects?: ProjectListRelationFilter
+    ownedProjects?: ProjectListRelationFilter
     sessions?: SessionListRelationFilter
   }, "id" | "email">
 
@@ -13913,6 +13990,7 @@ export namespace Prisma {
     issues?: IssueListRelationFilter
     owner?: XOR<UserScalarRelationFilter, UserWhereInput>
     tasks?: TaskListRelationFilter
+    teamMembers?: UserListRelationFilter
   }
 
   export type ProjectOrderByWithRelationInput = {
@@ -13928,6 +14006,7 @@ export namespace Prisma {
     issues?: IssueOrderByRelationAggregateInput
     owner?: UserOrderByWithRelationInput
     tasks?: TaskOrderByRelationAggregateInput
+    teamMembers?: UserOrderByRelationAggregateInput
   }
 
   export type ProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -13946,6 +14025,7 @@ export namespace Prisma {
     issues?: IssueListRelationFilter
     owner?: XOR<UserScalarRelationFilter, UserWhereInput>
     tasks?: TaskListRelationFilter
+    teamMembers?: UserListRelationFilter
   }, "id">
 
   export type ProjectOrderByWithAggregationInput = {
@@ -14526,7 +14606,8 @@ export namespace Prisma {
     createdIssues?: IssueCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskCreateNestedManyWithoutCreatorInput
-    projects?: ProjectCreateNestedManyWithoutOwnerInput
+    projects?: ProjectCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectCreateNestedManyWithoutOwnerInput
     sessions?: SessionCreateNestedManyWithoutUserInput
   }
 
@@ -14549,7 +14630,8 @@ export namespace Prisma {
     createdIssues?: IssueUncheckedCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutCreatorInput
-    projects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -14572,7 +14654,8 @@ export namespace Prisma {
     createdIssues?: IssueUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
   }
 
@@ -14595,7 +14678,8 @@ export namespace Prisma {
     createdIssues?: IssueUncheckedUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -14693,8 +14777,9 @@ export namespace Prisma {
     status?: string
     invoices?: InvoiceCreateNestedManyWithoutProjectInput
     issues?: IssueCreateNestedManyWithoutProjectInput
-    owner: UserCreateNestedOneWithoutProjectsInput
+    owner: UserCreateNestedOneWithoutOwnedProjectsInput
     tasks?: TaskCreateNestedManyWithoutProjectInput
+    teamMembers?: UserCreateNestedManyWithoutProjectsInput
   }
 
   export type ProjectUncheckedCreateInput = {
@@ -14709,6 +14794,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedCreateNestedManyWithoutProjectInput
     issues?: IssueUncheckedCreateNestedManyWithoutProjectInput
     tasks?: TaskUncheckedCreateNestedManyWithoutProjectInput
+    teamMembers?: UserUncheckedCreateNestedManyWithoutProjectsInput
   }
 
   export type ProjectUpdateInput = {
@@ -14721,8 +14807,9 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     invoices?: InvoiceUpdateManyWithoutProjectNestedInput
     issues?: IssueUpdateManyWithoutProjectNestedInput
-    owner?: UserUpdateOneRequiredWithoutProjectsNestedInput
+    owner?: UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
     tasks?: TaskUpdateManyWithoutProjectNestedInput
+    teamMembers?: UserUpdateManyWithoutProjectsNestedInput
   }
 
   export type ProjectUncheckedUpdateInput = {
@@ -14737,6 +14824,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedUpdateManyWithoutProjectNestedInput
     issues?: IssueUncheckedUpdateManyWithoutProjectNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutProjectNestedInput
+    teamMembers?: UserUncheckedUpdateManyWithoutProjectsNestedInput
   }
 
   export type ProjectCreateManyInput = {
@@ -15558,7 +15646,17 @@ export namespace Prisma {
     none?: InvoiceWhereInput
   }
 
+  export type UserListRelationFilter = {
+    every?: UserWhereInput
+    some?: UserWhereInput
+    none?: UserWhereInput
+  }
+
   export type InvoiceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type UserOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -16026,6 +16124,12 @@ export namespace Prisma {
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
   }
 
+  export type ProjectCreateNestedManyWithoutTeamMembersInput = {
+    create?: XOR<ProjectCreateWithoutTeamMembersInput, ProjectUncheckedCreateWithoutTeamMembersInput> | ProjectCreateWithoutTeamMembersInput[] | ProjectUncheckedCreateWithoutTeamMembersInput[]
+    connectOrCreate?: ProjectCreateOrConnectWithoutTeamMembersInput | ProjectCreateOrConnectWithoutTeamMembersInput[]
+    connect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+  }
+
   export type ProjectCreateNestedManyWithoutOwnerInput = {
     create?: XOR<ProjectCreateWithoutOwnerInput, ProjectUncheckedCreateWithoutOwnerInput> | ProjectCreateWithoutOwnerInput[] | ProjectUncheckedCreateWithoutOwnerInput[]
     connectOrCreate?: ProjectCreateOrConnectWithoutOwnerInput | ProjectCreateOrConnectWithoutOwnerInput[]
@@ -16087,6 +16191,12 @@ export namespace Prisma {
     connectOrCreate?: TaskCreateOrConnectWithoutCreatorInput | TaskCreateOrConnectWithoutCreatorInput[]
     createMany?: TaskCreateManyCreatorInputEnvelope
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+  }
+
+  export type ProjectUncheckedCreateNestedManyWithoutTeamMembersInput = {
+    create?: XOR<ProjectCreateWithoutTeamMembersInput, ProjectUncheckedCreateWithoutTeamMembersInput> | ProjectCreateWithoutTeamMembersInput[] | ProjectUncheckedCreateWithoutTeamMembersInput[]
+    connectOrCreate?: ProjectCreateOrConnectWithoutTeamMembersInput | ProjectCreateOrConnectWithoutTeamMembersInput[]
+    connect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
   }
 
   export type ProjectUncheckedCreateNestedManyWithoutOwnerInput = {
@@ -16207,6 +16317,19 @@ export namespace Prisma {
     update?: TaskUpdateWithWhereUniqueWithoutCreatorInput | TaskUpdateWithWhereUniqueWithoutCreatorInput[]
     updateMany?: TaskUpdateManyWithWhereWithoutCreatorInput | TaskUpdateManyWithWhereWithoutCreatorInput[]
     deleteMany?: TaskScalarWhereInput | TaskScalarWhereInput[]
+  }
+
+  export type ProjectUpdateManyWithoutTeamMembersNestedInput = {
+    create?: XOR<ProjectCreateWithoutTeamMembersInput, ProjectUncheckedCreateWithoutTeamMembersInput> | ProjectCreateWithoutTeamMembersInput[] | ProjectUncheckedCreateWithoutTeamMembersInput[]
+    connectOrCreate?: ProjectCreateOrConnectWithoutTeamMembersInput | ProjectCreateOrConnectWithoutTeamMembersInput[]
+    upsert?: ProjectUpsertWithWhereUniqueWithoutTeamMembersInput | ProjectUpsertWithWhereUniqueWithoutTeamMembersInput[]
+    set?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    disconnect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    delete?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    connect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    update?: ProjectUpdateWithWhereUniqueWithoutTeamMembersInput | ProjectUpdateWithWhereUniqueWithoutTeamMembersInput[]
+    updateMany?: ProjectUpdateManyWithWhereWithoutTeamMembersInput | ProjectUpdateManyWithWhereWithoutTeamMembersInput[]
+    deleteMany?: ProjectScalarWhereInput | ProjectScalarWhereInput[]
   }
 
   export type ProjectUpdateManyWithoutOwnerNestedInput = {
@@ -16335,6 +16458,19 @@ export namespace Prisma {
     deleteMany?: TaskScalarWhereInput | TaskScalarWhereInput[]
   }
 
+  export type ProjectUncheckedUpdateManyWithoutTeamMembersNestedInput = {
+    create?: XOR<ProjectCreateWithoutTeamMembersInput, ProjectUncheckedCreateWithoutTeamMembersInput> | ProjectCreateWithoutTeamMembersInput[] | ProjectUncheckedCreateWithoutTeamMembersInput[]
+    connectOrCreate?: ProjectCreateOrConnectWithoutTeamMembersInput | ProjectCreateOrConnectWithoutTeamMembersInput[]
+    upsert?: ProjectUpsertWithWhereUniqueWithoutTeamMembersInput | ProjectUpsertWithWhereUniqueWithoutTeamMembersInput[]
+    set?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    disconnect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    delete?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    connect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    update?: ProjectUpdateWithWhereUniqueWithoutTeamMembersInput | ProjectUpdateWithWhereUniqueWithoutTeamMembersInput[]
+    updateMany?: ProjectUpdateManyWithWhereWithoutTeamMembersInput | ProjectUpdateManyWithWhereWithoutTeamMembersInput[]
+    deleteMany?: ProjectScalarWhereInput | ProjectScalarWhereInput[]
+  }
+
   export type ProjectUncheckedUpdateManyWithoutOwnerNestedInput = {
     create?: XOR<ProjectCreateWithoutOwnerInput, ProjectUncheckedCreateWithoutOwnerInput> | ProjectCreateWithoutOwnerInput[] | ProjectUncheckedCreateWithoutOwnerInput[]
     connectOrCreate?: ProjectCreateOrConnectWithoutOwnerInput | ProjectCreateOrConnectWithoutOwnerInput[]
@@ -16377,9 +16513,9 @@ export namespace Prisma {
     connect?: IssueWhereUniqueInput | IssueWhereUniqueInput[]
   }
 
-  export type UserCreateNestedOneWithoutProjectsInput = {
-    create?: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput>
-    connectOrCreate?: UserCreateOrConnectWithoutProjectsInput
+  export type UserCreateNestedOneWithoutOwnedProjectsInput = {
+    create?: XOR<UserCreateWithoutOwnedProjectsInput, UserUncheckedCreateWithoutOwnedProjectsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutOwnedProjectsInput
     connect?: UserWhereUniqueInput
   }
 
@@ -16388,6 +16524,12 @@ export namespace Prisma {
     connectOrCreate?: TaskCreateOrConnectWithoutProjectInput | TaskCreateOrConnectWithoutProjectInput[]
     createMany?: TaskCreateManyProjectInputEnvelope
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+  }
+
+  export type UserCreateNestedManyWithoutProjectsInput = {
+    create?: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput> | UserCreateWithoutProjectsInput[] | UserUncheckedCreateWithoutProjectsInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutProjectsInput | UserCreateOrConnectWithoutProjectsInput[]
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
   }
 
   export type InvoiceUncheckedCreateNestedManyWithoutProjectInput = {
@@ -16409,6 +16551,12 @@ export namespace Prisma {
     connectOrCreate?: TaskCreateOrConnectWithoutProjectInput | TaskCreateOrConnectWithoutProjectInput[]
     createMany?: TaskCreateManyProjectInputEnvelope
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+  }
+
+  export type UserUncheckedCreateNestedManyWithoutProjectsInput = {
+    create?: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput> | UserCreateWithoutProjectsInput[] | UserUncheckedCreateWithoutProjectsInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutProjectsInput | UserCreateOrConnectWithoutProjectsInput[]
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
   }
 
   export type InvoiceUpdateManyWithoutProjectNestedInput = {
@@ -16439,12 +16587,12 @@ export namespace Prisma {
     deleteMany?: IssueScalarWhereInput | IssueScalarWhereInput[]
   }
 
-  export type UserUpdateOneRequiredWithoutProjectsNestedInput = {
-    create?: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput>
-    connectOrCreate?: UserCreateOrConnectWithoutProjectsInput
-    upsert?: UserUpsertWithoutProjectsInput
+  export type UserUpdateOneRequiredWithoutOwnedProjectsNestedInput = {
+    create?: XOR<UserCreateWithoutOwnedProjectsInput, UserUncheckedCreateWithoutOwnedProjectsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutOwnedProjectsInput
+    upsert?: UserUpsertWithoutOwnedProjectsInput
     connect?: UserWhereUniqueInput
-    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutProjectsInput, UserUpdateWithoutProjectsInput>, UserUncheckedUpdateWithoutProjectsInput>
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutOwnedProjectsInput, UserUpdateWithoutOwnedProjectsInput>, UserUncheckedUpdateWithoutOwnedProjectsInput>
   }
 
   export type TaskUpdateManyWithoutProjectNestedInput = {
@@ -16459,6 +16607,19 @@ export namespace Prisma {
     update?: TaskUpdateWithWhereUniqueWithoutProjectInput | TaskUpdateWithWhereUniqueWithoutProjectInput[]
     updateMany?: TaskUpdateManyWithWhereWithoutProjectInput | TaskUpdateManyWithWhereWithoutProjectInput[]
     deleteMany?: TaskScalarWhereInput | TaskScalarWhereInput[]
+  }
+
+  export type UserUpdateManyWithoutProjectsNestedInput = {
+    create?: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput> | UserCreateWithoutProjectsInput[] | UserUncheckedCreateWithoutProjectsInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutProjectsInput | UserCreateOrConnectWithoutProjectsInput[]
+    upsert?: UserUpsertWithWhereUniqueWithoutProjectsInput | UserUpsertWithWhereUniqueWithoutProjectsInput[]
+    set?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    disconnect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    delete?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    update?: UserUpdateWithWhereUniqueWithoutProjectsInput | UserUpdateWithWhereUniqueWithoutProjectsInput[]
+    updateMany?: UserUpdateManyWithWhereWithoutProjectsInput | UserUpdateManyWithWhereWithoutProjectsInput[]
+    deleteMany?: UserScalarWhereInput | UserScalarWhereInput[]
   }
 
   export type InvoiceUncheckedUpdateManyWithoutProjectNestedInput = {
@@ -16501,6 +16662,19 @@ export namespace Prisma {
     update?: TaskUpdateWithWhereUniqueWithoutProjectInput | TaskUpdateWithWhereUniqueWithoutProjectInput[]
     updateMany?: TaskUpdateManyWithWhereWithoutProjectInput | TaskUpdateManyWithWhereWithoutProjectInput[]
     deleteMany?: TaskScalarWhereInput | TaskScalarWhereInput[]
+  }
+
+  export type UserUncheckedUpdateManyWithoutProjectsNestedInput = {
+    create?: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput> | UserCreateWithoutProjectsInput[] | UserUncheckedCreateWithoutProjectsInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutProjectsInput | UserCreateOrConnectWithoutProjectsInput[]
+    upsert?: UserUpsertWithWhereUniqueWithoutProjectsInput | UserUpsertWithWhereUniqueWithoutProjectsInput[]
+    set?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    disconnect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    delete?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    update?: UserUpdateWithWhereUniqueWithoutProjectsInput | UserUpdateWithWhereUniqueWithoutProjectsInput[]
+    updateMany?: UserUpdateManyWithWhereWithoutProjectsInput | UserUpdateManyWithWhereWithoutProjectsInput[]
+    deleteMany?: UserScalarWhereInput | UserScalarWhereInput[]
   }
 
   export type UserCreateNestedOneWithoutAssignedIssuesInput = {
@@ -16971,7 +17145,8 @@ export namespace Prisma {
     createdIssues?: IssueCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskCreateNestedManyWithoutCreatorInput
-    projects?: ProjectCreateNestedManyWithoutOwnerInput
+    projects?: ProjectCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectCreateNestedManyWithoutOwnerInput
     sessions?: SessionCreateNestedManyWithoutUserInput
   }
 
@@ -16993,7 +17168,8 @@ export namespace Prisma {
     createdIssues?: IssueUncheckedCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutCreatorInput
-    projects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -17031,7 +17207,8 @@ export namespace Prisma {
     createdIssues?: IssueUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
   }
 
@@ -17053,7 +17230,8 @@ export namespace Prisma {
     createdIssues?: IssueUncheckedUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -17076,7 +17254,8 @@ export namespace Prisma {
     createdIssues?: IssueCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskCreateNestedManyWithoutCreatorInput
-    projects?: ProjectCreateNestedManyWithoutOwnerInput
+    projects?: ProjectCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectCreateNestedManyWithoutOwnerInput
   }
 
   export type UserUncheckedCreateWithoutSessionsInput = {
@@ -17098,7 +17277,8 @@ export namespace Prisma {
     createdIssues?: IssueUncheckedCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutCreatorInput
-    projects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type UserCreateOrConnectWithoutSessionsInput = {
@@ -17136,7 +17316,8 @@ export namespace Prisma {
     createdIssues?: IssueUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -17158,7 +17339,8 @@ export namespace Prisma {
     createdIssues?: IssueUncheckedUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountCreateWithoutUserInput = {
@@ -17395,6 +17577,39 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type ProjectCreateWithoutTeamMembersInput = {
+    id?: string
+    name: string
+    description?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    avatarUrl?: string | null
+    status?: string
+    invoices?: InvoiceCreateNestedManyWithoutProjectInput
+    issues?: IssueCreateNestedManyWithoutProjectInput
+    owner: UserCreateNestedOneWithoutOwnedProjectsInput
+    tasks?: TaskCreateNestedManyWithoutProjectInput
+  }
+
+  export type ProjectUncheckedCreateWithoutTeamMembersInput = {
+    id?: string
+    name: string
+    description?: string | null
+    ownerId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    avatarUrl?: string | null
+    status?: string
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutProjectInput
+    issues?: IssueUncheckedCreateNestedManyWithoutProjectInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutProjectInput
+  }
+
+  export type ProjectCreateOrConnectWithoutTeamMembersInput = {
+    where: ProjectWhereUniqueInput
+    create: XOR<ProjectCreateWithoutTeamMembersInput, ProjectUncheckedCreateWithoutTeamMembersInput>
+  }
+
   export type ProjectCreateWithoutOwnerInput = {
     id?: string
     name: string
@@ -17406,6 +17621,7 @@ export namespace Prisma {
     invoices?: InvoiceCreateNestedManyWithoutProjectInput
     issues?: IssueCreateNestedManyWithoutProjectInput
     tasks?: TaskCreateNestedManyWithoutProjectInput
+    teamMembers?: UserCreateNestedManyWithoutProjectsInput
   }
 
   export type ProjectUncheckedCreateWithoutOwnerInput = {
@@ -17419,6 +17635,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedCreateNestedManyWithoutProjectInput
     issues?: IssueUncheckedCreateNestedManyWithoutProjectInput
     tasks?: TaskUncheckedCreateNestedManyWithoutProjectInput
+    teamMembers?: UserUncheckedCreateNestedManyWithoutProjectsInput
   }
 
   export type ProjectCreateOrConnectWithoutOwnerInput = {
@@ -17642,20 +17859,20 @@ export namespace Prisma {
     data: XOR<TaskUpdateManyMutationInput, TaskUncheckedUpdateManyWithoutCreatorInput>
   }
 
-  export type ProjectUpsertWithWhereUniqueWithoutOwnerInput = {
+  export type ProjectUpsertWithWhereUniqueWithoutTeamMembersInput = {
     where: ProjectWhereUniqueInput
-    update: XOR<ProjectUpdateWithoutOwnerInput, ProjectUncheckedUpdateWithoutOwnerInput>
-    create: XOR<ProjectCreateWithoutOwnerInput, ProjectUncheckedCreateWithoutOwnerInput>
+    update: XOR<ProjectUpdateWithoutTeamMembersInput, ProjectUncheckedUpdateWithoutTeamMembersInput>
+    create: XOR<ProjectCreateWithoutTeamMembersInput, ProjectUncheckedCreateWithoutTeamMembersInput>
   }
 
-  export type ProjectUpdateWithWhereUniqueWithoutOwnerInput = {
+  export type ProjectUpdateWithWhereUniqueWithoutTeamMembersInput = {
     where: ProjectWhereUniqueInput
-    data: XOR<ProjectUpdateWithoutOwnerInput, ProjectUncheckedUpdateWithoutOwnerInput>
+    data: XOR<ProjectUpdateWithoutTeamMembersInput, ProjectUncheckedUpdateWithoutTeamMembersInput>
   }
 
-  export type ProjectUpdateManyWithWhereWithoutOwnerInput = {
+  export type ProjectUpdateManyWithWhereWithoutTeamMembersInput = {
     where: ProjectScalarWhereInput
-    data: XOR<ProjectUpdateManyMutationInput, ProjectUncheckedUpdateManyWithoutOwnerInput>
+    data: XOR<ProjectUpdateManyMutationInput, ProjectUncheckedUpdateManyWithoutTeamMembersInput>
   }
 
   export type ProjectScalarWhereInput = {
@@ -17670,6 +17887,22 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Project"> | Date | string
     avatarUrl?: StringNullableFilter<"Project"> | string | null
     status?: StringFilter<"Project"> | string
+  }
+
+  export type ProjectUpsertWithWhereUniqueWithoutOwnerInput = {
+    where: ProjectWhereUniqueInput
+    update: XOR<ProjectUpdateWithoutOwnerInput, ProjectUncheckedUpdateWithoutOwnerInput>
+    create: XOR<ProjectCreateWithoutOwnerInput, ProjectUncheckedCreateWithoutOwnerInput>
+  }
+
+  export type ProjectUpdateWithWhereUniqueWithoutOwnerInput = {
+    where: ProjectWhereUniqueInput
+    data: XOR<ProjectUpdateWithoutOwnerInput, ProjectUncheckedUpdateWithoutOwnerInput>
+  }
+
+  export type ProjectUpdateManyWithWhereWithoutOwnerInput = {
+    where: ProjectScalarWhereInput
+    data: XOR<ProjectUpdateManyMutationInput, ProjectUncheckedUpdateManyWithoutOwnerInput>
   }
 
   export type SessionUpsertWithWhereUniqueWithoutUserInput = {
@@ -17762,7 +17995,7 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
-  export type UserCreateWithoutProjectsInput = {
+  export type UserCreateWithoutOwnedProjectsInput = {
     id?: string
     name?: string | null
     email: string
@@ -17781,10 +18014,11 @@ export namespace Prisma {
     createdIssues?: IssueCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskCreateNestedManyWithoutCreatorInput
+    projects?: ProjectCreateNestedManyWithoutTeamMembersInput
     sessions?: SessionCreateNestedManyWithoutUserInput
   }
 
-  export type UserUncheckedCreateWithoutProjectsInput = {
+  export type UserUncheckedCreateWithoutOwnedProjectsInput = {
     id?: string
     name?: string | null
     email: string
@@ -17803,12 +18037,13 @@ export namespace Prisma {
     createdIssues?: IssueUncheckedCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutCreatorInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutTeamMembersInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
   }
 
-  export type UserCreateOrConnectWithoutProjectsInput = {
+  export type UserCreateOrConnectWithoutOwnedProjectsInput = {
     where: UserWhereUniqueInput
-    create: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput>
+    create: XOR<UserCreateWithoutOwnedProjectsInput, UserUncheckedCreateWithoutOwnedProjectsInput>
   }
 
   export type TaskCreateWithoutProjectInput = {
@@ -17845,6 +18080,57 @@ export namespace Prisma {
   export type TaskCreateManyProjectInputEnvelope = {
     data: TaskCreateManyProjectInput | TaskCreateManyProjectInput[]
     skipDuplicates?: boolean
+  }
+
+  export type UserCreateWithoutProjectsInput = {
+    id?: string
+    name?: string | null
+    email: string
+    password: string
+    image?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    resetToken?: string | null
+    resetTokenExpiry?: Date | string | null
+    emailVerified?: Date | string | null
+    role?: $Enums.Role
+    accounts?: AccountCreateNestedManyWithoutUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    githubIntegrations?: GitHubIntegrationCreateNestedManyWithoutUserInput
+    assignedIssues?: IssueCreateNestedManyWithoutAssigneeInput
+    createdIssues?: IssueCreateNestedManyWithoutCreatorInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssigneeInput
+    createdTasks?: TaskCreateNestedManyWithoutCreatorInput
+    ownedProjects?: ProjectCreateNestedManyWithoutOwnerInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutProjectsInput = {
+    id?: string
+    name?: string | null
+    email: string
+    password: string
+    image?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    resetToken?: string | null
+    resetTokenExpiry?: Date | string | null
+    emailVerified?: Date | string | null
+    role?: $Enums.Role
+    accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    githubIntegrations?: GitHubIntegrationUncheckedCreateNestedManyWithoutUserInput
+    assignedIssues?: IssueUncheckedCreateNestedManyWithoutAssigneeInput
+    createdIssues?: IssueUncheckedCreateNestedManyWithoutCreatorInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssigneeInput
+    createdTasks?: TaskUncheckedCreateNestedManyWithoutCreatorInput
+    ownedProjects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutProjectsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput>
   }
 
   export type InvoiceUpsertWithWhereUniqueWithoutProjectInput = {
@@ -17893,18 +18179,18 @@ export namespace Prisma {
     data: XOR<IssueUpdateManyMutationInput, IssueUncheckedUpdateManyWithoutProjectInput>
   }
 
-  export type UserUpsertWithoutProjectsInput = {
-    update: XOR<UserUpdateWithoutProjectsInput, UserUncheckedUpdateWithoutProjectsInput>
-    create: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput>
+  export type UserUpsertWithoutOwnedProjectsInput = {
+    update: XOR<UserUpdateWithoutOwnedProjectsInput, UserUncheckedUpdateWithoutOwnedProjectsInput>
+    create: XOR<UserCreateWithoutOwnedProjectsInput, UserUncheckedCreateWithoutOwnedProjectsInput>
     where?: UserWhereInput
   }
 
-  export type UserUpdateToOneWithWhereWithoutProjectsInput = {
+  export type UserUpdateToOneWithWhereWithoutOwnedProjectsInput = {
     where?: UserWhereInput
-    data: XOR<UserUpdateWithoutProjectsInput, UserUncheckedUpdateWithoutProjectsInput>
+    data: XOR<UserUpdateWithoutOwnedProjectsInput, UserUncheckedUpdateWithoutOwnedProjectsInput>
   }
 
-  export type UserUpdateWithoutProjectsInput = {
+  export type UserUpdateWithoutOwnedProjectsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
     email?: StringFieldUpdateOperationsInput | string
@@ -17923,10 +18209,11 @@ export namespace Prisma {
     createdIssues?: IssueUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUpdateManyWithoutCreatorNestedInput
+    projects?: ProjectUpdateManyWithoutTeamMembersNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
   }
 
-  export type UserUncheckedUpdateWithoutProjectsInput = {
+  export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
     email?: StringFieldUpdateOperationsInput | string
@@ -17945,6 +18232,7 @@ export namespace Prisma {
     createdIssues?: IssueUncheckedUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutCreatorNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutTeamMembersNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -17962,6 +18250,39 @@ export namespace Prisma {
   export type TaskUpdateManyWithWhereWithoutProjectInput = {
     where: TaskScalarWhereInput
     data: XOR<TaskUpdateManyMutationInput, TaskUncheckedUpdateManyWithoutProjectInput>
+  }
+
+  export type UserUpsertWithWhereUniqueWithoutProjectsInput = {
+    where: UserWhereUniqueInput
+    update: XOR<UserUpdateWithoutProjectsInput, UserUncheckedUpdateWithoutProjectsInput>
+    create: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput>
+  }
+
+  export type UserUpdateWithWhereUniqueWithoutProjectsInput = {
+    where: UserWhereUniqueInput
+    data: XOR<UserUpdateWithoutProjectsInput, UserUncheckedUpdateWithoutProjectsInput>
+  }
+
+  export type UserUpdateManyWithWhereWithoutProjectsInput = {
+    where: UserScalarWhereInput
+    data: XOR<UserUpdateManyMutationInput, UserUncheckedUpdateManyWithoutProjectsInput>
+  }
+
+  export type UserScalarWhereInput = {
+    AND?: UserScalarWhereInput | UserScalarWhereInput[]
+    OR?: UserScalarWhereInput[]
+    NOT?: UserScalarWhereInput | UserScalarWhereInput[]
+    id?: StringFilter<"User"> | string
+    name?: StringNullableFilter<"User"> | string | null
+    email?: StringFilter<"User"> | string
+    password?: StringFilter<"User"> | string
+    image?: StringNullableFilter<"User"> | string | null
+    createdAt?: DateTimeFilter<"User"> | Date | string
+    updatedAt?: DateTimeFilter<"User"> | Date | string
+    resetToken?: StringNullableFilter<"User"> | string | null
+    resetTokenExpiry?: DateTimeNullableFilter<"User"> | Date | string | null
+    emailVerified?: DateTimeNullableFilter<"User"> | Date | string | null
+    role?: EnumRoleFilter<"User"> | $Enums.Role
   }
 
   export type UserCreateWithoutAssignedIssuesInput = {
@@ -17982,7 +18303,8 @@ export namespace Prisma {
     createdIssues?: IssueCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskCreateNestedManyWithoutCreatorInput
-    projects?: ProjectCreateNestedManyWithoutOwnerInput
+    projects?: ProjectCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectCreateNestedManyWithoutOwnerInput
     sessions?: SessionCreateNestedManyWithoutUserInput
   }
 
@@ -18004,7 +18326,8 @@ export namespace Prisma {
     createdIssues?: IssueUncheckedCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutCreatorInput
-    projects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -18031,7 +18354,8 @@ export namespace Prisma {
     assignedIssues?: IssueCreateNestedManyWithoutAssigneeInput
     assignedTasks?: TaskCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskCreateNestedManyWithoutCreatorInput
-    projects?: ProjectCreateNestedManyWithoutOwnerInput
+    projects?: ProjectCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectCreateNestedManyWithoutOwnerInput
     sessions?: SessionCreateNestedManyWithoutUserInput
   }
 
@@ -18053,7 +18377,8 @@ export namespace Prisma {
     assignedIssues?: IssueUncheckedCreateNestedManyWithoutAssigneeInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutCreatorInput
-    projects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -18071,8 +18396,9 @@ export namespace Prisma {
     avatarUrl?: string | null
     status?: string
     invoices?: InvoiceCreateNestedManyWithoutProjectInput
-    owner: UserCreateNestedOneWithoutProjectsInput
+    owner: UserCreateNestedOneWithoutOwnedProjectsInput
     tasks?: TaskCreateNestedManyWithoutProjectInput
+    teamMembers?: UserCreateNestedManyWithoutProjectsInput
   }
 
   export type ProjectUncheckedCreateWithoutIssuesInput = {
@@ -18086,6 +18412,7 @@ export namespace Prisma {
     status?: string
     invoices?: InvoiceUncheckedCreateNestedManyWithoutProjectInput
     tasks?: TaskUncheckedCreateNestedManyWithoutProjectInput
+    teamMembers?: UserUncheckedCreateNestedManyWithoutProjectsInput
   }
 
   export type ProjectCreateOrConnectWithoutIssuesInput = {
@@ -18122,7 +18449,8 @@ export namespace Prisma {
     createdIssues?: IssueUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
   }
 
@@ -18144,7 +18472,8 @@ export namespace Prisma {
     createdIssues?: IssueUncheckedUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -18177,7 +18506,8 @@ export namespace Prisma {
     assignedIssues?: IssueUpdateManyWithoutAssigneeNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
   }
 
@@ -18199,7 +18529,8 @@ export namespace Prisma {
     assignedIssues?: IssueUncheckedUpdateManyWithoutAssigneeNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -18223,8 +18554,9 @@ export namespace Prisma {
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     invoices?: InvoiceUpdateManyWithoutProjectNestedInput
-    owner?: UserUpdateOneRequiredWithoutProjectsNestedInput
+    owner?: UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
     tasks?: TaskUpdateManyWithoutProjectNestedInput
+    teamMembers?: UserUpdateManyWithoutProjectsNestedInput
   }
 
   export type ProjectUncheckedUpdateWithoutIssuesInput = {
@@ -18238,6 +18570,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     invoices?: InvoiceUncheckedUpdateManyWithoutProjectNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutProjectNestedInput
+    teamMembers?: UserUncheckedUpdateManyWithoutProjectsNestedInput
   }
 
   export type ProjectCreateWithoutInvoicesInput = {
@@ -18249,8 +18582,9 @@ export namespace Prisma {
     avatarUrl?: string | null
     status?: string
     issues?: IssueCreateNestedManyWithoutProjectInput
-    owner: UserCreateNestedOneWithoutProjectsInput
+    owner: UserCreateNestedOneWithoutOwnedProjectsInput
     tasks?: TaskCreateNestedManyWithoutProjectInput
+    teamMembers?: UserCreateNestedManyWithoutProjectsInput
   }
 
   export type ProjectUncheckedCreateWithoutInvoicesInput = {
@@ -18264,6 +18598,7 @@ export namespace Prisma {
     status?: string
     issues?: IssueUncheckedCreateNestedManyWithoutProjectInput
     tasks?: TaskUncheckedCreateNestedManyWithoutProjectInput
+    teamMembers?: UserUncheckedCreateNestedManyWithoutProjectsInput
   }
 
   export type ProjectCreateOrConnectWithoutInvoicesInput = {
@@ -18291,8 +18626,9 @@ export namespace Prisma {
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     issues?: IssueUpdateManyWithoutProjectNestedInput
-    owner?: UserUpdateOneRequiredWithoutProjectsNestedInput
+    owner?: UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
     tasks?: TaskUpdateManyWithoutProjectNestedInput
+    teamMembers?: UserUpdateManyWithoutProjectsNestedInput
   }
 
   export type ProjectUncheckedUpdateWithoutInvoicesInput = {
@@ -18306,6 +18642,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     issues?: IssueUncheckedUpdateManyWithoutProjectNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutProjectNestedInput
+    teamMembers?: UserUncheckedUpdateManyWithoutProjectsNestedInput
   }
 
   export type UserCreateWithoutGithubIntegrationsInput = {
@@ -18326,7 +18663,8 @@ export namespace Prisma {
     createdIssues?: IssueCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskCreateNestedManyWithoutCreatorInput
-    projects?: ProjectCreateNestedManyWithoutOwnerInput
+    projects?: ProjectCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectCreateNestedManyWithoutOwnerInput
     sessions?: SessionCreateNestedManyWithoutUserInput
   }
 
@@ -18348,7 +18686,8 @@ export namespace Prisma {
     createdIssues?: IssueUncheckedCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutCreatorInput
-    projects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -18386,7 +18725,8 @@ export namespace Prisma {
     createdIssues?: IssueUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
   }
 
@@ -18408,7 +18748,8 @@ export namespace Prisma {
     createdIssues?: IssueUncheckedUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -18430,7 +18771,8 @@ export namespace Prisma {
     createdIssues?: IssueCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskCreateNestedManyWithoutCreatorInput
-    projects?: ProjectCreateNestedManyWithoutOwnerInput
+    projects?: ProjectCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectCreateNestedManyWithoutOwnerInput
     sessions?: SessionCreateNestedManyWithoutUserInput
   }
 
@@ -18452,7 +18794,8 @@ export namespace Prisma {
     createdIssues?: IssueUncheckedCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssigneeInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutCreatorInput
-    projects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -18490,7 +18833,8 @@ export namespace Prisma {
     createdIssues?: IssueUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
   }
 
@@ -18512,7 +18856,8 @@ export namespace Prisma {
     createdIssues?: IssueUncheckedUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssigneeNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -18526,7 +18871,8 @@ export namespace Prisma {
     status?: string
     invoices?: InvoiceCreateNestedManyWithoutProjectInput
     issues?: IssueCreateNestedManyWithoutProjectInput
-    owner: UserCreateNestedOneWithoutProjectsInput
+    owner: UserCreateNestedOneWithoutOwnedProjectsInput
+    teamMembers?: UserCreateNestedManyWithoutProjectsInput
   }
 
   export type ProjectUncheckedCreateWithoutTasksInput = {
@@ -18540,6 +18886,7 @@ export namespace Prisma {
     status?: string
     invoices?: InvoiceUncheckedCreateNestedManyWithoutProjectInput
     issues?: IssueUncheckedCreateNestedManyWithoutProjectInput
+    teamMembers?: UserUncheckedCreateNestedManyWithoutProjectsInput
   }
 
   export type ProjectCreateOrConnectWithoutTasksInput = {
@@ -18565,7 +18912,8 @@ export namespace Prisma {
     assignedIssues?: IssueCreateNestedManyWithoutAssigneeInput
     createdIssues?: IssueCreateNestedManyWithoutCreatorInput
     createdTasks?: TaskCreateNestedManyWithoutCreatorInput
-    projects?: ProjectCreateNestedManyWithoutOwnerInput
+    projects?: ProjectCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectCreateNestedManyWithoutOwnerInput
     sessions?: SessionCreateNestedManyWithoutUserInput
   }
 
@@ -18587,7 +18935,8 @@ export namespace Prisma {
     assignedIssues?: IssueUncheckedCreateNestedManyWithoutAssigneeInput
     createdIssues?: IssueUncheckedCreateNestedManyWithoutCreatorInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutCreatorInput
-    projects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -18614,7 +18963,8 @@ export namespace Prisma {
     assignedIssues?: IssueCreateNestedManyWithoutAssigneeInput
     createdIssues?: IssueCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskCreateNestedManyWithoutAssigneeInput
-    projects?: ProjectCreateNestedManyWithoutOwnerInput
+    projects?: ProjectCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectCreateNestedManyWithoutOwnerInput
     sessions?: SessionCreateNestedManyWithoutUserInput
   }
 
@@ -18636,7 +18986,8 @@ export namespace Prisma {
     assignedIssues?: IssueUncheckedCreateNestedManyWithoutAssigneeInput
     createdIssues?: IssueUncheckedCreateNestedManyWithoutCreatorInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssigneeInput
-    projects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutTeamMembersInput
+    ownedProjects?: ProjectUncheckedCreateNestedManyWithoutOwnerInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -18666,7 +19017,8 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     invoices?: InvoiceUpdateManyWithoutProjectNestedInput
     issues?: IssueUpdateManyWithoutProjectNestedInput
-    owner?: UserUpdateOneRequiredWithoutProjectsNestedInput
+    owner?: UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+    teamMembers?: UserUpdateManyWithoutProjectsNestedInput
   }
 
   export type ProjectUncheckedUpdateWithoutTasksInput = {
@@ -18680,6 +19032,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     invoices?: InvoiceUncheckedUpdateManyWithoutProjectNestedInput
     issues?: IssueUncheckedUpdateManyWithoutProjectNestedInput
+    teamMembers?: UserUncheckedUpdateManyWithoutProjectsNestedInput
   }
 
   export type UserUpsertWithoutAssignedTasksInput = {
@@ -18711,7 +19064,8 @@ export namespace Prisma {
     assignedIssues?: IssueUpdateManyWithoutAssigneeNestedInput
     createdIssues?: IssueUpdateManyWithoutCreatorNestedInput
     createdTasks?: TaskUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
   }
 
@@ -18733,7 +19087,8 @@ export namespace Prisma {
     assignedIssues?: IssueUncheckedUpdateManyWithoutAssigneeNestedInput
     createdIssues?: IssueUncheckedUpdateManyWithoutCreatorNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutCreatorNestedInput
-    projects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -18766,7 +19121,8 @@ export namespace Prisma {
     assignedIssues?: IssueUpdateManyWithoutAssigneeNestedInput
     createdIssues?: IssueUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssigneeNestedInput
-    projects?: ProjectUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
   }
 
@@ -18788,7 +19144,8 @@ export namespace Prisma {
     assignedIssues?: IssueUncheckedUpdateManyWithoutAssigneeNestedInput
     createdIssues?: IssueUncheckedUpdateManyWithoutCreatorNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssigneeNestedInput
-    projects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutTeamMembersNestedInput
+    ownedProjects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -19136,6 +19493,45 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ProjectUpdateWithoutTeamMembersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    invoices?: InvoiceUpdateManyWithoutProjectNestedInput
+    issues?: IssueUpdateManyWithoutProjectNestedInput
+    owner?: UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+    tasks?: TaskUpdateManyWithoutProjectNestedInput
+  }
+
+  export type ProjectUncheckedUpdateWithoutTeamMembersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    ownerId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    invoices?: InvoiceUncheckedUpdateManyWithoutProjectNestedInput
+    issues?: IssueUncheckedUpdateManyWithoutProjectNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutProjectNestedInput
+  }
+
+  export type ProjectUncheckedUpdateManyWithoutTeamMembersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    ownerId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+  }
+
   export type ProjectUpdateWithoutOwnerInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
@@ -19147,6 +19543,7 @@ export namespace Prisma {
     invoices?: InvoiceUpdateManyWithoutProjectNestedInput
     issues?: IssueUpdateManyWithoutProjectNestedInput
     tasks?: TaskUpdateManyWithoutProjectNestedInput
+    teamMembers?: UserUpdateManyWithoutProjectsNestedInput
   }
 
   export type ProjectUncheckedUpdateWithoutOwnerInput = {
@@ -19160,6 +19557,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedUpdateManyWithoutProjectNestedInput
     issues?: IssueUncheckedUpdateManyWithoutProjectNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutProjectNestedInput
+    teamMembers?: UserUncheckedUpdateManyWithoutProjectsNestedInput
   }
 
   export type ProjectUncheckedUpdateManyWithoutOwnerInput = {
@@ -19328,6 +19726,66 @@ export namespace Prisma {
     creatorId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserUpdateWithoutProjectsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resetToken?: NullableStringFieldUpdateOperationsInput | string | null
+    resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    accounts?: AccountUpdateManyWithoutUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    githubIntegrations?: GitHubIntegrationUpdateManyWithoutUserNestedInput
+    assignedIssues?: IssueUpdateManyWithoutAssigneeNestedInput
+    createdIssues?: IssueUpdateManyWithoutCreatorNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssigneeNestedInput
+    createdTasks?: TaskUpdateManyWithoutCreatorNestedInput
+    ownedProjects?: ProjectUpdateManyWithoutOwnerNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutProjectsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resetToken?: NullableStringFieldUpdateOperationsInput | string | null
+    resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    githubIntegrations?: GitHubIntegrationUncheckedUpdateManyWithoutUserNestedInput
+    assignedIssues?: IssueUncheckedUpdateManyWithoutAssigneeNestedInput
+    createdIssues?: IssueUncheckedUpdateManyWithoutCreatorNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+    createdTasks?: TaskUncheckedUpdateManyWithoutCreatorNestedInput
+    ownedProjects?: ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateManyWithoutProjectsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resetToken?: NullableStringFieldUpdateOperationsInput | string | null
+    resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
   }
 
 

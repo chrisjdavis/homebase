@@ -12,7 +12,20 @@ export async function GET(
     const project = await db.project.findUnique({
       where: { id: params.projectId },
       include: {
-        members: true,
+        owner: true,
+        teamMembers: true,
+        tasks: {
+          include: {
+            assignee: true,
+            creator: true,
+          },
+        },
+        issues: {
+          include: {
+            assignee: true,
+            creator: true,
+          },
+        },
       },
     });
 

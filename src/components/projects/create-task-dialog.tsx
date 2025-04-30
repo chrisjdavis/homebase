@@ -12,9 +12,15 @@ import { TaskPriority, TaskStatus, TaskType } from "@/types";
 
 interface CreateTaskDialogProps {
   projectId: string;
+  teamMembers: {
+    id: string;
+    name: string | null;
+    email: string;
+    image: string | null;
+  }[];
 }
 
-export function CreateTaskDialog({ projectId }: CreateTaskDialogProps) {
+export function CreateTaskDialog({ projectId, teamMembers }: CreateTaskDialogProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -29,6 +35,7 @@ export function CreateTaskDialog({ projectId }: CreateTaskDialogProps) {
     const priority = formData.get("priority") as TaskPriority;
     const status = formData.get("status") as TaskStatus;
     const type = formData.get("type") as TaskType;
+    const assigneeId = formData.get("assignee") as string;
 
     try {
       const response = await fetch(`/api/projects/${projectId}/tasks`, {
@@ -42,6 +49,7 @@ export function CreateTaskDialog({ projectId }: CreateTaskDialogProps) {
           priority,
           status,
           type,
+          assigneeId: assigneeId === "unassigned" ? null : assigneeId,
         }),
       });
 
@@ -139,6 +147,24 @@ export function CreateTaskDialog({ projectId }: CreateTaskDialogProps) {
                 </SelectContent>
               </Select>
             </div>
+          </div>
+          <div className="space-y-2">
+            <label htmlFor="assignee" className="text-sm font-medium">
+              Assignee
+            </label>
+            <Select name="assignee" defaultValue="unassigned">
+              <SelectTrigger>
+                <SelectValue placeholder="Select assignee" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="unassigned">Unassigned</SelectItem>
+                {teamMembers.map((member) => (
+                  <SelectItem key={member.id} value={member.id}>
+                    {member.name || member.email}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="flex justify-end gap-2">
             <Button
