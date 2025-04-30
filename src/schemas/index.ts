@@ -7,9 +7,14 @@ export const RegisterSchema = z.object({
 });
 
 export const LoginSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(1, "Password is required"),
+  email: z.string().email({
+    message: "Email is required",
+  }),
+  password: z.string().min(1, {
+    message: "Password is required",
+  }),
+  rememberMe: z.boolean(),
 });
 
 export type RegisterFormData = z.infer<typeof RegisterSchema>;
-export type LoginFormData = z.infer<typeof LoginSchema>; 
+export type LoginSchemaType = z.infer<typeof LoginSchema>; 

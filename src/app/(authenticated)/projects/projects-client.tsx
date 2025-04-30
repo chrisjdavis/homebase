@@ -12,6 +12,7 @@ import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { useProjects } from "@/hooks/useProjects"
 import { useRouter } from "next/navigation"
+import { format } from "date-fns"
 
 interface Project {
   id: string
@@ -24,7 +25,6 @@ interface Project {
 }
 
 export function ProjectsClient() {
-  const [searchQuery, setSearchQuery] = useState("")
   const router = useRouter()
   const { data: projects = [], isLoading } = useProjects()
 
@@ -83,7 +83,7 @@ export function ProjectsClient() {
       header: "Last Updated",
       cell: ({ row }) => {
         const date = new Date(row.getValue("updatedAt"))
-        return <span>{date.toLocaleDateString()}</span>
+        return <span>{format(date, "MMM d, yyyy")}</span>
       },
     },
     {
@@ -103,11 +103,6 @@ export function ProjectsClient() {
     },
   ]
 
-  // Filter projects based on search query
-  const filteredProjects = projects.filter((project: Project) =>
-    project.name.toLowerCase().includes(searchQuery.toLowerCase())
-  )
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -118,22 +113,13 @@ export function ProjectsClient() {
         <CreateProjectDialog />
       </div>
 
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1">
-          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search projects..."
-            className="pl-8"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-      </div>
-
       <DataTable
         columns={columns}
-        data={filteredProjects}
+        data={projects}
         isLoading={isLoading}
+        emptyMessage="No projects yet"
+        searchPlaceholder="Search projects..."
+        searchColumn="name"
       />
     </div>
   )

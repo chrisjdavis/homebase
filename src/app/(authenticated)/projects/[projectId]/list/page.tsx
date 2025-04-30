@@ -1,0 +1,43 @@
+import { notFound } from "next/navigation";
+import { db } from "@/lib/db";
+import { ProjectTasksTable } from "@/components/projects/project-tasks-table";
+import { ProjectHeader } from "@/components/projects/project-header";
+import { ProjectNavigation } from "@/components/projects/project-navigation";
+
+interface ProjectListPageProps {
+  params: Promise<{
+    projectId: string;
+  }>;
+}
+
+export default async function ProjectListPage({ params }: ProjectListPageProps) {
+  const resolvedParams = await params;
+  const projectId = resolvedParams.projectId;
+  
+  const project = await db.project.findUnique({
+    where: { 
+      id: projectId 
+    },
+    include: {
+      owner: true,
+      tasks: {
+        include: {
+          assignee: true,
+          creator: true,
+        },
+      },
+    },
+  });
+
+  if (!project) {
+    notFound();
+  }
+
+  return (
+    <div className="space-y-6">
+      <ProjectHeader project={project} />
+      <ProjectNavigation projectId={projectId} />
+      <ProjectTasksTable tasks={project.tasks} projectId={projectId} />
+    </div>
+  );
+} 
