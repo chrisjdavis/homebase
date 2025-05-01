@@ -41,8 +41,11 @@ export function AvatarUpload({ value, onChange, currentImage, onRemove }: Avatar
 
   return (
     <div className="flex items-center gap-4">
-      <Avatar className="h-20 w-20">
-        <AvatarImage src={imageToShow || undefined} />
+      <Avatar className="h-20 w-20 aspect-square rounded-lg">
+        <AvatarImage 
+          src={imageToShow || undefined} 
+          className="object-cover"
+        />
         <AvatarFallback>
           <Camera className="h-8 w-8 text-muted-foreground" />
         </AvatarFallback>

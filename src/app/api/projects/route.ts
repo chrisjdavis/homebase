@@ -4,6 +4,9 @@ import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { authConfig } from "@/auth.config"
 import { revalidatePath } from "next/cache"
+import { authOptions } from "@/lib/auth"
+import { ProjectService } from "@/lib/services/project.service"
+import { ValidationError, APIError } from "@/lib/errors"
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
 
@@ -14,75 +17,75 @@ const projectSchema = z.object({
 
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authConfig)
+    const session = await getServerSession(authOptions)
 
-    if (!session?.user?.id) {
-      return new NextResponse("Unauthorized", { status: 401 })
+    if (!session?.user) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      )
     }
 
     const formData = await req.formData()
     const name = formData.get("name") as string
     const description = formData.get("description") as string | null
-    const avatar = formData.get("avatar") as File | null
 
-    // Validate the form data
-    const validatedData = projectSchema.parse({ name, description })
-
-    let avatarData: string | null = null
-
-    // Process avatar if provided
-    if (avatar) {
-      if (!avatar.type.startsWith("image/")) {
-        return new NextResponse("Invalid file type", { status: 400 })
-      }
-
-      if (avatar.size > MAX_FILE_SIZE) {
-        return new NextResponse("File too large (max 5MB)", { status: 400 })
-      }
-
-      // Convert file to base64
-      const bytes = await avatar.arrayBuffer()
-      const buffer = Buffer.from(bytes)
-      avatarData = `data:${avatar.type};base64,${buffer.toString("base64")}`
-    }
-
-    const project = await prisma.project.create({
-      data: {
-        name: validatedData.name,
-        description: validatedData.description,
-        avatarUrl: avatarData,
-        status: "active",
-        ownerId: session.user.id,
-      },
+    // Validate input
+    const validatedData = projectSchema.parse({
+      name,
+      description: description || undefined,
     })
 
-    revalidatePath("/projects")
+    const project = await ProjectService.createProject({
+      ...validatedData,
+      ownerId: session.user.id,
+    })
+
     return NextResponse.json(project)
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      return new NextResponse(JSON.stringify(error.issues), { status: 422 })
+    console.error("Error creating project:", error)
+    
+    if (error instanceof ValidationError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: 400 }
+      )
+    }
+    
+    if (error instanceof APIError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status || 500 }
+      )
     }
 
-    console.error("Error creating project:", error)
-    return new NextResponse(null, { status: 500 })
+    return NextResponse.json(
+      { error: "Failed to create project" },
+      { status: 500 }
+    )
   }
 }
 
-export async function GET() {
-  const session = await getServerSession(authConfig)
+export async function GET(req: Request) {
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      )
+    }
 
-  if (!session?.user?.id) {
-    return new NextResponse("Unauthorized", { status: 401 })
+    console.log("Fetching projects for user:", session.user.id)
+    const projects = await ProjectService.getUserProjects(session.user.id)
+    console.log("Projects found:", projects)
+    
+    return NextResponse.json(projects)
+  } catch (error) {
+    console.error("Error fetching projects:", error)
+    return NextResponse.json(
+      { error: "Failed to fetch projects" },
+      { status: 500 }
+    )
   }
-
-  const projects = await prisma.project.findMany({
-    where: {
-      ownerId: session.user.id,
-    },
-    orderBy: {
-      updatedAt: "desc",
-    },
-  })
-
-  return NextResponse.json(projects)
 } 

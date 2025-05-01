@@ -71,7 +71,8 @@ export function CreateProjectDialog() {
       })
 
       if (!response.ok) {
-        throw new Error("Failed to create project")
+        const errorData = await response.json()
+        throw new Error(errorData.error || "Failed to create project")
       }
 
       const project = await response.json()
@@ -82,8 +83,8 @@ export function CreateProjectDialog() {
       setOpen(false)
       form.reset()
     } catch (error) {
-      toast.error("Failed to create project")
-      console.error(error)
+      console.error("Error creating project:", error)
+      toast.error(error instanceof Error ? error.message : "Failed to create project")
     } finally {
       setIsLoading(false)
     }

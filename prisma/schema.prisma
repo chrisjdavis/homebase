@@ -53,10 +53,11 @@ model User {
   createdIssues      Issue[]             @relation("Creator")
   assignedTasks      Task[]              @relation("TaskAssignee")
   createdTasks       Task[]              @relation("TaskCreator")
-  projects           Project[]           @relation("ProjectTeamMembers")
+  projectMemberships ProjectMember[]     @relation("ProjectMember")
   ownedProjects      Project[]           @relation("ProjectOwner")
   sessions           Session[]
   comments           Comment[]
+  sentInvitations    TeamInvitation[]    @relation("Inviter")
 }
 
 model VerificationToken {
@@ -78,9 +79,26 @@ model Project {
   status      String    @default("active")
   invoices    Invoice[]
   issues      Issue[]
-  owner       User      @relation("ProjectOwner", fields: [ownerId], references: [id])
+  owner       User      @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   tasks       Task[]    @relation("ProjectTasks")
-  teamMembers User[]    @relation("ProjectTeamMembers")
+  members     ProjectMember[] @relation("members")
+  invitations TeamInvitation[]
+
+  @@index([ownerId])
+}
+
+model ProjectMember {
+  id        String   @id @default(cuid())
+  projectId String
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  project   Project  @relation("members", fields: [projectId], references: [id], onDelete: Cascade)
+  user      User     @relation("ProjectMember", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([projectId])
+  @@index([userId])
 }
 
 model Issue {
@@ -160,6 +178,23 @@ model Comment {
   updatedAt DateTime @updatedAt
   task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id])
+}
+
+model TeamInvitation {
+  id          String   @id @default(cuid())
+  email       String
+  projectId   String
+  inviterId   String
+  status      String   @default("PENDING") // PENDING, ACCEPTED, REJECTED, EXPIRED
+  role        Role     @default(USER)
+  token       String   @unique
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  project     Project  @relation(fields: [projectId], references: [id])
+  inviter     User     @relation("Inviter", fields: [inviterId], references: [id])
+
+  @@unique([email, projectId])
 }
 
 enum Role {

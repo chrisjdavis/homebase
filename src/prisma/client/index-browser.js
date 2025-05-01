@@ -170,6 +170,14 @@ exports.Prisma.ProjectScalarFieldEnum = {
   status: 'status'
 };
 
+exports.Prisma.ProjectMemberScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.IssueScalarFieldEnum = {
   id: 'id',
   title: 'title',
@@ -237,6 +245,19 @@ exports.Prisma.CommentScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.TeamInvitationScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  projectId: 'projectId',
+  inviterId: 'inviterId',
+  status: 'status',
+  role: 'role',
+  token: 'token',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -292,12 +313,14 @@ exports.Prisma.ModelName = {
   User: 'User',
   VerificationToken: 'VerificationToken',
   Project: 'Project',
+  ProjectMember: 'ProjectMember',
   Issue: 'Issue',
   Invoice: 'Invoice',
   GitHubIntegration: 'GitHubIntegration',
   AuditLog: 'AuditLog',
   Task: 'Task',
-  Comment: 'Comment'
+  Comment: 'Comment',
+  TeamInvitation: 'TeamInvitation'
 };
 
 /**
