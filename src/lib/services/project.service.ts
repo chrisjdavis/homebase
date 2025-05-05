@@ -1,17 +1,105 @@
 import { prisma } from "@/lib/prisma";
-import { Project, User, Role } from "@/prisma/client";
+import { Project, User, ProjectRole, ProjectMember, ProjectMemberStatus } from "../../prisma/client";
+import type { Prisma } from "../../prisma/client";
 import { z } from "zod";
 import { APIError, ValidationError, NotFoundError, ForbiddenError, InternalError } from "@/lib/errors";
 
 // Types
-interface ProjectMember {
-  id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  projectId: string;
-  userId: string;
-  role: Role;
-}
+type ProjectInclude = {
+  owner: {
+    select: {
+      id: true;
+      name: true;
+      email: true;
+      image: true;
+    };
+  };
+  members: {
+    where: {
+      status: ProjectMemberStatus;
+    };
+    include: {
+      user: {
+        select: {
+          id: true;
+          name: true;
+          email: true;
+          image: true;
+        };
+      };
+    };
+  };
+  tasks: {
+    include: {
+      assignee: {
+        select: {
+          id: true;
+          name: true;
+          email: true;
+          image: true;
+        };
+      };
+      creator: {
+        select: {
+          id: true;
+          name: true;
+          email: true;
+          image: true;
+        };
+      };
+    };
+  };
+};
+
+type ProjectWithRelations = Prisma.ProjectGetPayload<typeof projectInclude>;
+
+const projectInclude = {
+  include: {
+    owner: {
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        image: true,
+      },
+    },
+    members: {
+      where: {
+        status: ProjectMemberStatus.ACTIVE,
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+          },
+        },
+      },
+    },
+    tasks: {
+      include: {
+        assignee: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+          },
+        },
+        creator: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+          },
+        },
+      },
+    },
+  },
+} as const;
 
 // Validation schemas
 const createProjectSchema = z.object({
@@ -31,34 +119,81 @@ export type CreateProjectInput = z.infer<typeof createProjectSchema>;
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
 
 export class ProjectService {
+  private static defaultInclude: ProjectInclude = {
+    owner: {
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        image: true,
+      },
+    },
+    members: {
+      where: {
+        status: ProjectMemberStatus.ACTIVE,
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+          },
+        },
+      },
+    },
+    tasks: {
+      include: {
+        assignee: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+          },
+        },
+        creator: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+          },
+        },
+      },
+    },
+  };
+
   /**
    * Creates a new project
    */
-  static async createProject(input: CreateProjectInput): Promise<Project> {
+  static async createProject(input: CreateProjectInput): Promise<ProjectWithRelations> {
     try {
       const validatedInput = createProjectSchema.parse(input);
       
-      // Create project first
-      const project = await prisma.project.create({
+      // Create project with owner as first member
+      return await prisma.project.create({
         data: {
           name: validatedInput.name,
           description: validatedInput.description,
           ownerId: validatedInput.ownerId,
-        },
-      });
-
-      // Then create the project member
-      await prisma.$transaction([
-        prisma.projectMember.create({
-          data: {
-            projectId: project.id,
-            userId: validatedInput.ownerId,
-            role: Role.OWNER,
+          members: {
+            create: {
+              userId: validatedInput.ownerId,
+              role: ProjectRole.OWNER,
+              status: ProjectMemberStatus.ACTIVE,
+              canInviteMembers: true,
+              canRemoveMembers: true,
+              canUpdateProject: true,
+              canDeleteProject: true,
+              canManageTasks: true,
+              canManageRoles: true,
+            },
           },
-        }),
-      ]);
-
-      return project;
+        },
+        include: this.defaultInclude,
+      });
     } catch (error) {
       if (error instanceof z.ZodError) {
         throw new ValidationError("Invalid project data", error);
@@ -74,7 +209,7 @@ export class ProjectService {
     projectId: string,
     input: UpdateProjectInput,
     userId: string
-  ): Promise<Project> {
+  ): Promise<ProjectWithRelations> {
     try {
       const validatedInput = updateProjectSchema.parse(input);
       
@@ -86,7 +221,7 @@ export class ProjectService {
 
       const isOwner = project.ownerId === userId;
       const isAdmin = project.members.some(
-        (member: ProjectMember) => member.userId === userId && member.role === Role.ADMIN
+        (member) => member.userId === userId && member.role === ProjectRole.ADMIN
       );
 
       if (!isOwner && !isAdmin) {
@@ -96,6 +231,7 @@ export class ProjectService {
       return await prisma.project.update({
         where: { id: projectId },
         data: validatedInput,
+        include: this.defaultInclude,
       });
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -109,56 +245,36 @@ export class ProjectService {
   /**
    * Gets a project with its members
    */
-  static async getProjectWithMembers(projectId: string) {
+  static async getProjectWithMembers(projectId: string): Promise<ProjectWithRelations | null> {
     return await prisma.project.findUnique({
       where: { id: projectId },
-      include: {
-        members: true,
-      },
+      include: this.defaultInclude,
     });
   }
 
   /**
    * Gets all projects for a user
    */
-  static async getUserProjects(userId: string): Promise<Project[]> {
+  static async getUserProjects(userId: string): Promise<ProjectWithRelations[]> {
     try {
       const projects = await prisma.project.findMany({
         where: {
           OR: [
             { ownerId: userId },
             {
-              projectMembers: {
+              members: {
                 some: {
                   userId: userId,
+                  status: ProjectMemberStatus.ACTIVE,
                 },
               },
             },
           ],
         },
-        include: {
-          projectMembers: {
-            include: {
-              user: {
-                select: {
-                  id: true,
-                  name: true,
-                  email: true,
-                  image: true,
-                },
-              },
-            },
-          },
-        },
+        ...projectInclude,
       });
 
-      // Transform the data to match the frontend's expected structure
-      return projects.map(project => ({
-        ...project,
-        status: project.status as "active" | "completed" | "archived",
-        createdAt: project.createdAt.toISOString(),
-        updatedAt: project.updatedAt.toISOString(),
-      }));
+      return projects;
     } catch (error) {
       console.error("Error in getUserProjects:", error);
       throw new InternalError("Failed to fetch user projects", error);

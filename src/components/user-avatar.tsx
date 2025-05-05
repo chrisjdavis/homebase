@@ -11,10 +11,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useState } from "react";
 
 export function UserAvatar() {
   const { data: session } = useSession();
   const router = useRouter();
+  const [imageError, setImageError] = useState(false);
 
   if (!session?.user) return null;
 
@@ -28,7 +30,13 @@ export function UserAvatar() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Avatar className="cursor-pointer">
-          <AvatarImage src={session.user.image || undefined} alt={session.user.name || ""} />
+          {!imageError && session.user.image && (
+            <AvatarImage 
+              src={session.user.image} 
+              alt={session.user.name || ""}
+              onError={() => setImageError(true)}
+            />
+          )}
           <AvatarFallback>{userInitials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus } from "lucide-react";
-import { TaskPriority, TaskStatus, TaskType, TaskWithAssignee } from "@/types";
+import { TaskPriority, TaskStatus, TaskType } from "@/types";
 import { toast } from "sonner";
 
 interface CreateTaskDialogProps {
@@ -19,14 +19,29 @@ interface CreateTaskDialogProps {
     email: string;
     image: string | null;
   }[];
-  onTaskCreated?: (task: TaskWithAssignee) => void;
+  onTaskCreated?: (task: any) => void;
 }
 
 export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: CreateTaskDialogProps) {
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const resetForm = () => {
+    if (formRef.current) {
+      formRef.current.reset();
+      setError(null);
+    }
+  };
+
+  const handleOpenChange = (newOpen: boolean) => {
+    if (!newOpen) {
+      resetForm();
+    }
+    setOpen(newOpen);
+  };
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,19 +75,10 @@ export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: Crea
       return;
     }
 
-    console.log("[CreateTaskDialog] Creating task with data:", {
-      title,
-      description,
-      priority,
-      status,
-      type,
-      assigneeId: assigneeId === "unassigned" ? null : assigneeId,
-      projectId,
-    });
-
     try {
       const response = await fetch(`/api/projects/${projectId}/tasks`, {
         method: "POST",
+        credentials: 'include',
         headers: {
           "Content-Type": "application/json",
         },
@@ -94,13 +100,17 @@ export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: Crea
       const task = await response.json();
       console.log("[CreateTaskDialog] Task created successfully:", task);
 
+      resetForm();
+      setOpen(false);
+      toast.success("Task created successfully");
+
+      // Call the onTaskCreated callback if provided
       if (onTaskCreated) {
-        console.log("[CreateTaskDialog] Calling onTaskCreated callback");
         onTaskCreated(task);
       }
 
-      setOpen(false);
-      toast.success("Task created successfully");
+      // Refresh the page data
+      router.refresh();
     } catch (error) {
       console.error("[CreateTaskDialog] Failed to create task:", error);
       setError(error instanceof Error ? error.message : "Failed to create task");
@@ -111,7 +121,7 @@ export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: Crea
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button>
           <Plus className="h-4 w-4 mr-2" />
@@ -122,7 +132,7 @@ export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: Crea
         <DialogHeader>
           <DialogTitle>Create New Task</DialogTitle>
         </DialogHeader>
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form ref={formRef} onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-2">
             <label htmlFor="title" className="text-sm font-medium">
               Title
@@ -219,7 +229,7 @@ export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: Crea
             <Button
               type="button"
               variant="outline"
-              onClick={() => setOpen(false)}
+              onClick={() => handleOpenChange(false)}
               disabled={loading}
             >
               Cancel

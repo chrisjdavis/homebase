@@ -174,8 +174,18 @@ exports.Prisma.ProjectMemberScalarFieldEnum = {
   id: 'id',
   projectId: 'projectId',
   userId: 'userId',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  role: 'role',
+  status: 'status',
+  joinedAt: 'joinedAt',
+  updatedAt: 'updatedAt',
+  createdBy: 'createdBy',
+  updatedBy: 'updatedBy',
+  canInviteMembers: 'canInviteMembers',
+  canRemoveMembers: 'canRemoveMembers',
+  canUpdateProject: 'canUpdateProject',
+  canDeleteProject: 'canDeleteProject',
+  canManageTasks: 'canManageTasks',
+  canManageRoles: 'canManageRoles'
 };
 
 exports.Prisma.IssueScalarFieldEnum = {
@@ -287,6 +297,20 @@ exports.Role = exports.$Enums.Role = {
   USER: 'USER',
   ADMIN: 'ADMIN',
   OWNER: 'OWNER'
+};
+
+exports.ProjectRole = exports.$Enums.ProjectRole = {
+  OWNER: 'OWNER',
+  ADMIN: 'ADMIN',
+  MEMBER: 'MEMBER',
+  VIEWER: 'VIEWER'
+};
+
+exports.ProjectMemberStatus = exports.$Enums.ProjectMemberStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  PENDING: 'PENDING',
+  BLOCKED: 'BLOCKED'
 };
 
 exports.TaskType = exports.$Enums.TaskType = {

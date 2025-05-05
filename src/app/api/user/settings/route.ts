@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
-import { db } from "@/lib/db"
+import { prisma } from "@/lib/prisma"
 import { hash, compare } from "bcrypt"
 import { uploadImage } from "@/lib/uploadImage"
-import { authConfig } from "@/auth.config"
+import { authOptions } from "@/lib/auth"
 
 export async function PATCH(request: Request) {
   try {
-    const session = await getServerSession(authConfig)
+    const session = await getServerSession(authOptions)
 
     if (!session?.user) {
       return new NextResponse("Unauthorized", { status: 401 })
@@ -31,7 +31,7 @@ export async function PATCH(request: Request) {
     })
 
     // Get current user
-    const user = await db.user.findUnique({
+    const user = await prisma.user.findUnique({
       where: { id: session.user.id },
       select: {
         id: true,
@@ -46,7 +46,7 @@ export async function PATCH(request: Request) {
 
     // Verify email is not taken
     if (email !== user.email) {
-      const existingUser = await db.user.findUnique({
+      const existingUser = await prisma.user.findUnique({
         where: { email },
       })
 
@@ -83,7 +83,7 @@ export async function PATCH(request: Request) {
     }
 
     // Update user
-    const updatedUser = await db.user.update({
+    const updatedUser = await prisma.user.update({
       where: { id: session.user.id },
       data: {
         name,
@@ -106,6 +106,7 @@ export async function PATCH(request: Request) {
         name: updatedUser.name,
         email: updatedUser.email,
         image: updatedUser.image,
+        role: updatedUser.role,
       },
     })
   } catch (error) {

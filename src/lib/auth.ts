@@ -1,70 +1,162 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { db } from "./db";
-import { compare } from "bcryptjs";
-import { RegisterSchema } from "@/schemas";
+import { prisma } from "@/lib/prisma";
+import { compare } from "bcrypt";
+
+if (!process.env.NEXTAUTH_SECRET) {
+  throw new Error("Please provide process.env.NEXTAUTH_SECRET");
+}
+
+if (!process.env.NEXTAUTH_URL) {
+  throw new Error("Please provide process.env.NEXTAUTH_URL");
+}
 
 export const authOptions: NextAuthOptions = {
+  debug: process.env.NODE_ENV === "development",
+  secret: process.env.NEXTAUTH_SECRET,
+  session: {
+    strategy: "jwt",
+    maxAge: 30 * 24 * 60 * 60, // 30 days
+    updateAge: 24 * 60 * 60, // 24 hours
+  },
+  pages: {
+    signIn: "/auth/login",
+    signOut: "/auth/logout",
+    error: "/auth/error",
+  },
   providers: [
     CredentialsProvider({
       name: "credentials",
       credentials: {
         email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" }
+        password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          throw new Error("Invalid credentials");
+          console.log("Missing credentials");
+          return null;
         }
 
-        const user = await db.user.findUnique({
-          where: {
-            email: credentials.email
+        try {
+          const user = await prisma.user.findUnique({
+            where: {
+              email: credentials.email,
+            },
+          });
+
+          if (!user) {
+            console.log("User not found");
+            return null;
           }
-        });
 
-        if (!user || !user.password) {
-          throw new Error("Invalid credentials");
+          const isPasswordValid = await compare(credentials.password, user.password);
+
+          if (!isPasswordValid) {
+            console.log("Invalid password");
+            return null;
+          }
+
+          return {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            role: user.role,
+            image: user.image,
+          };
+        } catch (error) {
+          console.error("Auth error:", error);
+          return null;
         }
-
-        const isPasswordValid = await compare(credentials.password, user.password);
-
-        if (!isPasswordValid) {
-          throw new Error("Invalid credentials");
-        }
-
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-        };
-      }
-    })
+      },
+    }),
   ],
-  pages: {
-    signIn: "/auth/login",
-  },
-  session: {
-    strategy: "jwt",
-  },
   callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
-        return {
-          ...token,
-          id: user.id,
-        };
+    async session({ session, token }) {
+      if (token && session.user) {
+        session.user.id = token.sub as string;
+        session.user.role = token.role as string;
+        session.user.image = token.picture as string | null;
+        session.user.email = token.email as string;
+        session.user.name = token.name as string;
+        
+        // Add session expiry check with buffer time
+        const sessionExpiry = new Date(token.exp as number * 1000);
+        const bufferTime = 5 * 60 * 1000; // 5 minutes buffer
+        if (sessionExpiry.getTime() - Date.now() < bufferTime) {
+          // Refresh token if close to expiry
+          token.exp = Math.floor((Date.now() + 30 * 24 * 60 * 60 * 1000) / 1000);
+        }
       }
+      return session;
+    },
+    async jwt({ token, user, trigger, session }) {
+      if (user) {
+        // Initial sign in
+        token.role = user.role;
+        token.picture = user.image;
+        token.email = user.email;
+        token.name = user.name;
+        token.exp = Math.floor(Date.now() / 1000) + (30 * 24 * 60 * 60); // 30 days
+      }
+
+      // Handle session updates
+      if (trigger === "update" && session) {
+        token.picture = session.user.image;
+        token.name = session.user.name;
+        token.email = session.user.email;
+        token.role = session.user.role;
+        // Refresh token expiration on update
+        token.exp = Math.floor(Date.now() / 1000) + (30 * 24 * 60 * 60);
+      }
+
+      // Proactively refresh token if it's about to expire
+      const tokenExpiry = token.exp as number;
+      const timeUntilExpiry = tokenExpiry - Date.now() / 1000;
+      if (timeUntilExpiry < 60 * 60) { // Refresh if less than 1 hour remains
+        token.exp = Math.floor(Date.now() / 1000) + (30 * 24 * 60 * 60);
+      }
+
       return token;
     },
+  },
+  events: {
+    async signOut({ token }) {
+      // Clear any custom session data if needed
+      console.log("User signed out", token);
+    },
     async session({ session, token }) {
-      return {
-        ...session,
-        user: {
-          ...session.user,
-          id: token.id,
-        },
-      };
+      // Log session updates for debugging
+      if (process.env.NODE_ENV === "development") {
+        console.log("Session updated", { session, token });
+      }
     },
   },
-}; 
+  logger: {
+    error(code, metadata) {
+      console.error(code, metadata);
+    },
+    warn(code) {
+      console.warn(code);
+    },
+    debug(code, metadata) {
+      console.debug(code, metadata);
+    },
+  },
+};
+
+declare module "next-auth" {
+  interface Session {
+    user: {
+      id: string;
+      email: string;
+      name: string;
+      role: string;
+      image?: string | null;
+    };
+  }
+
+  interface User {
+    role: string;
+    image?: string | null;
+  }
+} 

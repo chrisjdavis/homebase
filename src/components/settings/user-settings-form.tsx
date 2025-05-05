@@ -113,12 +113,12 @@ export function UserSettingsForm({ user }: UserSettingsFormProps) {
 
       // Update the session with the new user data
       await update({
+        ...user,
         ...result.user,
-        expires: undefined,
       })
 
-      // Force a client-side navigation to refresh the page
-      router.refresh()
+      // Force a hard refresh to ensure all components re-render with new data
+      window.location.reload()
 
       toast.success("Settings updated successfully")
       

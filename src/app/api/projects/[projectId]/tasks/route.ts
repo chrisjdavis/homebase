@@ -2,13 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { TaskPriority, TaskStatus, taskTypes, taskPriorities, taskStatuses } from "@/types";
-import { authConfig } from "@/auth.config";
-import { Task, User } from "@prisma/client";
-
-interface TaskWithRelations extends Task {
-  assignee: Pick<User, 'id' | 'name' | 'email' | 'image'> | null;
-  creator: Pick<User, 'id' | 'name' | 'email' | 'image'>;
-}
+import { authOptions } from "@/lib/auth";
 
 export async function POST(
   req: Request,
@@ -16,12 +10,23 @@ export async function POST(
 ) {
   try {
     console.log("[TASKS_POST] Starting task creation...");
-    const session = await getServerSession(authConfig);
+    const session = await getServerSession(authOptions);
     console.log("[TASKS_POST] Session:", session);
 
-    if (!session?.user?.id) {
-      console.log("[TASKS_POST] No session or user ID found");
+    if (!session?.user?.email) {
+      console.log("[TASKS_POST] No session or user email found");
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Get the user's full profile to ensure we have the ID
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email },
+      select: { id: true }
+    });
+
+    if (!user) {
+      console.log("[TASKS_POST] User not found");
+      return NextResponse.json({ error: "User not found" }, { status: 401 });
     }
 
     const { title, description, priority, status, type, assigneeId } = await req.json();
@@ -52,28 +57,30 @@ export async function POST(
     const params = await context.params;
     const projectId = params.projectId;
     console.log("[TASKS_POST] Looking for project:", projectId);
+    
+    // Check if user has access to the project
     const project = await prisma.project.findFirst({
       where: {
         id: projectId,
-        ownerId: session.user.id
+        OR: [
+          { ownerId: user.id },
+          { members: { some: { userId: user.id } } }
+        ]
       }
     });
 
     if (!project) {
-      console.log("[TASKS_POST] Project not found or user is not the owner");
+      console.log("[TASKS_POST] Project not found or user does not have access");
       return NextResponse.json({ error: "Project not found or access denied" }, { status: 404 });
     }
 
     // Verify assignee is a team member if provided
     if (assigneeId) {
       console.log("[TASKS_POST] Verifying assignee:", assigneeId);
-      const isTeamMember = await prisma.user.findFirst({
+      const isTeamMember = await prisma.projectMember.findFirst({
         where: {
-          id: assigneeId,
-          OR: [
-            { id: project.ownerId },
-            { projects: { some: { id: projectId } } }
-          ]
+          projectId,
+          userId: assigneeId
         }
       });
 
@@ -92,7 +99,7 @@ export async function POST(
       type: type || "TASK",
       projectId,
       assigneeId,
-      creatorId: session.user.id,
+      creatorId: user.id,
     });
 
     const task = await prisma.task.create({
@@ -104,11 +111,25 @@ export async function POST(
         type: type || "TASK",
         projectId,
         assigneeId,
-        creatorId: session.user.id,
+        creatorId: user.id,
       },
       include: {
-        assignee: true,
-        creator: true,
+        assignee: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+          },
+        },
+        creator: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+          },
+        },
       }
     });
     console.log("[TASKS_POST] Task created successfully:", task);
@@ -126,7 +147,7 @@ export async function GET(
 ) {
   try {
     console.log("[TASKS_GET] Starting task fetch...");
-    const session = await getServerSession(authConfig);
+    const session = await getServerSession(authOptions);
     console.log("[TASKS_GET] Session:", session);
 
     if (!session?.user?.id) {

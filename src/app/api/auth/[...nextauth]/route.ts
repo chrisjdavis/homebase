@@ -1,6 +1,8 @@
 import NextAuth from "next-auth";
-import { authConfig } from "@/auth.config";
+import { authOptions } from "@/lib/auth";
 
-const handler = NextAuth(authConfig);
+const handler = NextAuth(authOptions);
 
-export { handler as GET, handler as POST }; 
+// Use named exports for App Router
+export const GET = handler;
+export const POST = handler; 

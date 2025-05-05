@@ -1,7 +1,7 @@
-import { db } from "@/lib/db"
+import { prisma } from "@/lib/prisma"
 
 export async function getCurrentUser(userId: string) {
-  const user = await db.user.findUnique({
+  const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
       id: true,

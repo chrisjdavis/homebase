@@ -2,7 +2,7 @@
 
 import * as z from "zod";
 import { hash } from "bcryptjs";
-import { db } from "@/lib/db";
+import { prisma } from "@/lib/prisma";
 import { RegisterSchema } from "@/schemas";
 
 export async function register(values: z.infer<typeof RegisterSchema>) {
@@ -15,7 +15,7 @@ export async function register(values: z.infer<typeof RegisterSchema>) {
   const { email, password, name } = validatedFields.data;
   const hashedPassword = await hash(password, 10);
 
-  const existingUser = await db.user.findUnique({
+  const existingUser = await prisma.user.findUnique({
     where: {
       email,
     },
@@ -25,7 +25,7 @@ export async function register(values: z.infer<typeof RegisterSchema>) {
     return { error: "Email already in use!" };
   }
 
-  await db.user.create({
+  await prisma.user.create({
     data: {
       name,
       email,

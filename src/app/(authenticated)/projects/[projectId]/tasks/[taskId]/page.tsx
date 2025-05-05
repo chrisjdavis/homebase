@@ -1,84 +1,34 @@
 import { notFound } from "next/navigation";
-import { getServerSession } from "next-auth";
-import { prisma } from "@/lib/prisma";
-import { authConfig } from "@/auth.config";
-import { TaskView } from "@/components/tasks/task-view";
+import { getProjectWithTasks } from "@/actions";
+import { ProjectHeader } from "@/components/projects/project-header";
+import { ProjectNavigation } from "@/components/projects/project-navigation";
+import { TaskDetails } from "@/components/projects/task-details";
 
 interface TaskPageProps {
-  params: Promise<{
+  params: {
     projectId: string;
     taskId: string;
-  }>;
+  };
 }
 
 export default async function TaskPage({ params }: TaskPageProps) {
-  const session = await getServerSession(authConfig);
-  const { taskId, projectId } = await params;
+  const project = await getProjectWithTasks(params.projectId);
 
-  if (!session?.user?.id) {
-    return notFound();
+  if (!project) {
+    notFound();
   }
 
-  // First verify project access using a raw query
-  const hasAccess = await prisma.$queryRaw`
-    SELECT EXISTS (
-      SELECT 1 FROM "Project" p
-      LEFT JOIN "_ProjectTeamMembers" ptm ON p.id = ptm."B"
-      WHERE p.id = ${projectId}
-      AND (p."ownerId" = ${session.user.id} OR ptm."A" = ${session.user.id})
-    )
-  `;
-
-  if (!hasAccess) {
-    return notFound();
-  }
-
-  // Get basic task data
-  const task = await prisma.task.findUnique({
-    where: {
-      id: taskId,
-      projectId: projectId
-    },
-    include: {
-      assignee: true,
-      creator: true,
-      project: {
-        include: {
-          owner: true
-        }
-      }
-    }
-  });
+  const task = project.tasks.find(t => t.id === params.taskId);
 
   if (!task) {
-    return notFound();
+    notFound();
   }
 
-  // Get team members separately
-  const teamMembers = await prisma.user.findMany({
-    where: {
-      projects: {
-        some: {
-          id: projectId
-        }
-      }
-    },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      image: true
-    }
-  });
-
-  // Combine the data
-  const taskWithRelations = {
-    ...task,
-    project: {
-      ...task.project,
-      teamMembers
-    }
-  };
-
-  return <TaskView task={taskWithRelations} currentUserId={session.user.id} />;
+  return (
+    <div className="space-y-6">
+      <ProjectHeader project={project} />
+      <ProjectNavigation projectId={project.id} />
+      <TaskDetails task={task} project={project} />
+    </div>
+  );
 } 

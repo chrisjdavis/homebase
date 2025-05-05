@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { MemberService } from "@/lib/services/member.service";
+import { ProjectMemberService } from "@/lib/services/project-member.service";
+import { APIError } from "@/lib/errors";
 
 export async function POST(
   req: Request,
@@ -17,17 +18,25 @@ export async function POST(
     }
 
     const body = await req.json();
-    await MemberService.inviteMember({
-      ...body,
-      projectId: params.projectId,
-      inviterId: session.user.id,
-    });
+    const member = await ProjectMemberService.addMember(
+      {
+        ...body,
+        projectId: params.projectId,
+      },
+      session.user.id
+    );
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json(member);
   } catch (error) {
-    console.error("Error inviting member:", error);
+    console.error("Error adding member:", error);
+    if (error instanceof APIError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status }
+      );
+    }
     return NextResponse.json(
-      { error: "Failed to invite member" },
+      { error: "Failed to add member" },
       { status: 500 }
     );
   }
@@ -46,42 +55,20 @@ export async function GET(
       );
     }
 
-    const project = await prisma.project.findUnique({
-      where: { id: params.projectId },
-      include: {
-        members: {
-          include: {
-            user: {
-              select: {
-                id: true,
-                name: true,
-                email: true,
-                image: true,
-              },
-            },
-          },
-        },
-        invitations: {
-          where: {
-            status: "PENDING",
-          },
-        },
-      },
-    });
+    const members = await ProjectMemberService.getProjectMembers(
+      params.projectId,
+      session.user.id
+    );
 
-    if (!project) {
-      return NextResponse.json(
-        { error: "Project not found" },
-        { status: 404 }
-      );
-    }
-
-    return NextResponse.json({
-      members: project.members,
-      invitations: project.invitations,
-    });
+    return NextResponse.json(members);
   } catch (error) {
     console.error("Error fetching members:", error);
+    if (error instanceof APIError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status }
+      );
+    }
     return NextResponse.json(
       { error: "Failed to fetch members" },
       { status: 500 }

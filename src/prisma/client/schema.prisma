@@ -68,6 +68,20 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
+enum ProjectRole {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+enum ProjectMemberStatus {
+  ACTIVE
+  INACTIVE
+  PENDING
+  BLOCKED
+}
+
 model Project {
   id          String           @id @default(cuid())
   name        String
@@ -77,28 +91,43 @@ model Project {
   updatedAt   DateTime         @updatedAt
   avatarUrl   String?
   status      String           @default("active")
-  invoices    Invoice[]
-  issues      Issue[]
   owner       User             @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members     ProjectMember[]  @relation("ProjectMembers")
   tasks       Task[]           @relation("ProjectTasks")
-  members     ProjectMember[]  @relation("members")
+  issues      Issue[]
+  invoices    Invoice[]
   invitations TeamInvitation[]
 
   @@index([ownerId])
+  @@index([status])
 }
 
 model ProjectMember {
-  id        String   @id @default(cuid())
+  id        String              @id @default(cuid())
   projectId String
   userId    String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  project   Project  @relation("members", fields: [projectId], references: [id], onDelete: Cascade)
-  user      User     @relation("ProjectMember", fields: [userId], references: [id], onDelete: Cascade)
+  role      ProjectRole         @default(MEMBER)
+  status    ProjectMemberStatus @default(ACTIVE)
+  joinedAt  DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+  project   Project             @relation("ProjectMembers", fields: [projectId], references: [id], onDelete: Cascade)
+  user      User                @relation("ProjectMember", fields: [userId], references: [id], onDelete: Cascade)
+  createdBy String?
+  updatedBy String?
+
+  // Permissions
+  canInviteMembers Boolean @default(false)
+  canRemoveMembers Boolean @default(false)
+  canUpdateProject Boolean @default(false)
+  canDeleteProject Boolean @default(false)
+  canManageTasks   Boolean @default(false)
+  canManageRoles   Boolean @default(false)
 
   @@unique([projectId, userId])
   @@index([projectId])
   @@index([userId])
+  @@index([role])
+  @@index([status])
 }
 
 model Issue {

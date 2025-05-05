@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useQuery } from "@tanstack/react-query"
 import { signOut } from "next-auth/react"
+import { useState } from "react"
 
 async function getUser() {
   const res = await fetch('/api/user', {
@@ -29,6 +30,7 @@ async function getUser() {
 export function UserAvatarMenu() {
   const { data: session } = useSession()
   const router = useRouter()
+  const [imageError, setImageError] = useState(false)
   const { data: user } = useQuery({
     queryKey: ['user'],
     queryFn: getUser,
@@ -51,7 +53,13 @@ export function UserAvatarMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Avatar className="cursor-pointer">
-          <AvatarImage src={user?.image || undefined} alt={user?.name || ""} />
+          {!imageError && user?.image && (
+            <AvatarImage 
+              src={user.image} 
+              alt={user?.name || ""} 
+              onError={() => setImageError(true)}
+            />
+          )}
           <AvatarFallback>{userInitials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>

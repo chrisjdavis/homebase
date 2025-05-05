@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { MemberService } from "@/lib/services/member.service";
+import { ProjectMemberService } from "@/lib/services/project-member.service";
+import { APIError } from "@/lib/errors";
 
 export async function PATCH(
   req: Request,
@@ -17,8 +18,7 @@ export async function PATCH(
     }
 
     const body = await req.json();
-    const member = await MemberService.updateMemberRole(
-      params.projectId,
+    const member = await ProjectMemberService.updateMember(
       params.memberId,
       body,
       session.user.id
@@ -26,9 +26,15 @@ export async function PATCH(
 
     return NextResponse.json(member);
   } catch (error) {
-    console.error("Error updating member role:", error);
+    console.error("Error updating member:", error);
+    if (error instanceof APIError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status }
+      );
+    }
     return NextResponse.json(
-      { error: "Failed to update member role" },
+      { error: "Failed to update member" },
       { status: 500 }
     );
   }
@@ -47,8 +53,7 @@ export async function DELETE(
       );
     }
 
-    await MemberService.removeMember(
-      params.projectId,
+    await ProjectMemberService.removeMember(
       params.memberId,
       session.user.id
     );
@@ -56,6 +61,12 @@ export async function DELETE(
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error removing member:", error);
+    if (error instanceof APIError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status }
+      );
+    }
     return NextResponse.json(
       { error: "Failed to remove member" },
       { status: 500 }

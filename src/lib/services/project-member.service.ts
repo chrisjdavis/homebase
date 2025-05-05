@@ -1,0 +1,349 @@
+import { prisma } from "@/lib/prisma";
+import { ProjectRole, ProjectMemberStatus, Prisma } from "@prisma/client";
+import { z } from "zod";
+import { APIError, ValidationError, NotFoundError, ForbiddenError } from "@/lib/errors";
+
+// Types
+type ProjectMemberWithRelations = Prisma.ProjectMemberGetPayload<{
+  include: {
+    user: {
+      select: {
+        id: true;
+        name: true;
+        email: true;
+        image: true;
+      };
+    };
+    project: true;
+  };
+}>;
+
+// Validation schemas
+const addMemberSchema = z.object({
+  userId: z.string(),
+  projectId: z.string(),
+  role: z.nativeEnum(ProjectRole).default(ProjectRole.MEMBER),
+  permissions: z.object({
+    canInviteMembers: z.boolean().default(false),
+    canRemoveMembers: z.boolean().default(false),
+    canUpdateProject: z.boolean().default(false),
+    canDeleteProject: z.boolean().default(false),
+    canManageTasks: z.boolean().default(false),
+    canManageRoles: z.boolean().default(false),
+  }).default({}),
+});
+
+const updateMemberSchema = z.object({
+  role: z.nativeEnum(ProjectRole).optional(),
+  status: z.nativeEnum(ProjectMemberStatus).optional(),
+  permissions: z.object({
+    canInviteMembers: z.boolean().optional(),
+    canRemoveMembers: z.boolean().optional(),
+    canUpdateProject: z.boolean().optional(),
+    canDeleteProject: z.boolean().optional(),
+    canManageTasks: z.boolean().optional(),
+    canManageRoles: z.boolean().optional(),
+  }).optional(),
+});
+
+export type AddMemberInput = z.infer<typeof addMemberSchema>;
+export type UpdateMemberInput = z.infer<typeof updateMemberSchema>;
+
+export class ProjectMemberService {
+  /**
+   * Adds a new member to a project
+   */
+  static async addMember(
+    input: AddMemberInput,
+    actorId: string
+  ): Promise<ProjectMemberWithRelations> {
+    try {
+      const validatedInput = addMemberSchema.parse(input);
+
+      // Check if project exists and actor has permission
+      const project = await prisma.project.findUnique({
+        where: { id: validatedInput.projectId },
+        include: {
+          members: {
+            where: { userId: actorId },
+          },
+        },
+      });
+
+      if (!project) {
+        throw new NotFoundError("Project not found");
+      }
+
+      const actorMember = project.members[0];
+      
+      if (!actorMember || 
+          (!actorMember.canInviteMembers && 
+           project.ownerId !== actorId && 
+           actorMember.role !== ProjectRole.ADMIN)) {
+        throw new ForbiddenError("You don't have permission to add members");
+      }
+
+      // Check if user is already a member
+      const existingMember = await prisma.projectMember.findUnique({
+        where: {
+          projectId_userId: {
+            projectId: validatedInput.projectId,
+            userId: validatedInput.userId,
+          },
+        },
+      });
+
+      if (existingMember) {
+        throw new ValidationError("User is already a member of this project");
+      }
+
+      // Add member with validated input
+      return await prisma.projectMember.create({
+        data: {
+          projectId: validatedInput.projectId,
+          userId: validatedInput.userId,
+          role: validatedInput.role,
+          status: ProjectMemberStatus.ACTIVE,
+          createdBy: actorId,
+          ...validatedInput.permissions,
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              image: true,
+            },
+          },
+          project: true,
+        },
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        throw new ValidationError("Invalid member data", error);
+      }
+      if (error instanceof APIError) throw error;
+      throw new APIError("Failed to add member", 500, error);
+    }
+  }
+
+  /**
+   * Updates a member's role and permissions
+   */
+  static async updateMember(
+    memberId: string,
+    input: UpdateMemberInput,
+    actorId: string
+  ): Promise<ProjectMemberWithRelations> {
+    try {
+      const validatedInput = updateMemberSchema.parse(input);
+
+      // Get member to update
+      const memberToUpdate = await prisma.projectMember.findUnique({
+        where: { id: memberId },
+        include: {
+          project: {
+            include: {
+              members: {
+                where: { userId: actorId },
+              },
+            },
+          },
+        },
+      });
+
+      if (!memberToUpdate) {
+        throw new NotFoundError("Member not found");
+      }
+
+      const actorMember = memberToUpdate.project.members[0];
+
+      // Check permissions
+      if (!actorMember || 
+          (!actorMember.canManageRoles && 
+           memberToUpdate.project.ownerId !== actorId && 
+           actorMember.role !== ProjectRole.ADMIN)) {
+        throw new ForbiddenError("You don't have permission to update member roles");
+      }
+
+      // Don't allow updating the owner's role
+      if (memberToUpdate.project.ownerId === memberToUpdate.userId) {
+        throw new ForbiddenError("Cannot update the project owner's role");
+      }
+
+      // Update member
+      return await prisma.projectMember.update({
+        where: { id: memberId },
+        data: {
+          ...validatedInput,
+          updatedBy: actorId,
+          updatedAt: new Date(),
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              image: true,
+            },
+          },
+          project: true,
+        },
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        throw new ValidationError("Invalid member data", error);
+      }
+      if (error instanceof APIError) throw error;
+      throw new APIError("Failed to update member", 500, error);
+    }
+  }
+
+  /**
+   * Removes a member from a project
+   */
+  static async removeMember(
+    memberId: string,
+    actorId: string
+  ): Promise<void> {
+    try {
+      // Get member to remove
+      const memberToRemove = await prisma.projectMember.findUnique({
+        where: { id: memberId },
+        include: {
+          project: {
+            include: {
+              members: {
+                where: { userId: actorId },
+              },
+            },
+          },
+        },
+      });
+
+      if (!memberToRemove) {
+        throw new NotFoundError("Member not found");
+      }
+
+      const actorMember = memberToRemove.project.members[0];
+
+      // Check permissions
+      if (!actorMember || 
+          (!actorMember.canRemoveMembers && 
+           memberToRemove.project.ownerId !== actorId && 
+           actorMember.role !== ProjectRole.ADMIN)) {
+        throw new ForbiddenError("You don't have permission to remove members");
+      }
+
+      // Don't allow removing the owner
+      if (memberToRemove.project.ownerId === memberToRemove.userId) {
+        throw new ForbiddenError("Cannot remove the project owner");
+      }
+
+      // Remove member
+      await prisma.projectMember.delete({
+        where: { id: memberId },
+      });
+    } catch (error) {
+      if (error instanceof APIError) throw error;
+      throw new APIError("Failed to remove member", 500, error);
+    }
+  }
+
+  /**
+   * Gets all members of a project
+   */
+  static async getProjectMembers(
+    projectId: string,
+    actorId: string
+  ): Promise<ProjectMemberWithRelations[]> {
+    try {
+      // Check if user has access to project
+      const project = await prisma.project.findFirst({
+        where: {
+          id: projectId,
+          OR: [
+            { ownerId: actorId },
+            { members: { some: { userId: actorId } } },
+          ],
+        },
+      });
+
+      if (!project) {
+        throw new NotFoundError("Project not found or access denied");
+      }
+
+      return await prisma.projectMember.findMany({
+        where: { projectId },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              image: true,
+            },
+          },
+          project: true,
+        },
+        orderBy: [
+          { role: 'asc' },
+          { joinedAt: 'desc' },
+        ],
+      });
+    } catch (error) {
+      if (error instanceof APIError) throw error;
+      throw new APIError("Failed to fetch project members", 500, error);
+    }
+  }
+
+  /**
+   * Gets a specific member of a project
+   */
+  static async getProjectMember(
+    memberId: string,
+    actorId: string
+  ): Promise<ProjectMemberWithRelations> {
+    try {
+      const member = await prisma.projectMember.findUnique({
+        where: { id: memberId },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              image: true,
+            },
+          },
+          project: true,
+        },
+      });
+
+      if (!member) {
+        throw new NotFoundError("Member not found");
+      }
+
+      // Check if actor has access to project
+      const hasAccess = member.project.ownerId === actorId ||
+                       member.userId === actorId ||
+                       await prisma.projectMember.findFirst({
+                         where: {
+                           projectId: member.projectId,
+                           userId: actorId,
+                         },
+                       });
+
+      if (!hasAccess) {
+        throw new ForbiddenError("You don't have access to this member");
+      }
+
+      return member;
+    } catch (error) {
+      if (error instanceof APIError) throw error;
+      throw new APIError("Failed to fetch project member", 500, error);
+    }
+  }
+} 

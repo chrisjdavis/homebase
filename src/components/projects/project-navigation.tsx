@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, ListTodo, Kanban, FileText, Calendar, MessageSquare, Settings } from "lucide-react";
+import { LayoutDashboard, ListTodo, Kanban, FileText, Calendar, MessageSquare, Settings, Users } from "lucide-react";
 
 interface NavItem {
   label: string;
@@ -23,6 +23,11 @@ export function ProjectNavigation({ projectId }: ProjectNavigationProps) {
       label: "Overview",
       href: `/projects/${projectId}`,
       icon: LayoutDashboard,
+    },
+    {
+      label: "Team",
+      href: `/projects/${projectId}/team`,
+      icon: Users,
     },
     {
       label: "List",

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { User, Role } from "@/prisma/client";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,18 +11,21 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { toast } from "sonner";
+import { TeamMembersTable } from "./team-members-table";
+
+interface TeamMember {
+  id: string;
+  name: string | null;
+  email: string;
+  image: string | null;
+  role: "MEMBER" | "ADMIN" | "OWNER";
+  isOwner: boolean;
+}
 
 interface TeamManagementProps {
   projectId: string;
-  teamMembers: User[];
+  teamMembers: TeamMember[];
   invitations: {
     id: string;
     email: string;
@@ -38,20 +40,21 @@ export function TeamManagement({
   invitations,
 }: TeamManagementProps) {
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState<Role>(Role.USER);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleInvite = async () => {
+  const handleInviteMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
     try {
-      setIsLoading(true);
-      const response = await fetch(`/api/projects/${projectId}/members`, {
+      const response = await fetch(`/api/projects/${projectId}/invitations`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email, role }),
+        body: JSON.stringify({ email: inviteEmail }),
       });
 
       if (!response.ok) {
@@ -60,14 +63,13 @@ export function TeamManagement({
       }
 
       toast.success("Invitation sent successfully");
-      setIsOpen(false);
-      setEmail("");
-      setRole(Role.USER);
+      setInviteEmail("");
+      setIsInviteDialogOpen(false);
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to send invitation");
     } finally {
-      setIsLoading(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -92,7 +94,7 @@ export function TeamManagement({
     }
   };
 
-  const handleUpdateRole = async (memberId: string, newRole: Role) => {
+  const handleUpdateRole = async (memberId: string, newRole: "MEMBER" | "ADMIN") => {
     try {
       const response = await fetch(
         `/api/projects/${projectId}/members/${memberId}`,
@@ -121,113 +123,57 @@ export function TeamManagement({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Team Members</h2>
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen}>
           <DialogTrigger asChild>
-            <Button>Invite Team Member</Button>
+            <Button>Invite Member</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Invite Team Member</DialogTitle>
             </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Email
-                </label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="team@example.com"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="role"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Role
-                </label>
-                <Select value={role} onValueChange={(value) => setRole(value as Role)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={Role.USER}>Member</SelectItem>
-                    <SelectItem value={Role.ADMIN}>Admin</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <Button
-                onClick={handleInvite}
-                disabled={isLoading || !email || !role}
-                className="w-full"
-              >
-                {isLoading ? "Sending..." : "Send Invitation"}
+            <form onSubmit={handleInviteMember} className="space-y-4">
+              <Input
+                type="email"
+                placeholder="Enter email address"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                required
+              />
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Sending..." : "Send Invitation"}
               </Button>
-            </div>
+            </form>
           </DialogContent>
         </Dialog>
       </div>
 
-      <div className="space-y-4">
-        {teamMembers.map((member) => (
-          <div
-            key={member.id}
-            className="flex items-center justify-between rounded-lg border p-4"
-          >
-            <div>
-              <p className="font-medium">{member.name}</p>
-              <p className="text-sm text-gray-500">{member.email}</p>
-            </div>
-            <div className="flex items-center gap-4">
-              <Select
-                value={member.role}
-                onValueChange={(value) => handleUpdateRole(member.id, value as Role)}
-              >
-                <SelectTrigger className="w-[120px]">
-                  <SelectValue placeholder="Select role" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={Role.USER}>Member</SelectItem>
-                  <SelectItem value={Role.ADMIN}>Admin</SelectItem>
-                </SelectContent>
-              </Select>
-              <Button
-                variant="destructive"
-                onClick={() => handleRemoveMember(member.id)}
-              >
-                Remove
-              </Button>
-            </div>
-          </div>
-        ))}
+      <TeamMembersTable
+        members={teamMembers}
+        onUpdateRole={handleUpdateRole}
+        onRemoveMember={handleRemoveMember}
+      />
 
-        {invitations.map((invitation) => (
-          <div
-            key={invitation.id}
-            className="flex items-center justify-between rounded-lg border p-4"
-          >
-            <div>
-              <p className="font-medium">{invitation.email}</p>
-              <p className="text-sm text-gray-500">
-                Invited {new Date(invitation.createdAt).toLocaleDateString()}
-              </p>
+      {invitations.length > 0 && (
+        <div className="space-y-4">
+          <h3 className="text-md font-semibold">Pending Invitations</h3>
+          {invitations.map((invitation) => (
+            <div
+              key={invitation.id}
+              className="flex items-center justify-between rounded-lg border p-4"
+            >
+              <div>
+                <p className="font-medium">{invitation.email}</p>
+                <p className="text-sm text-gray-500">
+                  Invited {new Date(invitation.createdAt).toLocaleDateString()}
+                </p>
+              </div>
+              <div className="text-sm text-gray-500">
+                {invitation.status === "PENDING" ? "Pending" : invitation.status}
+              </div>
             </div>
-            <div className="text-sm text-gray-500">
-              {invitation.status === "PENDING" ? "Pending" : invitation.status}
-            </div>
-          </div>
-        ))}
-
-        {teamMembers.length === 0 && invitations.length === 0 && (
-          <p className="text-center text-gray-500">No team members yet</p>
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 } 

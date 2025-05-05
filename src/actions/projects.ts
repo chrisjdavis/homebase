@@ -1,0 +1,75 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { redirect } from "next/navigation";
+
+export async function getProjectWithTasks(projectId: string) {
+  const session = await getServerSession(authOptions);
+   
+  if (!session?.user?.email) {
+    redirect("/auth/signin");
+  }
+
+  // Get the user's full profile to ensure we have the ID
+  const user = await prisma.user.findUnique({
+    where: { email: session.user.email },
+    select: { id: true }
+  });
+
+  if (!user) {
+    redirect("/auth/signin");
+  }
+
+  // Fetch project with members, tasks, and team members
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+    include: {
+      owner: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          image: true,
+        }
+      },
+      tasks: {
+        include: {
+          assignee: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              image: true,
+            }
+          }
+        }
+      },
+      members: {
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              image: true,
+            }
+          }
+        }
+      }
+    }
+  });
+
+  if (!project) {
+    return null;
+  }
+
+  // Check if user is authorized to view this project
+  const isTeamMember = project.members.some(member => member.user.id === user.id);
+  const isOwner = project.ownerId === user.id;
+
+  if (!isTeamMember && !isOwner) {
+    redirect("/projects");
+  }
+
+  return project;
+} 
