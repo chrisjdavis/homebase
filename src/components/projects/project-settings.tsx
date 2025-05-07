@@ -21,6 +21,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { GitHubIntegration } from "./github-integration";
 
 interface ProjectSettingsProps {
   project: ProjectWithOwner;
@@ -214,6 +215,8 @@ export function ProjectSettings({ project }: ProjectSettingsProps) {
           </form>
         </CardContent>
       </Card>
+
+      <GitHubIntegration project={project} />
 
       <Card className="border-destructive">
         <CardHeader>

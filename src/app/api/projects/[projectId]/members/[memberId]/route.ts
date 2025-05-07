@@ -6,7 +6,7 @@ import { APIError } from "@/lib/errors";
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { projectId: string; memberId: string } }
+  { params }: { params: Promise<{ projectId: string; memberId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -17,9 +17,10 @@ export async function PATCH(
       );
     }
 
+    const { memberId } = await params;
     const body = await req.json();
     const member = await ProjectMemberService.updateMember(
-      params.memberId,
+      memberId,
       body,
       session.user.id
     );
@@ -42,7 +43,7 @@ export async function PATCH(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { projectId: string; memberId: string } }
+  { params }: { params: Promise<{ projectId: string; memberId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -53,8 +54,9 @@ export async function DELETE(
       );
     }
 
+    const { memberId } = await params;
     await ProjectMemberService.removeMember(
-      params.memberId,
+      memberId,
       session.user.id
     );
 

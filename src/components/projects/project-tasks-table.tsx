@@ -16,7 +16,7 @@ interface Task {
   status: TaskStatus;
   priority: TaskPriority;
   type: TaskType;
-  assignee: { name: string } | null;
+  assignee: { name: string | null } | null;
   createdAt: Date;
 }
 
@@ -86,7 +86,7 @@ export function ProjectTasksTable({ tasks, projectId }: ProjectTasksTableProps) 
       accessorKey: "assignee",
       header: "Assignee",
       cell: ({ row }) => {
-        const assignee = row.getValue("assignee") as { name: string } | null;
+        const assignee = row.getValue("assignee") as { name: string | null } | null;
         return <div>{assignee?.name || "-"}</div>;
       },
     },

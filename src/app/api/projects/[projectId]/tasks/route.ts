@@ -164,10 +164,30 @@ export async function GET(
         id: projectId,
         OR: [
           { ownerId: session.user.id },
-          { teamMembers: { some: { id: session.user.id } } }
+          { members: { some: { userId: session.user.id } } }
         ]
       },
       include: {
+        owner: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true
+          }
+        },
+        members: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                image: true
+              }
+            }
+          }
+        },
         tasks: {
           include: {
             assignee: {
@@ -177,34 +197,7 @@ export async function GET(
                 email: true,
                 image: true
               }
-            },
-            creator: {
-              select: {
-                id: true,
-                name: true,
-                email: true,
-                image: true
-              }
             }
-          },
-          orderBy: {
-            createdAt: 'desc'
-          }
-        },
-        owner: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            image: true
-          }
-        },
-        teamMembers: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            image: true
           }
         }
       }
@@ -223,7 +216,7 @@ export async function GET(
         name: project.name,
         ownerId: project.ownerId,
         owner: project.owner,
-        teamMembers: project.teamMembers
+        teamMembers: project.members
       }
     }));
 

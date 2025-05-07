@@ -4,14 +4,14 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 interface InvitationPageProps {
-  params: {
+  params: Promise<{
     token: string;
-  };
+  }>;
 }
 
 export default async function InvitationPage({ params }: InvitationPageProps) {
   const session = await getServerSession(authOptions);
-  const token = params.token;
+  const { token } = await params;
 
   // Get invitation details
   const invitation = await prisma.teamInvitation.findUnique({
@@ -89,8 +89,12 @@ export default async function InvitationPage({ params }: InvitationPageProps) {
   await prisma.project.update({
     where: { id: invitation.projectId },
     data: {
-      teamMembers: {
-        connect: { id: session.user.id },
+      members: {
+        create: {
+          userId: session.user.id,
+          role: "MEMBER",
+          status: "ACTIVE",
+        },
       },
     },
   });

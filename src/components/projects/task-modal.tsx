@@ -39,7 +39,7 @@ export function TaskModal({
     status: task.status,
     priority: task.priority,
     type: task.type,
-    assigneeId: task.assigneeId || "unassigned",
+    assigneeId: task.assignee?.id || "unassigned",
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -53,7 +53,12 @@ export function TaskModal({
         status: formData.status as TaskStatus,
         priority: formData.priority as TaskPriority,
         type: formData.type as TaskType,
-        assigneeId: formData.assigneeId === "unassigned" ? null : formData.assigneeId,
+        assignee: formData.assigneeId === "unassigned" ? null : {
+          id: formData.assigneeId,
+          name: teamMembers.find(m => m.id === formData.assigneeId)?.name || null,
+          email: teamMembers.find(m => m.id === formData.assigneeId)?.email || "",
+          image: teamMembers.find(m => m.id === formData.assigneeId)?.image || null
+        }
       });
       onClose();
     } catch (error) {

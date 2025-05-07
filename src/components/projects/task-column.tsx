@@ -2,7 +2,7 @@
 
 import { useDroppable } from "@dnd-kit/core";
 import { TaskCard } from "./task-card";
-import { TaskPriority, TaskType, TaskWithAssignee } from "@/types";
+import { TaskPriority, TaskType, TaskWithAssignee, TaskStatus } from "@/types";
 
 interface TaskColumnProps {
   id: string;
@@ -11,12 +11,13 @@ interface TaskColumnProps {
     id: string;
     title: string;
     description: string | null;
-    status: string;
+    status: TaskStatus;
     priority: TaskPriority;
     type: TaskType;
     projectId: string;
     createdAt: Date;
     updatedAt: Date;
+    dueDate: Date | null;
     assignee: {
       id: string;
       name: string | null;
@@ -30,7 +31,7 @@ interface TaskColumnProps {
     email: string;
     image: string | null;
   }[];
-  onStatusChange: (taskId: string, status: string) => void;
+  onStatusChange: (taskId: string, status: TaskStatus) => void;
   onPriorityChange: (taskId: string, priority: TaskPriority) => void;
   onTypeChange: (taskId: string, type: TaskType) => void;
   onAssigneeChange: (taskId: string, userId: string | null) => void;

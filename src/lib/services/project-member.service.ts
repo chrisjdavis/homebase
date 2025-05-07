@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
-import { ProjectRole, ProjectMemberStatus, Prisma } from "@prisma/client";
+import { ProjectRole, ProjectMemberStatus, Prisma } from "@/prisma/client";
 import { z } from "zod";
-import { APIError, ValidationError, NotFoundError, ForbiddenError } from "@/lib/errors";
+import { APIError, ValidationError, NotFoundError, ForbiddenError, InternalError } from "@/lib/errors";
 
 // Types
 type ProjectMemberWithRelations = Prisma.ProjectMemberGetPayload<{
@@ -124,7 +124,7 @@ export class ProjectMemberService {
         throw new ValidationError("Invalid member data", error);
       }
       if (error instanceof APIError) throw error;
-      throw new APIError("Failed to add member", 500, error);
+      throw new InternalError("Failed to add member", error);
     }
   }
 
@@ -197,7 +197,7 @@ export class ProjectMemberService {
         throw new ValidationError("Invalid member data", error);
       }
       if (error instanceof APIError) throw error;
-      throw new APIError("Failed to update member", 500, error);
+      throw new InternalError("Failed to update member", error);
     }
   }
 
@@ -248,7 +248,7 @@ export class ProjectMemberService {
       });
     } catch (error) {
       if (error instanceof APIError) throw error;
-      throw new APIError("Failed to remove member", 500, error);
+      throw new InternalError("Failed to remove member", error);
     }
   }
 
@@ -295,7 +295,7 @@ export class ProjectMemberService {
       });
     } catch (error) {
       if (error instanceof APIError) throw error;
-      throw new APIError("Failed to fetch project members", 500, error);
+      throw new InternalError("Failed to fetch project members", error);
     }
   }
 
@@ -343,7 +343,7 @@ export class ProjectMemberService {
       return member;
     } catch (error) {
       if (error instanceof APIError) throw error;
-      throw new APIError("Failed to fetch project member", 500, error);
+      throw new InternalError("Failed to fetch project member", error);
     }
   }
 } 

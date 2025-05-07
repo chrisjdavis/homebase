@@ -5,7 +5,7 @@ import { ProjectService } from "@/lib/services/project.service";
 
 export async function GET(
   req: Request,
-  { params }: { params: { projectId: string } }
+  { params }: { params: Promise<{ projectId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -16,7 +16,8 @@ export async function GET(
       );
     }
 
-    const project = await ProjectService.getProjectWithMembers(params.projectId);
+    const { projectId } = await params;
+    const project = await ProjectService.getProjectWithMembers(projectId);
     if (!project) {
       return NextResponse.json(
         { error: "Project not found" },
@@ -36,7 +37,7 @@ export async function GET(
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { projectId: string } }
+  { params }: { params: Promise<{ projectId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -47,9 +48,10 @@ export async function PATCH(
       );
     }
 
+    const { projectId } = await params;
     const body = await req.json();
     const project = await ProjectService.updateProject(
-      params.projectId,
+      projectId,
       body,
       session.user.id
     );
@@ -66,7 +68,7 @@ export async function PATCH(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { projectId: string } }
+  { params }: { params: Promise<{ projectId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -77,7 +79,8 @@ export async function DELETE(
       );
     }
 
-    await ProjectService.deleteProject(params.projectId, session.user.id);
+    const { projectId } = await params;
+    await ProjectService.deleteProject(projectId, session.user.id);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error deleting project:", error);

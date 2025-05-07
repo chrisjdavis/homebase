@@ -3,6 +3,11 @@ import { join } from "path"
 import { randomUUID } from "crypto"
 import { existsSync } from "fs"
 
+interface UploadedFile {
+  type: string;
+  arrayBuffer(): Promise<ArrayBuffer>;
+}
+
 async function ensureUploadsDirectory() {
   const publicPath = join(process.cwd(), "public")
   const uploadsPath = join(publicPath, "uploads")
@@ -14,7 +19,7 @@ async function ensureUploadsDirectory() {
   return uploadsPath
 }
 
-export async function uploadImage(file: any): Promise<string> {
+export async function uploadImage(file: UploadedFile): Promise<string> {
   // Validate file type
   if (!file.type.startsWith('image/')) {
     throw new Error('Invalid file type. Only images are allowed.')

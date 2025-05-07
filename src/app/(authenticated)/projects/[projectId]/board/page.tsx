@@ -2,14 +2,13 @@ import { ProjectBoard } from "@/components/projects/project-board";
 import { getProjectWithTasks } from "@/actions";
 import { notFound } from "next/navigation";
 
-interface BoardPageProps {
-  params: {
-    projectId: string;
-  };
+interface PageProps {
+  params: Promise<{ projectId: string }>;
 }
 
-export default async function BoardPage({ params }: BoardPageProps) {
-  const project = await getProjectWithTasks(params.projectId);
+export default async function BoardPage({ params }: PageProps) {
+  const { projectId } = await params;
+  const project = await getProjectWithTasks(projectId);
 
   if (!project) {
     notFound();

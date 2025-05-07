@@ -43,7 +43,7 @@ export function TaskCard({
         priority: task.priority,
         type: task.type,
         projectId: task.projectId,
-        assigneeId: task.assigneeId,
+        assigneeId: task.assignee?.id || null,
       },
     }
   });

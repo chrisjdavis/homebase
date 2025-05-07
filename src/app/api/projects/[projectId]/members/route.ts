@@ -6,7 +6,7 @@ import { APIError } from "@/lib/errors";
 
 export async function POST(
   req: Request,
-  { params }: { params: { projectId: string } }
+  { params }: { params: Promise<{ projectId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -17,11 +17,12 @@ export async function POST(
       );
     }
 
+    const { projectId } = await params;
     const body = await req.json();
     const member = await ProjectMemberService.addMember(
       {
         ...body,
-        projectId: params.projectId,
+        projectId,
       },
       session.user.id
     );
@@ -44,7 +45,7 @@ export async function POST(
 
 export async function GET(
   req: Request,
-  { params }: { params: { projectId: string } }
+  { params }: { params: Promise<{ projectId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -55,8 +56,9 @@ export async function GET(
       );
     }
 
+    const { projectId } = await params;
     const members = await ProjectMemberService.getProjectMembers(
-      params.projectId,
+      projectId,
       session.user.id
     );
 

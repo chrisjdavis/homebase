@@ -5,7 +5,7 @@ import { authConfig } from "@/auth.config";
 
 export async function POST(
   req: Request,
-  context: { params: { taskId: string } }
+  { params }: { params: Promise<{ taskId: string }> }
 ) {
   try {
     console.log("[TASK_ASSIGN] Starting task assignment...");
@@ -18,7 +18,7 @@ export async function POST(
     }
 
     const { assigneeId } = await req.json();
-    const { taskId } = context.params;
+    const { taskId } = await params;
     console.log("[TASK_ASSIGN] Request data:", { taskId, assigneeId });
 
     // Verify task exists and user has access
@@ -38,7 +38,7 @@ export async function POST(
         id: task.projectId,
         OR: [
           { ownerId: session.user.id },
-          { teamMembers: { some: { id: session.user.id } } }
+          { members: { some: { userId: session.user.id } } }
         ]
       }
     });
@@ -54,7 +54,7 @@ export async function POST(
         id: task.projectId,
         OR: [
           { ownerId: assigneeId },
-          { teamMembers: { some: { id: assigneeId } } }
+          { members: { some: { userId: assigneeId } } }
         ]
       }
     });
@@ -85,7 +85,7 @@ export async function POST(
 
 export async function DELETE(
   req: Request,
-  context: { params: { taskId: string } }
+  { params }: { params: Promise<{ taskId: string }> }
 ) {
   try {
     console.log("[TASK_UNASSIGN] Starting task unassignment...");
@@ -97,7 +97,7 @@ export async function DELETE(
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    const { taskId } = context.params;
+    const { taskId } = await params;
     console.log("[TASK_UNASSIGN] Request data:", { taskId });
 
     // Verify task exists and user has access
@@ -117,7 +117,7 @@ export async function DELETE(
         id: task.projectId,
         OR: [
           { ownerId: session.user.id },
-          { teamMembers: { some: { id: session.user.id } } }
+          { members: { some: { userId: session.user.id } } }
         ]
       }
     });

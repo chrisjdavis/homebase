@@ -214,12 +214,33 @@ exports.Prisma.InvoiceScalarFieldEnum = {
 
 exports.Prisma.GitHubIntegrationScalarFieldEnum = {
   id: 'id',
-  accessToken: 'accessToken',
-  refreshToken: 'refreshToken',
-  tokenExpiresAt: 'tokenExpiresAt',
   userId: 'userId',
+  projectId: 'projectId',
+  installationId: 'installationId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.GitHubRepositoryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  fullName: 'fullName',
+  private: 'private',
+  integrationId: 'integrationId',
+  projectId: 'projectId',
+  defaultBranch: 'defaultBranch',
+  webhookSecret: 'webhookSecret',
+  webhookId: 'webhookId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.GitHubWebhookScalarFieldEnum = {
+  id: 'id',
+  repositoryId: 'repositoryId',
+  event: 'event',
+  payload: 'payload',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.AuditLogScalarFieldEnum = {
@@ -243,7 +264,8 @@ exports.Prisma.TaskScalarFieldEnum = {
   assigneeId: 'assigneeId',
   creatorId: 'creatorId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  dueDate: 'dueDate'
 };
 
 exports.Prisma.CommentScalarFieldEnum = {
@@ -271,6 +293,10 @@ exports.Prisma.TeamInvitationScalarFieldEnum = {
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.NullableJsonNullValueInput = {
@@ -314,9 +340,10 @@ exports.ProjectMemberStatus = exports.$Enums.ProjectMemberStatus = {
 };
 
 exports.TaskType = exports.$Enums.TaskType = {
+  TASK: 'TASK',
   BUG: 'BUG',
-  STORY: 'STORY',
-  TASK: 'TASK'
+  FEATURE: 'FEATURE',
+  IMPROVEMENT: 'IMPROVEMENT'
 };
 
 exports.TaskStatus = exports.$Enums.TaskStatus = {
@@ -341,6 +368,8 @@ exports.Prisma.ModelName = {
   Issue: 'Issue',
   Invoice: 'Invoice',
   GitHubIntegration: 'GitHubIntegration',
+  GitHubRepository: 'GitHubRepository',
+  GitHubWebhook: 'GitHubWebhook',
   AuditLog: 'AuditLog',
   Task: 'Task',
   Comment: 'Comment',

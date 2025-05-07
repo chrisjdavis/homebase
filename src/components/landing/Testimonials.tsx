@@ -12,7 +12,7 @@ const testimonials = [
     name: 'Marcus Rodriguez',
     role: 'Development Agency Owner',
     avatar: '/avatars/marcus.jpg',
-    content: "Finally, a project management tool that doesn't feel overwhelming. Perfect for our small team of developers.",
+    content: 'Finally, a project management tool that doesn&apos;t feel overwhelming. Perfect for our small team of developers.',
   },
   {
     name: 'Emily Thompson',
@@ -49,7 +49,7 @@ const Testimonials = () => {
                 </div>
               </div>
               <blockquote className="mt-4 text-muted-foreground">
-                "{testimonial.content}"
+                &ldquo;{testimonial.content}&rdquo;
               </blockquote>
             </CardContent>
           </Card>

@@ -7,7 +7,7 @@ import { sendEmail } from "@/lib/email";
 
 export async function POST(
   req: Request,
-  { params }: { params: { projectId: string } }
+  { params }: { params: Promise<{ projectId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -16,12 +16,19 @@ export async function POST(
     }
 
     const { email, role } = await req.json();
-    const projectId = params.projectId;
+    const { projectId } = await params;
 
     // Check if user has permission to invite
     const project = await prisma.project.findUnique({
       where: { id: projectId },
-      include: { owner: true, teamMembers: true },
+      include: { 
+        owner: true, 
+        members: {
+          include: {
+            user: true
+          }
+        } 
+      },
     });
 
     if (!project) {
@@ -33,8 +40,8 @@ export async function POST(
     }
 
     // Check if user is already a team member
-    const existingMember = project.teamMembers.find(
-      (member) => member.email === email
+    const existingMember = project.members.find(
+      (member) => member.user.email === email
     );
     if (existingMember) {
       return new NextResponse("User is already a team member", { status: 400 });
@@ -92,7 +99,7 @@ export async function POST(
 
 export async function GET(
   req: Request,
-  { params }: { params: { projectId: string } }
+  { params }: { params: Promise<{ projectId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -100,7 +107,7 @@ export async function GET(
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    const projectId = params.projectId;
+    const { projectId } = await params;
 
     // Check if user has permission to view invitations
     const project = await prisma.project.findUnique({

@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "@/auth.config";
@@ -16,8 +16,8 @@ const updateTaskSchema = z.object({
 });
 
 export async function PATCH(
-  request: Request,
-  { params }: { params: { taskId: string } }
+  request: NextRequest,
+  { params }: { params: Promise<{ taskId: string }> }
 ) {
   try {
     const session = await getServerSession(authConfig);
@@ -25,6 +25,7 @@ export async function PATCH(
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
+    const { taskId } = await params;
     const body = await request.json();
     const validatedData = updateTaskSchema.parse(body);
 
@@ -32,8 +33,8 @@ export async function PATCH(
     const project = await prisma.project.findUnique({
       where: { id: validatedData.projectId },
       include: {
-        teamMembers: {
-          select: { id: true },
+        members: {
+          select: { userId: true },
         },
       },
     });
@@ -44,7 +45,7 @@ export async function PATCH(
 
     const isProjectMember =
       project.ownerId === session.user.id ||
-      project.teamMembers.some((member: { id: string }) => member.id === session.user.id);
+      project.members.some((member) => member.userId === session.user.id);
 
     if (!isProjectMember) {
       return new NextResponse("Unauthorized", { status: 401 });
@@ -52,7 +53,7 @@ export async function PATCH(
 
     // Update the task
     const updatedTask = await prisma.task.update({
-      where: { id: params.taskId },
+      where: { id: taskId },
       data: {
         title: validatedData.title,
         description: validatedData.description,

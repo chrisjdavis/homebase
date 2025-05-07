@@ -5,8 +5,8 @@ export interface User {
   image: string | null;
 }
 
-export type ProjectRole = "OWNER" | "ADMIN" | "MEMBER";
-export type ProjectMemberStatus = "ACTIVE" | "INACTIVE" | "PENDING";
+export type ProjectRole = "OWNER" | "ADMIN" | "MEMBER" | "VIEWER";
+export type ProjectMemberStatus = "ACTIVE" | "INACTIVE" | "PENDING" | "BLOCKED";
 
 export interface ProjectMember {
   id: string;
@@ -30,7 +30,12 @@ export interface Task {
   assigneeId: string | null;
   createdAt: Date;
   updatedAt: Date;
-  assignee: User | null;
+  assignee: {
+    id: string;
+    name: string | null;
+    email: string;
+    image: string | null;
+  } | null;
 }
 
 export interface Project {

@@ -1,7 +1,17 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GitHubProvider from "next-auth/providers/github";
 import { prisma } from "@/lib/prisma";
 import { compare } from "bcrypt";
+
+interface GitHubProfile {
+  login: string;
+  id: number;
+  node_id: string;
+  avatar_url: string;
+  name: string;
+  email: string;
+}
 
 if (!process.env.NEXTAUTH_SECRET) {
   throw new Error("Please provide process.env.NEXTAUTH_SECRET");
@@ -25,6 +35,19 @@ export const authOptions: NextAuthOptions = {
     error: "/auth/error",
   },
   providers: [
+    ...(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET
+      ? [
+          GitHubProvider({
+            clientId: process.env.GITHUB_CLIENT_ID,
+            clientSecret: process.env.GITHUB_CLIENT_SECRET,
+            authorization: {
+              params: {
+                scope: "read:user user:email"
+              },
+            },
+          }),
+        ]
+      : []),
     CredentialsProvider({
       name: "credentials",
       credentials: {
@@ -117,6 +140,47 @@ export const authOptions: NextAuthOptions = {
       }
 
       return token;
+    },
+    async signIn({ user, account, profile }) {
+      if (account?.provider === "github") {
+        try {
+          const githubProfile = profile as GitHubProfile;
+          
+          // Check if user exists
+          let dbUser = await prisma.user.findUnique({
+            where: { email: user.email! },
+            include: { githubIntegrations: true },
+          });
+
+          if (!dbUser) {
+            // Create new user if doesn't exist
+            dbUser = await prisma.user.create({
+              data: {
+                email: user.email!,
+                name: user.name || user.email!.split("@")[0],
+                password: "", // Empty password for OAuth users
+                image: user.image,
+              },
+              include: { githubIntegrations: true },
+            });
+          }
+
+          // Update or create GitHub integration
+          if (account.access_token) {
+            // Note: We can't create a GitHub integration here because we need a projectId
+            // and installationId. These will be handled during the GitHub App installation
+            // process in the GitHub callback route.
+            console.log("GitHub access token received, integration will be created during app installation");
+          }
+
+          return true;
+        } catch (error) {
+          console.error("Error in GitHub sign in:", error);
+          return false;
+        }
+      }
+
+      return true;
     },
   },
   events: {

@@ -1,6 +1,4 @@
-import { Issue, Project, Task, User } from "@prisma/client";
-
-export type { User, Issue, Project, Task };
+import { type Prisma } from "@prisma/client";
 
 export interface DashboardActivity {
   id: string;
@@ -20,26 +18,88 @@ export interface DashboardStats {
   recentActivity: DashboardActivity[];
 }
 
-export type IssueWithAssignee = Issue & {
-  assignee: User | null;
-};
-
-export type TaskWithAssignee = Task & {
-  assignee: User | null;
-  creator: User;
-};
-
-export type ProjectWithOwner = Project & {
-  owner: User;
-  issues: IssueWithAssignee[];
-  tasks: TaskWithAssignee[];
-  teamMembers: User[];
-};
-
 export const taskStatuses = ["OPEN", "IN_PROGRESS", "DONE"] as const;
 export const taskPriorities = ["LOW", "MEDIUM", "HIGH"] as const;
-export const taskTypes = ["BUG", "STORY", "TASK"] as const;
+export const taskTypes = ["TASK", "BUG", "FEATURE", "IMPROVEMENT"] as const;
 
 export type TaskStatus = typeof taskStatuses[number];
 export type TaskPriority = typeof taskPriorities[number];
-export type TaskType = typeof taskTypes[number]; 
+export type TaskType = typeof taskTypes[number];
+
+export interface User {
+  id: string;
+  name: string | null;
+  email: string;
+  image: string | null;
+}
+
+export interface Task {
+  id: string;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  priority: TaskPriority;
+  type: TaskType;
+  projectId: string;
+  createdAt: Date;
+  updatedAt: Date;
+  dueDate: Date | null;
+  assignee: User | null;
+}
+
+export type ProjectRole = "OWNER" | "ADMIN" | "MEMBER" | "VIEWER";
+export type ProjectMemberStatus = "ACTIVE" | "INACTIVE" | "PENDING" | "BLOCKED";
+
+export interface ProjectMember {
+  id: string;
+  userId: string;
+  projectId: string;
+  role: ProjectRole;
+  status: ProjectMemberStatus;
+  updatedAt: Date;
+  canInviteMembers: boolean;
+  canRemoveMembers: boolean;
+  canUpdateProject: boolean;
+  canDeleteProject: boolean;
+  canManageTasks: boolean;
+  canManageRoles: boolean;
+  user: User;
+}
+
+export interface GitHubRepo {
+  id: string;
+  name: string;
+  fullName: string;
+  defaultBranch: string;
+  integration: {
+    id: string;
+    installationId: number;
+  };
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string | null;
+  status: string;
+  ownerId: string;
+  createdAt: Date;
+  updatedAt: Date;
+  avatarUrl: string | null;
+  owner: User;
+  members: ProjectMember[];
+  tasks: Task[];
+  githubRepos?: GitHubRepo[];
+}
+
+export interface ProjectWithOwner extends Project {
+  owner: User;
+}
+
+export interface IssueWithAssignee extends Task {
+  assignee: User | null;
+}
+
+export interface TaskWithAssignee extends Task {
+  assignee: User | null;
+} 

@@ -11,6 +11,25 @@ import { Plus } from "lucide-react";
 import { TaskPriority, TaskStatus, TaskType } from "@/types";
 import { toast } from "sonner";
 
+interface Task {
+  id: string;
+  title: string;
+  description: string | null;
+  priority: TaskPriority;
+  status: TaskStatus;
+  type: TaskType;
+  projectId: string;
+  createdAt: Date;
+  updatedAt: Date;
+  dueDate: Date | null;
+  assignee: {
+    id: string;
+    name: string | null;
+    email: string;
+    image: string | null;
+  } | null;
+}
+
 interface CreateTaskDialogProps {
   projectId: string;
   teamMembers: {
@@ -19,7 +38,7 @@ interface CreateTaskDialogProps {
     email: string;
     image: string | null;
   }[];
-  onTaskCreated?: (task: any) => void;
+  onTaskCreated?: (task: Task) => void;
 }
 
 export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: CreateTaskDialogProps) {

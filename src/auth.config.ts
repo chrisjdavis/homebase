@@ -18,6 +18,21 @@ interface Credentials {
   rememberMe?: string | boolean;
 }
 
+interface ExtendedUser extends User {
+  rememberMe?: boolean;
+}
+
+interface ExtendedSession {
+  user: {
+    id: string;
+    email: string;
+    name: string;
+    role: string;
+    image?: string | null;
+  };
+  rememberMe?: boolean;
+}
+
 export const authConfig: NextAuthOptions = {
   providers: [
     Credentials({
@@ -98,16 +113,16 @@ export const authConfig: NextAuthOptions = {
         token.id = (user as User).id;
         token.role = (user as User).role;
         token.picture = (user as User).image;
-        token.rememberMe = (user as any).rememberMe;
+        token.rememberMe = (user as ExtendedUser).rememberMe;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string;
-        (session.user as any).role = token.role;
+        (session.user as ExtendedSession['user']).role = token.role as string;
         session.user.image = token.picture as string | null;
-        (session as any).rememberMe = token.rememberMe;
+        (session as ExtendedSession).rememberMe = token.rememberMe as boolean | undefined;
       }
       return session;
     },

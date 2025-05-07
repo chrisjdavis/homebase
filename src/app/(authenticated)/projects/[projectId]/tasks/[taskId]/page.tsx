@@ -5,20 +5,21 @@ import { ProjectNavigation } from "@/components/projects/project-navigation";
 import { TaskDetails } from "@/components/projects/task-details";
 
 interface TaskPageProps {
-  params: {
+  params: Promise<{
     projectId: string;
     taskId: string;
-  };
+  }>;
 }
 
 export default async function TaskPage({ params }: TaskPageProps) {
-  const project = await getProjectWithTasks(params.projectId);
+  const { projectId, taskId } = await params;
+  const project = await getProjectWithTasks(projectId);
 
   if (!project) {
     notFound();
   }
 
-  const task = project.tasks.find(t => t.id === params.taskId);
+  const task = project.tasks.find(t => t.id === taskId);
 
   if (!task) {
     notFound();

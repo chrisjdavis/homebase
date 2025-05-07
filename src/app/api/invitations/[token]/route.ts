@@ -6,10 +6,10 @@ import { MemberService } from "@/lib/services/member.service";
 
 export async function GET(
   req: Request,
-  { params }: { params: { token: string } }
+  { params }: { params: Promise<{ token: string }> }
 ) {
   try {
-    const token = params.token;
+    const { token } = await params;
 
     // Get invitation
     const invitation = await prisma.teamInvitation.findUnique({
@@ -42,7 +42,7 @@ export async function GET(
 
 export async function POST(
   req: Request,
-  { params }: { params: { token: string } }
+  { params }: { params: Promise<{ token: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -53,8 +53,9 @@ export async function POST(
       );
     }
 
+    const { token } = await params;
     const member = await MemberService.acceptInvitation(
-      params.token,
+      token,
       session.user.id
     );
 

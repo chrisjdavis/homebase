@@ -20,12 +20,37 @@ export default async function ProjectListPage({ params }: ProjectListPageProps) 
     },
     include: {
       owner: true,
+      members: {
+        include: {
+          user: true
+        }
+      },
       tasks: {
         include: {
-          assignee: true,
-          creator: true,
-        },
+          assignee: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              image: true
+            }
+          }
+        }
       },
+      githubRepos: {
+        select: {
+          id: true,
+          name: true,
+          fullName: true,
+          defaultBranch: true,
+          integration: {
+            select: {
+              id: true,
+              installationId: true
+            }
+          }
+        }
+      }
     },
   });
 

@@ -1,9 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, ListTodo, Kanban, FileText, Calendar, MessageSquare, Settings, Users } from "lucide-react";
+import { LayoutDashboard, ListTodo, Kanban, FileText, Calendar, MessageSquare, Settings, Users, GitBranch } from "lucide-react";
 
 interface NavItem {
   label: string;
@@ -17,8 +18,27 @@ interface ProjectNavigationProps {
 
 export function ProjectNavigation({ projectId }: ProjectNavigationProps) {
   const pathname = usePathname();
+  const [hasGitHub, setHasGitHub] = useState(false);
 
-  const navItems: NavItem[] = [
+  useEffect(() => {
+    async function checkGitHubConnection() {
+      try {
+        const response = await fetch(`/api/projects/${projectId}/github`);
+        if (response.ok) {
+          setHasGitHub(true);
+        } else {
+          setHasGitHub(false);
+        }
+      } catch (error) {
+        console.error('Error checking GitHub connection:', error);
+        setHasGitHub(false);
+      }
+    }
+
+    checkGitHubConnection();
+  }, [projectId]);
+
+  const baseNavItems: NavItem[] = [
     {
       label: "Overview",
       href: `/projects/${projectId}`,
@@ -54,6 +74,19 @@ export function ProjectNavigation({ projectId }: ProjectNavigationProps) {
       href: `/projects/${projectId}/messages`,
       icon: MessageSquare,
     },
+  ];
+
+  const navItems = [
+    ...baseNavItems,
+    ...(hasGitHub
+      ? [
+          {
+            label: "Commits",
+            href: `/projects/${projectId}/commits`,
+            icon: GitBranch,
+          },
+        ]
+      : []),
     {
       label: "Settings",
       href: `/projects/${projectId}/settings`,

@@ -59,6 +59,16 @@ export type Invoice = $Result.DefaultSelection<Prisma.$InvoicePayload>
  */
 export type GitHubIntegration = $Result.DefaultSelection<Prisma.$GitHubIntegrationPayload>
 /**
+ * Model GitHubRepository
+ * 
+ */
+export type GitHubRepository = $Result.DefaultSelection<Prisma.$GitHubRepositoryPayload>
+/**
+ * Model GitHubWebhook
+ * 
+ */
+export type GitHubWebhook = $Result.DefaultSelection<Prisma.$GitHubWebhookPayload>
+/**
  * Model AuditLog
  * 
  */
@@ -113,9 +123,10 @@ export type Role = (typeof Role)[keyof typeof Role]
 
 
 export const TaskType: {
+  TASK: 'TASK',
   BUG: 'BUG',
-  STORY: 'STORY',
-  TASK: 'TASK'
+  FEATURE: 'FEATURE',
+  IMPROVEMENT: 'IMPROVEMENT'
 };
 
 export type TaskType = (typeof TaskType)[keyof typeof TaskType]
@@ -378,6 +389,26 @@ export class PrismaClient<
     * ```
     */
   get gitHubIntegration(): Prisma.GitHubIntegrationDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.gitHubRepository`: Exposes CRUD operations for the **GitHubRepository** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more GitHubRepositories
+    * const gitHubRepositories = await prisma.gitHubRepository.findMany()
+    * ```
+    */
+  get gitHubRepository(): Prisma.GitHubRepositoryDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.gitHubWebhook`: Exposes CRUD operations for the **GitHubWebhook** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more GitHubWebhooks
+    * const gitHubWebhooks = await prisma.gitHubWebhook.findMany()
+    * ```
+    */
+  get gitHubWebhook(): Prisma.GitHubWebhookDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.auditLog`: Exposes CRUD operations for the **AuditLog** model.
@@ -867,6 +898,8 @@ export namespace Prisma {
     Issue: 'Issue',
     Invoice: 'Invoice',
     GitHubIntegration: 'GitHubIntegration',
+    GitHubRepository: 'GitHubRepository',
+    GitHubWebhook: 'GitHubWebhook',
     AuditLog: 'AuditLog',
     Task: 'Task',
     Comment: 'Comment',
@@ -889,7 +922,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "account" | "session" | "user" | "verificationToken" | "project" | "projectMember" | "issue" | "invoice" | "gitHubIntegration" | "auditLog" | "task" | "comment" | "teamInvitation"
+      modelProps: "account" | "session" | "user" | "verificationToken" | "project" | "projectMember" | "issue" | "invoice" | "gitHubIntegration" | "gitHubRepository" | "gitHubWebhook" | "auditLog" | "task" | "comment" | "teamInvitation"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1559,6 +1592,154 @@ export namespace Prisma {
           }
         }
       }
+      GitHubRepository: {
+        payload: Prisma.$GitHubRepositoryPayload<ExtArgs>
+        fields: Prisma.GitHubRepositoryFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.GitHubRepositoryFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubRepositoryPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.GitHubRepositoryFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubRepositoryPayload>
+          }
+          findFirst: {
+            args: Prisma.GitHubRepositoryFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubRepositoryPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.GitHubRepositoryFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubRepositoryPayload>
+          }
+          findMany: {
+            args: Prisma.GitHubRepositoryFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubRepositoryPayload>[]
+          }
+          create: {
+            args: Prisma.GitHubRepositoryCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubRepositoryPayload>
+          }
+          createMany: {
+            args: Prisma.GitHubRepositoryCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.GitHubRepositoryCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubRepositoryPayload>[]
+          }
+          delete: {
+            args: Prisma.GitHubRepositoryDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubRepositoryPayload>
+          }
+          update: {
+            args: Prisma.GitHubRepositoryUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubRepositoryPayload>
+          }
+          deleteMany: {
+            args: Prisma.GitHubRepositoryDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.GitHubRepositoryUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.GitHubRepositoryUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubRepositoryPayload>[]
+          }
+          upsert: {
+            args: Prisma.GitHubRepositoryUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubRepositoryPayload>
+          }
+          aggregate: {
+            args: Prisma.GitHubRepositoryAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateGitHubRepository>
+          }
+          groupBy: {
+            args: Prisma.GitHubRepositoryGroupByArgs<ExtArgs>
+            result: $Utils.Optional<GitHubRepositoryGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.GitHubRepositoryCountArgs<ExtArgs>
+            result: $Utils.Optional<GitHubRepositoryCountAggregateOutputType> | number
+          }
+        }
+      }
+      GitHubWebhook: {
+        payload: Prisma.$GitHubWebhookPayload<ExtArgs>
+        fields: Prisma.GitHubWebhookFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.GitHubWebhookFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubWebhookPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.GitHubWebhookFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubWebhookPayload>
+          }
+          findFirst: {
+            args: Prisma.GitHubWebhookFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubWebhookPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.GitHubWebhookFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubWebhookPayload>
+          }
+          findMany: {
+            args: Prisma.GitHubWebhookFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubWebhookPayload>[]
+          }
+          create: {
+            args: Prisma.GitHubWebhookCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubWebhookPayload>
+          }
+          createMany: {
+            args: Prisma.GitHubWebhookCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.GitHubWebhookCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubWebhookPayload>[]
+          }
+          delete: {
+            args: Prisma.GitHubWebhookDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubWebhookPayload>
+          }
+          update: {
+            args: Prisma.GitHubWebhookUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubWebhookPayload>
+          }
+          deleteMany: {
+            args: Prisma.GitHubWebhookDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.GitHubWebhookUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.GitHubWebhookUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubWebhookPayload>[]
+          }
+          upsert: {
+            args: Prisma.GitHubWebhookUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GitHubWebhookPayload>
+          }
+          aggregate: {
+            args: Prisma.GitHubWebhookAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateGitHubWebhook>
+          }
+          groupBy: {
+            args: Prisma.GitHubWebhookGroupByArgs<ExtArgs>
+            result: $Utils.Optional<GitHubWebhookGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.GitHubWebhookCountArgs<ExtArgs>
+            result: $Utils.Optional<GitHubWebhookCountAggregateOutputType> | number
+          }
+        }
+      }
       AuditLog: {
         payload: Prisma.$AuditLogPayload<ExtArgs>
         fields: Prisma.AuditLogFieldRefs
@@ -1948,6 +2129,8 @@ export namespace Prisma {
     issue?: IssueOmit
     invoice?: InvoiceOmit
     gitHubIntegration?: GitHubIntegrationOmit
+    gitHubRepository?: GitHubRepositoryOmit
+    gitHubWebhook?: GitHubWebhookOmit
     auditLog?: AuditLogOmit
     task?: TaskOmit
     comment?: CommentOmit
@@ -2181,6 +2364,7 @@ export namespace Prisma {
     issues: number
     invoices: number
     invitations: number
+    githubRepos: number
   }
 
   export type ProjectCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2189,6 +2373,7 @@ export namespace Prisma {
     issues?: boolean | ProjectCountOutputTypeCountIssuesArgs
     invoices?: boolean | ProjectCountOutputTypeCountInvoicesArgs
     invitations?: boolean | ProjectCountOutputTypeCountInvitationsArgs
+    githubRepos?: boolean | ProjectCountOutputTypeCountGithubReposArgs
   }
 
   // Custom InputTypes
@@ -2235,6 +2420,75 @@ export namespace Prisma {
    */
   export type ProjectCountOutputTypeCountInvitationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TeamInvitationWhereInput
+  }
+
+  /**
+   * ProjectCountOutputType without action
+   */
+  export type ProjectCountOutputTypeCountGithubReposArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GitHubRepositoryWhereInput
+  }
+
+
+  /**
+   * Count Type GitHubIntegrationCountOutputType
+   */
+
+  export type GitHubIntegrationCountOutputType = {
+    repositories: number
+  }
+
+  export type GitHubIntegrationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    repositories?: boolean | GitHubIntegrationCountOutputTypeCountRepositoriesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * GitHubIntegrationCountOutputType without action
+   */
+  export type GitHubIntegrationCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubIntegrationCountOutputType
+     */
+    select?: GitHubIntegrationCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * GitHubIntegrationCountOutputType without action
+   */
+  export type GitHubIntegrationCountOutputTypeCountRepositoriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GitHubRepositoryWhereInput
+  }
+
+
+  /**
+   * Count Type GitHubRepositoryCountOutputType
+   */
+
+  export type GitHubRepositoryCountOutputType = {
+    webhooks: number
+  }
+
+  export type GitHubRepositoryCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    webhooks?: boolean | GitHubRepositoryCountOutputTypeCountWebhooksArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * GitHubRepositoryCountOutputType without action
+   */
+  export type GitHubRepositoryCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepositoryCountOutputType
+     */
+    select?: GitHubRepositoryCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * GitHubRepositoryCountOutputType without action
+   */
+  export type GitHubRepositoryCountOutputTypeCountWebhooksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GitHubWebhookWhereInput
   }
 
 
@@ -7120,6 +7374,8 @@ export namespace Prisma {
     issues?: boolean | Project$issuesArgs<ExtArgs>
     invoices?: boolean | Project$invoicesArgs<ExtArgs>
     invitations?: boolean | Project$invitationsArgs<ExtArgs>
+    githubRepos?: boolean | Project$githubReposArgs<ExtArgs>
+    githubIntegration?: boolean | Project$githubIntegrationArgs<ExtArgs>
     _count?: boolean | ProjectCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["project"]>
 
@@ -7166,6 +7422,8 @@ export namespace Prisma {
     issues?: boolean | Project$issuesArgs<ExtArgs>
     invoices?: boolean | Project$invoicesArgs<ExtArgs>
     invitations?: boolean | Project$invitationsArgs<ExtArgs>
+    githubRepos?: boolean | Project$githubReposArgs<ExtArgs>
+    githubIntegration?: boolean | Project$githubIntegrationArgs<ExtArgs>
     _count?: boolean | ProjectCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProjectIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7184,6 +7442,8 @@ export namespace Prisma {
       issues: Prisma.$IssuePayload<ExtArgs>[]
       invoices: Prisma.$InvoicePayload<ExtArgs>[]
       invitations: Prisma.$TeamInvitationPayload<ExtArgs>[]
+      githubRepos: Prisma.$GitHubRepositoryPayload<ExtArgs>[]
+      githubIntegration: Prisma.$GitHubIntegrationPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -7594,6 +7854,8 @@ export namespace Prisma {
     issues<T extends Project$issuesArgs<ExtArgs> = {}>(args?: Subset<T, Project$issuesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IssuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     invoices<T extends Project$invoicesArgs<ExtArgs> = {}>(args?: Subset<T, Project$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     invitations<T extends Project$invitationsArgs<ExtArgs> = {}>(args?: Subset<T, Project$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TeamInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    githubRepos<T extends Project$githubReposArgs<ExtArgs> = {}>(args?: Subset<T, Project$githubReposArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GitHubRepositoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    githubIntegration<T extends Project$githubIntegrationArgs<ExtArgs> = {}>(args?: Subset<T, Project$githubIntegrationArgs<ExtArgs>>): Prisma__GitHubIntegrationClient<$Result.GetResult<Prisma.$GitHubIntegrationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8144,6 +8406,49 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: TeamInvitationScalarFieldEnum | TeamInvitationScalarFieldEnum[]
+  }
+
+  /**
+   * Project.githubRepos
+   */
+  export type Project$githubReposArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepository
+     */
+    select?: GitHubRepositorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubRepository
+     */
+    omit?: GitHubRepositoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubRepositoryInclude<ExtArgs> | null
+    where?: GitHubRepositoryWhereInput
+    orderBy?: GitHubRepositoryOrderByWithRelationInput | GitHubRepositoryOrderByWithRelationInput[]
+    cursor?: GitHubRepositoryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: GitHubRepositoryScalarFieldEnum | GitHubRepositoryScalarFieldEnum[]
+  }
+
+  /**
+   * Project.githubIntegration
+   */
+  export type Project$githubIntegrationArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubIntegration
+     */
+    select?: GitHubIntegrationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubIntegration
+     */
+    omit?: GitHubIntegrationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubIntegrationInclude<ExtArgs> | null
+    where?: GitHubIntegrationWhereInput
   }
 
   /**
@@ -11656,68 +11961,80 @@ export namespace Prisma {
 
   export type AggregateGitHubIntegration = {
     _count: GitHubIntegrationCountAggregateOutputType | null
+    _avg: GitHubIntegrationAvgAggregateOutputType | null
+    _sum: GitHubIntegrationSumAggregateOutputType | null
     _min: GitHubIntegrationMinAggregateOutputType | null
     _max: GitHubIntegrationMaxAggregateOutputType | null
   }
 
+  export type GitHubIntegrationAvgAggregateOutputType = {
+    installationId: number | null
+  }
+
+  export type GitHubIntegrationSumAggregateOutputType = {
+    installationId: number | null
+  }
+
   export type GitHubIntegrationMinAggregateOutputType = {
     id: string | null
-    accessToken: string | null
-    refreshToken: string | null
-    tokenExpiresAt: Date | null
     userId: string | null
+    projectId: string | null
+    installationId: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
 
   export type GitHubIntegrationMaxAggregateOutputType = {
     id: string | null
-    accessToken: string | null
-    refreshToken: string | null
-    tokenExpiresAt: Date | null
     userId: string | null
+    projectId: string | null
+    installationId: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
 
   export type GitHubIntegrationCountAggregateOutputType = {
     id: number
-    accessToken: number
-    refreshToken: number
-    tokenExpiresAt: number
     userId: number
+    projectId: number
+    installationId: number
     createdAt: number
     updatedAt: number
     _all: number
   }
 
 
+  export type GitHubIntegrationAvgAggregateInputType = {
+    installationId?: true
+  }
+
+  export type GitHubIntegrationSumAggregateInputType = {
+    installationId?: true
+  }
+
   export type GitHubIntegrationMinAggregateInputType = {
     id?: true
-    accessToken?: true
-    refreshToken?: true
-    tokenExpiresAt?: true
     userId?: true
+    projectId?: true
+    installationId?: true
     createdAt?: true
     updatedAt?: true
   }
 
   export type GitHubIntegrationMaxAggregateInputType = {
     id?: true
-    accessToken?: true
-    refreshToken?: true
-    tokenExpiresAt?: true
     userId?: true
+    projectId?: true
+    installationId?: true
     createdAt?: true
     updatedAt?: true
   }
 
   export type GitHubIntegrationCountAggregateInputType = {
     id?: true
-    accessToken?: true
-    refreshToken?: true
-    tokenExpiresAt?: true
     userId?: true
+    projectId?: true
+    installationId?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -11761,6 +12078,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: GitHubIntegrationAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: GitHubIntegrationSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: GitHubIntegrationMinAggregateInputType
@@ -11791,19 +12120,22 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: GitHubIntegrationCountAggregateInputType | true
+    _avg?: GitHubIntegrationAvgAggregateInputType
+    _sum?: GitHubIntegrationSumAggregateInputType
     _min?: GitHubIntegrationMinAggregateInputType
     _max?: GitHubIntegrationMaxAggregateInputType
   }
 
   export type GitHubIntegrationGroupByOutputType = {
     id: string
-    accessToken: string
-    refreshToken: string | null
-    tokenExpiresAt: Date | null
     userId: string
+    projectId: string
+    installationId: number
     createdAt: Date
     updatedAt: Date
     _count: GitHubIntegrationCountAggregateOutputType | null
+    _avg: GitHubIntegrationAvgAggregateOutputType | null
+    _sum: GitHubIntegrationSumAggregateOutputType | null
     _min: GitHubIntegrationMinAggregateOutputType | null
     _max: GitHubIntegrationMaxAggregateOutputType | null
   }
@@ -11824,69 +12156,76 @@ export namespace Prisma {
 
   export type GitHubIntegrationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    accessToken?: boolean
-    refreshToken?: boolean
-    tokenExpiresAt?: boolean
     userId?: boolean
+    projectId?: boolean
+    installationId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
+    repositories?: boolean | GitHubIntegration$repositoriesArgs<ExtArgs>
+    _count?: boolean | GitHubIntegrationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["gitHubIntegration"]>
 
   export type GitHubIntegrationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    accessToken?: boolean
-    refreshToken?: boolean
-    tokenExpiresAt?: boolean
     userId?: boolean
+    projectId?: boolean
+    installationId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["gitHubIntegration"]>
 
   export type GitHubIntegrationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    accessToken?: boolean
-    refreshToken?: boolean
-    tokenExpiresAt?: boolean
     userId?: boolean
+    projectId?: boolean
+    installationId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["gitHubIntegration"]>
 
   export type GitHubIntegrationSelectScalar = {
     id?: boolean
-    accessToken?: boolean
-    refreshToken?: boolean
-    tokenExpiresAt?: boolean
     userId?: boolean
+    projectId?: boolean
+    installationId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type GitHubIntegrationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "accessToken" | "refreshToken" | "tokenExpiresAt" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["gitHubIntegration"]>
+  export type GitHubIntegrationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "projectId" | "installationId" | "createdAt" | "updatedAt", ExtArgs["result"]["gitHubIntegration"]>
   export type GitHubIntegrationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
+    repositories?: boolean | GitHubIntegration$repositoriesArgs<ExtArgs>
+    _count?: boolean | GitHubIntegrationCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type GitHubIntegrationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
   }
   export type GitHubIntegrationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
   }
 
   export type $GitHubIntegrationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "GitHubIntegration"
     objects: {
       user: Prisma.$UserPayload<ExtArgs>
+      project: Prisma.$ProjectPayload<ExtArgs>
+      repositories: Prisma.$GitHubRepositoryPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
-      accessToken: string
-      refreshToken: string | null
-      tokenExpiresAt: Date | null
       userId: string
+      projectId: string
+      installationId: number
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["gitHubIntegration"]>
@@ -12284,6 +12623,8 @@ export namespace Prisma {
   export interface Prisma__GitHubIntegrationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    project<T extends ProjectDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProjectDefaultArgs<ExtArgs>>): Prisma__ProjectClient<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    repositories<T extends GitHubIntegration$repositoriesArgs<ExtArgs> = {}>(args?: Subset<T, GitHubIntegration$repositoriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GitHubRepositoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -12314,10 +12655,9 @@ export namespace Prisma {
    */
   interface GitHubIntegrationFieldRefs {
     readonly id: FieldRef<"GitHubIntegration", 'String'>
-    readonly accessToken: FieldRef<"GitHubIntegration", 'String'>
-    readonly refreshToken: FieldRef<"GitHubIntegration", 'String'>
-    readonly tokenExpiresAt: FieldRef<"GitHubIntegration", 'DateTime'>
     readonly userId: FieldRef<"GitHubIntegration", 'String'>
+    readonly projectId: FieldRef<"GitHubIntegration", 'String'>
+    readonly installationId: FieldRef<"GitHubIntegration", 'Int'>
     readonly createdAt: FieldRef<"GitHubIntegration", 'DateTime'>
     readonly updatedAt: FieldRef<"GitHubIntegration", 'DateTime'>
   }
@@ -12716,6 +13056,30 @@ export namespace Prisma {
   }
 
   /**
+   * GitHubIntegration.repositories
+   */
+  export type GitHubIntegration$repositoriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepository
+     */
+    select?: GitHubRepositorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubRepository
+     */
+    omit?: GitHubRepositoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubRepositoryInclude<ExtArgs> | null
+    where?: GitHubRepositoryWhereInput
+    orderBy?: GitHubRepositoryOrderByWithRelationInput | GitHubRepositoryOrderByWithRelationInput[]
+    cursor?: GitHubRepositoryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: GitHubRepositoryScalarFieldEnum | GitHubRepositoryScalarFieldEnum[]
+  }
+
+  /**
    * GitHubIntegration without action
    */
   export type GitHubIntegrationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -12731,6 +13095,2253 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: GitHubIntegrationInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model GitHubRepository
+   */
+
+  export type AggregateGitHubRepository = {
+    _count: GitHubRepositoryCountAggregateOutputType | null
+    _min: GitHubRepositoryMinAggregateOutputType | null
+    _max: GitHubRepositoryMaxAggregateOutputType | null
+  }
+
+  export type GitHubRepositoryMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    fullName: string | null
+    private: boolean | null
+    integrationId: string | null
+    projectId: string | null
+    defaultBranch: string | null
+    webhookSecret: string | null
+    webhookId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type GitHubRepositoryMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    fullName: string | null
+    private: boolean | null
+    integrationId: string | null
+    projectId: string | null
+    defaultBranch: string | null
+    webhookSecret: string | null
+    webhookId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type GitHubRepositoryCountAggregateOutputType = {
+    id: number
+    name: number
+    fullName: number
+    private: number
+    integrationId: number
+    projectId: number
+    defaultBranch: number
+    webhookSecret: number
+    webhookId: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type GitHubRepositoryMinAggregateInputType = {
+    id?: true
+    name?: true
+    fullName?: true
+    private?: true
+    integrationId?: true
+    projectId?: true
+    defaultBranch?: true
+    webhookSecret?: true
+    webhookId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type GitHubRepositoryMaxAggregateInputType = {
+    id?: true
+    name?: true
+    fullName?: true
+    private?: true
+    integrationId?: true
+    projectId?: true
+    defaultBranch?: true
+    webhookSecret?: true
+    webhookId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type GitHubRepositoryCountAggregateInputType = {
+    id?: true
+    name?: true
+    fullName?: true
+    private?: true
+    integrationId?: true
+    projectId?: true
+    defaultBranch?: true
+    webhookSecret?: true
+    webhookId?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type GitHubRepositoryAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GitHubRepository to aggregate.
+     */
+    where?: GitHubRepositoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GitHubRepositories to fetch.
+     */
+    orderBy?: GitHubRepositoryOrderByWithRelationInput | GitHubRepositoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: GitHubRepositoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GitHubRepositories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GitHubRepositories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned GitHubRepositories
+    **/
+    _count?: true | GitHubRepositoryCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: GitHubRepositoryMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: GitHubRepositoryMaxAggregateInputType
+  }
+
+  export type GetGitHubRepositoryAggregateType<T extends GitHubRepositoryAggregateArgs> = {
+        [P in keyof T & keyof AggregateGitHubRepository]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateGitHubRepository[P]>
+      : GetScalarType<T[P], AggregateGitHubRepository[P]>
+  }
+
+
+
+
+  export type GitHubRepositoryGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GitHubRepositoryWhereInput
+    orderBy?: GitHubRepositoryOrderByWithAggregationInput | GitHubRepositoryOrderByWithAggregationInput[]
+    by: GitHubRepositoryScalarFieldEnum[] | GitHubRepositoryScalarFieldEnum
+    having?: GitHubRepositoryScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: GitHubRepositoryCountAggregateInputType | true
+    _min?: GitHubRepositoryMinAggregateInputType
+    _max?: GitHubRepositoryMaxAggregateInputType
+  }
+
+  export type GitHubRepositoryGroupByOutputType = {
+    id: string
+    name: string
+    fullName: string
+    private: boolean
+    integrationId: string
+    projectId: string | null
+    defaultBranch: string
+    webhookSecret: string | null
+    webhookId: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: GitHubRepositoryCountAggregateOutputType | null
+    _min: GitHubRepositoryMinAggregateOutputType | null
+    _max: GitHubRepositoryMaxAggregateOutputType | null
+  }
+
+  type GetGitHubRepositoryGroupByPayload<T extends GitHubRepositoryGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<GitHubRepositoryGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof GitHubRepositoryGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], GitHubRepositoryGroupByOutputType[P]>
+            : GetScalarType<T[P], GitHubRepositoryGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type GitHubRepositorySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    fullName?: boolean
+    private?: boolean
+    integrationId?: boolean
+    projectId?: boolean
+    defaultBranch?: boolean
+    webhookSecret?: boolean
+    webhookId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    integration?: boolean | GitHubIntegrationDefaultArgs<ExtArgs>
+    project?: boolean | GitHubRepository$projectArgs<ExtArgs>
+    webhooks?: boolean | GitHubRepository$webhooksArgs<ExtArgs>
+    _count?: boolean | GitHubRepositoryCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["gitHubRepository"]>
+
+  export type GitHubRepositorySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    fullName?: boolean
+    private?: boolean
+    integrationId?: boolean
+    projectId?: boolean
+    defaultBranch?: boolean
+    webhookSecret?: boolean
+    webhookId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    integration?: boolean | GitHubIntegrationDefaultArgs<ExtArgs>
+    project?: boolean | GitHubRepository$projectArgs<ExtArgs>
+  }, ExtArgs["result"]["gitHubRepository"]>
+
+  export type GitHubRepositorySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    fullName?: boolean
+    private?: boolean
+    integrationId?: boolean
+    projectId?: boolean
+    defaultBranch?: boolean
+    webhookSecret?: boolean
+    webhookId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    integration?: boolean | GitHubIntegrationDefaultArgs<ExtArgs>
+    project?: boolean | GitHubRepository$projectArgs<ExtArgs>
+  }, ExtArgs["result"]["gitHubRepository"]>
+
+  export type GitHubRepositorySelectScalar = {
+    id?: boolean
+    name?: boolean
+    fullName?: boolean
+    private?: boolean
+    integrationId?: boolean
+    projectId?: boolean
+    defaultBranch?: boolean
+    webhookSecret?: boolean
+    webhookId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type GitHubRepositoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "fullName" | "private" | "integrationId" | "projectId" | "defaultBranch" | "webhookSecret" | "webhookId" | "createdAt" | "updatedAt", ExtArgs["result"]["gitHubRepository"]>
+  export type GitHubRepositoryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    integration?: boolean | GitHubIntegrationDefaultArgs<ExtArgs>
+    project?: boolean | GitHubRepository$projectArgs<ExtArgs>
+    webhooks?: boolean | GitHubRepository$webhooksArgs<ExtArgs>
+    _count?: boolean | GitHubRepositoryCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type GitHubRepositoryIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    integration?: boolean | GitHubIntegrationDefaultArgs<ExtArgs>
+    project?: boolean | GitHubRepository$projectArgs<ExtArgs>
+  }
+  export type GitHubRepositoryIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    integration?: boolean | GitHubIntegrationDefaultArgs<ExtArgs>
+    project?: boolean | GitHubRepository$projectArgs<ExtArgs>
+  }
+
+  export type $GitHubRepositoryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "GitHubRepository"
+    objects: {
+      integration: Prisma.$GitHubIntegrationPayload<ExtArgs>
+      project: Prisma.$ProjectPayload<ExtArgs> | null
+      webhooks: Prisma.$GitHubWebhookPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      fullName: string
+      private: boolean
+      integrationId: string
+      projectId: string | null
+      defaultBranch: string
+      webhookSecret: string | null
+      webhookId: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["gitHubRepository"]>
+    composites: {}
+  }
+
+  type GitHubRepositoryGetPayload<S extends boolean | null | undefined | GitHubRepositoryDefaultArgs> = $Result.GetResult<Prisma.$GitHubRepositoryPayload, S>
+
+  type GitHubRepositoryCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<GitHubRepositoryFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: GitHubRepositoryCountAggregateInputType | true
+    }
+
+  export interface GitHubRepositoryDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GitHubRepository'], meta: { name: 'GitHubRepository' } }
+    /**
+     * Find zero or one GitHubRepository that matches the filter.
+     * @param {GitHubRepositoryFindUniqueArgs} args - Arguments to find a GitHubRepository
+     * @example
+     * // Get one GitHubRepository
+     * const gitHubRepository = await prisma.gitHubRepository.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends GitHubRepositoryFindUniqueArgs>(args: SelectSubset<T, GitHubRepositoryFindUniqueArgs<ExtArgs>>): Prisma__GitHubRepositoryClient<$Result.GetResult<Prisma.$GitHubRepositoryPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one GitHubRepository that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {GitHubRepositoryFindUniqueOrThrowArgs} args - Arguments to find a GitHubRepository
+     * @example
+     * // Get one GitHubRepository
+     * const gitHubRepository = await prisma.gitHubRepository.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends GitHubRepositoryFindUniqueOrThrowArgs>(args: SelectSubset<T, GitHubRepositoryFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GitHubRepositoryClient<$Result.GetResult<Prisma.$GitHubRepositoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GitHubRepository that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GitHubRepositoryFindFirstArgs} args - Arguments to find a GitHubRepository
+     * @example
+     * // Get one GitHubRepository
+     * const gitHubRepository = await prisma.gitHubRepository.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends GitHubRepositoryFindFirstArgs>(args?: SelectSubset<T, GitHubRepositoryFindFirstArgs<ExtArgs>>): Prisma__GitHubRepositoryClient<$Result.GetResult<Prisma.$GitHubRepositoryPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GitHubRepository that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GitHubRepositoryFindFirstOrThrowArgs} args - Arguments to find a GitHubRepository
+     * @example
+     * // Get one GitHubRepository
+     * const gitHubRepository = await prisma.gitHubRepository.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends GitHubRepositoryFindFirstOrThrowArgs>(args?: SelectSubset<T, GitHubRepositoryFindFirstOrThrowArgs<ExtArgs>>): Prisma__GitHubRepositoryClient<$Result.GetResult<Prisma.$GitHubRepositoryPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more GitHubRepositories that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GitHubRepositoryFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all GitHubRepositories
+     * const gitHubRepositories = await prisma.gitHubRepository.findMany()
+     * 
+     * // Get first 10 GitHubRepositories
+     * const gitHubRepositories = await prisma.gitHubRepository.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const gitHubRepositoryWithIdOnly = await prisma.gitHubRepository.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends GitHubRepositoryFindManyArgs>(args?: SelectSubset<T, GitHubRepositoryFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GitHubRepositoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a GitHubRepository.
+     * @param {GitHubRepositoryCreateArgs} args - Arguments to create a GitHubRepository.
+     * @example
+     * // Create one GitHubRepository
+     * const GitHubRepository = await prisma.gitHubRepository.create({
+     *   data: {
+     *     // ... data to create a GitHubRepository
+     *   }
+     * })
+     * 
+     */
+    create<T extends GitHubRepositoryCreateArgs>(args: SelectSubset<T, GitHubRepositoryCreateArgs<ExtArgs>>): Prisma__GitHubRepositoryClient<$Result.GetResult<Prisma.$GitHubRepositoryPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many GitHubRepositories.
+     * @param {GitHubRepositoryCreateManyArgs} args - Arguments to create many GitHubRepositories.
+     * @example
+     * // Create many GitHubRepositories
+     * const gitHubRepository = await prisma.gitHubRepository.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends GitHubRepositoryCreateManyArgs>(args?: SelectSubset<T, GitHubRepositoryCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many GitHubRepositories and returns the data saved in the database.
+     * @param {GitHubRepositoryCreateManyAndReturnArgs} args - Arguments to create many GitHubRepositories.
+     * @example
+     * // Create many GitHubRepositories
+     * const gitHubRepository = await prisma.gitHubRepository.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many GitHubRepositories and only return the `id`
+     * const gitHubRepositoryWithIdOnly = await prisma.gitHubRepository.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends GitHubRepositoryCreateManyAndReturnArgs>(args?: SelectSubset<T, GitHubRepositoryCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GitHubRepositoryPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a GitHubRepository.
+     * @param {GitHubRepositoryDeleteArgs} args - Arguments to delete one GitHubRepository.
+     * @example
+     * // Delete one GitHubRepository
+     * const GitHubRepository = await prisma.gitHubRepository.delete({
+     *   where: {
+     *     // ... filter to delete one GitHubRepository
+     *   }
+     * })
+     * 
+     */
+    delete<T extends GitHubRepositoryDeleteArgs>(args: SelectSubset<T, GitHubRepositoryDeleteArgs<ExtArgs>>): Prisma__GitHubRepositoryClient<$Result.GetResult<Prisma.$GitHubRepositoryPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one GitHubRepository.
+     * @param {GitHubRepositoryUpdateArgs} args - Arguments to update one GitHubRepository.
+     * @example
+     * // Update one GitHubRepository
+     * const gitHubRepository = await prisma.gitHubRepository.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends GitHubRepositoryUpdateArgs>(args: SelectSubset<T, GitHubRepositoryUpdateArgs<ExtArgs>>): Prisma__GitHubRepositoryClient<$Result.GetResult<Prisma.$GitHubRepositoryPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more GitHubRepositories.
+     * @param {GitHubRepositoryDeleteManyArgs} args - Arguments to filter GitHubRepositories to delete.
+     * @example
+     * // Delete a few GitHubRepositories
+     * const { count } = await prisma.gitHubRepository.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends GitHubRepositoryDeleteManyArgs>(args?: SelectSubset<T, GitHubRepositoryDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GitHubRepositories.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GitHubRepositoryUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many GitHubRepositories
+     * const gitHubRepository = await prisma.gitHubRepository.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends GitHubRepositoryUpdateManyArgs>(args: SelectSubset<T, GitHubRepositoryUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GitHubRepositories and returns the data updated in the database.
+     * @param {GitHubRepositoryUpdateManyAndReturnArgs} args - Arguments to update many GitHubRepositories.
+     * @example
+     * // Update many GitHubRepositories
+     * const gitHubRepository = await prisma.gitHubRepository.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more GitHubRepositories and only return the `id`
+     * const gitHubRepositoryWithIdOnly = await prisma.gitHubRepository.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends GitHubRepositoryUpdateManyAndReturnArgs>(args: SelectSubset<T, GitHubRepositoryUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GitHubRepositoryPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one GitHubRepository.
+     * @param {GitHubRepositoryUpsertArgs} args - Arguments to update or create a GitHubRepository.
+     * @example
+     * // Update or create a GitHubRepository
+     * const gitHubRepository = await prisma.gitHubRepository.upsert({
+     *   create: {
+     *     // ... data to create a GitHubRepository
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the GitHubRepository we want to update
+     *   }
+     * })
+     */
+    upsert<T extends GitHubRepositoryUpsertArgs>(args: SelectSubset<T, GitHubRepositoryUpsertArgs<ExtArgs>>): Prisma__GitHubRepositoryClient<$Result.GetResult<Prisma.$GitHubRepositoryPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of GitHubRepositories.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GitHubRepositoryCountArgs} args - Arguments to filter GitHubRepositories to count.
+     * @example
+     * // Count the number of GitHubRepositories
+     * const count = await prisma.gitHubRepository.count({
+     *   where: {
+     *     // ... the filter for the GitHubRepositories we want to count
+     *   }
+     * })
+    **/
+    count<T extends GitHubRepositoryCountArgs>(
+      args?: Subset<T, GitHubRepositoryCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], GitHubRepositoryCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a GitHubRepository.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GitHubRepositoryAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends GitHubRepositoryAggregateArgs>(args: Subset<T, GitHubRepositoryAggregateArgs>): Prisma.PrismaPromise<GetGitHubRepositoryAggregateType<T>>
+
+    /**
+     * Group by GitHubRepository.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GitHubRepositoryGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends GitHubRepositoryGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: GitHubRepositoryGroupByArgs['orderBy'] }
+        : { orderBy?: GitHubRepositoryGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, GitHubRepositoryGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGitHubRepositoryGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the GitHubRepository model
+   */
+  readonly fields: GitHubRepositoryFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for GitHubRepository.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__GitHubRepositoryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    integration<T extends GitHubIntegrationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, GitHubIntegrationDefaultArgs<ExtArgs>>): Prisma__GitHubIntegrationClient<$Result.GetResult<Prisma.$GitHubIntegrationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    project<T extends GitHubRepository$projectArgs<ExtArgs> = {}>(args?: Subset<T, GitHubRepository$projectArgs<ExtArgs>>): Prisma__ProjectClient<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    webhooks<T extends GitHubRepository$webhooksArgs<ExtArgs> = {}>(args?: Subset<T, GitHubRepository$webhooksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GitHubWebhookPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the GitHubRepository model
+   */
+  interface GitHubRepositoryFieldRefs {
+    readonly id: FieldRef<"GitHubRepository", 'String'>
+    readonly name: FieldRef<"GitHubRepository", 'String'>
+    readonly fullName: FieldRef<"GitHubRepository", 'String'>
+    readonly private: FieldRef<"GitHubRepository", 'Boolean'>
+    readonly integrationId: FieldRef<"GitHubRepository", 'String'>
+    readonly projectId: FieldRef<"GitHubRepository", 'String'>
+    readonly defaultBranch: FieldRef<"GitHubRepository", 'String'>
+    readonly webhookSecret: FieldRef<"GitHubRepository", 'String'>
+    readonly webhookId: FieldRef<"GitHubRepository", 'String'>
+    readonly createdAt: FieldRef<"GitHubRepository", 'DateTime'>
+    readonly updatedAt: FieldRef<"GitHubRepository", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * GitHubRepository findUnique
+   */
+  export type GitHubRepositoryFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepository
+     */
+    select?: GitHubRepositorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubRepository
+     */
+    omit?: GitHubRepositoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubRepositoryInclude<ExtArgs> | null
+    /**
+     * Filter, which GitHubRepository to fetch.
+     */
+    where: GitHubRepositoryWhereUniqueInput
+  }
+
+  /**
+   * GitHubRepository findUniqueOrThrow
+   */
+  export type GitHubRepositoryFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepository
+     */
+    select?: GitHubRepositorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubRepository
+     */
+    omit?: GitHubRepositoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubRepositoryInclude<ExtArgs> | null
+    /**
+     * Filter, which GitHubRepository to fetch.
+     */
+    where: GitHubRepositoryWhereUniqueInput
+  }
+
+  /**
+   * GitHubRepository findFirst
+   */
+  export type GitHubRepositoryFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepository
+     */
+    select?: GitHubRepositorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubRepository
+     */
+    omit?: GitHubRepositoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubRepositoryInclude<ExtArgs> | null
+    /**
+     * Filter, which GitHubRepository to fetch.
+     */
+    where?: GitHubRepositoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GitHubRepositories to fetch.
+     */
+    orderBy?: GitHubRepositoryOrderByWithRelationInput | GitHubRepositoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GitHubRepositories.
+     */
+    cursor?: GitHubRepositoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GitHubRepositories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GitHubRepositories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GitHubRepositories.
+     */
+    distinct?: GitHubRepositoryScalarFieldEnum | GitHubRepositoryScalarFieldEnum[]
+  }
+
+  /**
+   * GitHubRepository findFirstOrThrow
+   */
+  export type GitHubRepositoryFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepository
+     */
+    select?: GitHubRepositorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubRepository
+     */
+    omit?: GitHubRepositoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubRepositoryInclude<ExtArgs> | null
+    /**
+     * Filter, which GitHubRepository to fetch.
+     */
+    where?: GitHubRepositoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GitHubRepositories to fetch.
+     */
+    orderBy?: GitHubRepositoryOrderByWithRelationInput | GitHubRepositoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GitHubRepositories.
+     */
+    cursor?: GitHubRepositoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GitHubRepositories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GitHubRepositories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GitHubRepositories.
+     */
+    distinct?: GitHubRepositoryScalarFieldEnum | GitHubRepositoryScalarFieldEnum[]
+  }
+
+  /**
+   * GitHubRepository findMany
+   */
+  export type GitHubRepositoryFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepository
+     */
+    select?: GitHubRepositorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubRepository
+     */
+    omit?: GitHubRepositoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubRepositoryInclude<ExtArgs> | null
+    /**
+     * Filter, which GitHubRepositories to fetch.
+     */
+    where?: GitHubRepositoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GitHubRepositories to fetch.
+     */
+    orderBy?: GitHubRepositoryOrderByWithRelationInput | GitHubRepositoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing GitHubRepositories.
+     */
+    cursor?: GitHubRepositoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GitHubRepositories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GitHubRepositories.
+     */
+    skip?: number
+    distinct?: GitHubRepositoryScalarFieldEnum | GitHubRepositoryScalarFieldEnum[]
+  }
+
+  /**
+   * GitHubRepository create
+   */
+  export type GitHubRepositoryCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepository
+     */
+    select?: GitHubRepositorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubRepository
+     */
+    omit?: GitHubRepositoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubRepositoryInclude<ExtArgs> | null
+    /**
+     * The data needed to create a GitHubRepository.
+     */
+    data: XOR<GitHubRepositoryCreateInput, GitHubRepositoryUncheckedCreateInput>
+  }
+
+  /**
+   * GitHubRepository createMany
+   */
+  export type GitHubRepositoryCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many GitHubRepositories.
+     */
+    data: GitHubRepositoryCreateManyInput | GitHubRepositoryCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GitHubRepository createManyAndReturn
+   */
+  export type GitHubRepositoryCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepository
+     */
+    select?: GitHubRepositorySelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubRepository
+     */
+    omit?: GitHubRepositoryOmit<ExtArgs> | null
+    /**
+     * The data used to create many GitHubRepositories.
+     */
+    data: GitHubRepositoryCreateManyInput | GitHubRepositoryCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubRepositoryIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GitHubRepository update
+   */
+  export type GitHubRepositoryUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepository
+     */
+    select?: GitHubRepositorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubRepository
+     */
+    omit?: GitHubRepositoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubRepositoryInclude<ExtArgs> | null
+    /**
+     * The data needed to update a GitHubRepository.
+     */
+    data: XOR<GitHubRepositoryUpdateInput, GitHubRepositoryUncheckedUpdateInput>
+    /**
+     * Choose, which GitHubRepository to update.
+     */
+    where: GitHubRepositoryWhereUniqueInput
+  }
+
+  /**
+   * GitHubRepository updateMany
+   */
+  export type GitHubRepositoryUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update GitHubRepositories.
+     */
+    data: XOR<GitHubRepositoryUpdateManyMutationInput, GitHubRepositoryUncheckedUpdateManyInput>
+    /**
+     * Filter which GitHubRepositories to update
+     */
+    where?: GitHubRepositoryWhereInput
+    /**
+     * Limit how many GitHubRepositories to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GitHubRepository updateManyAndReturn
+   */
+  export type GitHubRepositoryUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepository
+     */
+    select?: GitHubRepositorySelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubRepository
+     */
+    omit?: GitHubRepositoryOmit<ExtArgs> | null
+    /**
+     * The data used to update GitHubRepositories.
+     */
+    data: XOR<GitHubRepositoryUpdateManyMutationInput, GitHubRepositoryUncheckedUpdateManyInput>
+    /**
+     * Filter which GitHubRepositories to update
+     */
+    where?: GitHubRepositoryWhereInput
+    /**
+     * Limit how many GitHubRepositories to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubRepositoryIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GitHubRepository upsert
+   */
+  export type GitHubRepositoryUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepository
+     */
+    select?: GitHubRepositorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubRepository
+     */
+    omit?: GitHubRepositoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubRepositoryInclude<ExtArgs> | null
+    /**
+     * The filter to search for the GitHubRepository to update in case it exists.
+     */
+    where: GitHubRepositoryWhereUniqueInput
+    /**
+     * In case the GitHubRepository found by the `where` argument doesn't exist, create a new GitHubRepository with this data.
+     */
+    create: XOR<GitHubRepositoryCreateInput, GitHubRepositoryUncheckedCreateInput>
+    /**
+     * In case the GitHubRepository was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<GitHubRepositoryUpdateInput, GitHubRepositoryUncheckedUpdateInput>
+  }
+
+  /**
+   * GitHubRepository delete
+   */
+  export type GitHubRepositoryDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepository
+     */
+    select?: GitHubRepositorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubRepository
+     */
+    omit?: GitHubRepositoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubRepositoryInclude<ExtArgs> | null
+    /**
+     * Filter which GitHubRepository to delete.
+     */
+    where: GitHubRepositoryWhereUniqueInput
+  }
+
+  /**
+   * GitHubRepository deleteMany
+   */
+  export type GitHubRepositoryDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GitHubRepositories to delete
+     */
+    where?: GitHubRepositoryWhereInput
+    /**
+     * Limit how many GitHubRepositories to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * GitHubRepository.project
+   */
+  export type GitHubRepository$projectArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Project
+     */
+    select?: ProjectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Project
+     */
+    omit?: ProjectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProjectInclude<ExtArgs> | null
+    where?: ProjectWhereInput
+  }
+
+  /**
+   * GitHubRepository.webhooks
+   */
+  export type GitHubRepository$webhooksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubWebhook
+     */
+    select?: GitHubWebhookSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubWebhook
+     */
+    omit?: GitHubWebhookOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubWebhookInclude<ExtArgs> | null
+    where?: GitHubWebhookWhereInput
+    orderBy?: GitHubWebhookOrderByWithRelationInput | GitHubWebhookOrderByWithRelationInput[]
+    cursor?: GitHubWebhookWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: GitHubWebhookScalarFieldEnum | GitHubWebhookScalarFieldEnum[]
+  }
+
+  /**
+   * GitHubRepository without action
+   */
+  export type GitHubRepositoryDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubRepository
+     */
+    select?: GitHubRepositorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubRepository
+     */
+    omit?: GitHubRepositoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubRepositoryInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model GitHubWebhook
+   */
+
+  export type AggregateGitHubWebhook = {
+    _count: GitHubWebhookCountAggregateOutputType | null
+    _min: GitHubWebhookMinAggregateOutputType | null
+    _max: GitHubWebhookMaxAggregateOutputType | null
+  }
+
+  export type GitHubWebhookMinAggregateOutputType = {
+    id: string | null
+    repositoryId: string | null
+    event: string | null
+    createdAt: Date | null
+  }
+
+  export type GitHubWebhookMaxAggregateOutputType = {
+    id: string | null
+    repositoryId: string | null
+    event: string | null
+    createdAt: Date | null
+  }
+
+  export type GitHubWebhookCountAggregateOutputType = {
+    id: number
+    repositoryId: number
+    event: number
+    payload: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type GitHubWebhookMinAggregateInputType = {
+    id?: true
+    repositoryId?: true
+    event?: true
+    createdAt?: true
+  }
+
+  export type GitHubWebhookMaxAggregateInputType = {
+    id?: true
+    repositoryId?: true
+    event?: true
+    createdAt?: true
+  }
+
+  export type GitHubWebhookCountAggregateInputType = {
+    id?: true
+    repositoryId?: true
+    event?: true
+    payload?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type GitHubWebhookAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GitHubWebhook to aggregate.
+     */
+    where?: GitHubWebhookWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GitHubWebhooks to fetch.
+     */
+    orderBy?: GitHubWebhookOrderByWithRelationInput | GitHubWebhookOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: GitHubWebhookWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GitHubWebhooks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GitHubWebhooks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned GitHubWebhooks
+    **/
+    _count?: true | GitHubWebhookCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: GitHubWebhookMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: GitHubWebhookMaxAggregateInputType
+  }
+
+  export type GetGitHubWebhookAggregateType<T extends GitHubWebhookAggregateArgs> = {
+        [P in keyof T & keyof AggregateGitHubWebhook]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateGitHubWebhook[P]>
+      : GetScalarType<T[P], AggregateGitHubWebhook[P]>
+  }
+
+
+
+
+  export type GitHubWebhookGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GitHubWebhookWhereInput
+    orderBy?: GitHubWebhookOrderByWithAggregationInput | GitHubWebhookOrderByWithAggregationInput[]
+    by: GitHubWebhookScalarFieldEnum[] | GitHubWebhookScalarFieldEnum
+    having?: GitHubWebhookScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: GitHubWebhookCountAggregateInputType | true
+    _min?: GitHubWebhookMinAggregateInputType
+    _max?: GitHubWebhookMaxAggregateInputType
+  }
+
+  export type GitHubWebhookGroupByOutputType = {
+    id: string
+    repositoryId: string
+    event: string
+    payload: JsonValue
+    createdAt: Date
+    _count: GitHubWebhookCountAggregateOutputType | null
+    _min: GitHubWebhookMinAggregateOutputType | null
+    _max: GitHubWebhookMaxAggregateOutputType | null
+  }
+
+  type GetGitHubWebhookGroupByPayload<T extends GitHubWebhookGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<GitHubWebhookGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof GitHubWebhookGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], GitHubWebhookGroupByOutputType[P]>
+            : GetScalarType<T[P], GitHubWebhookGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type GitHubWebhookSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    repositoryId?: boolean
+    event?: boolean
+    payload?: boolean
+    createdAt?: boolean
+    repository?: boolean | GitHubRepositoryDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["gitHubWebhook"]>
+
+  export type GitHubWebhookSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    repositoryId?: boolean
+    event?: boolean
+    payload?: boolean
+    createdAt?: boolean
+    repository?: boolean | GitHubRepositoryDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["gitHubWebhook"]>
+
+  export type GitHubWebhookSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    repositoryId?: boolean
+    event?: boolean
+    payload?: boolean
+    createdAt?: boolean
+    repository?: boolean | GitHubRepositoryDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["gitHubWebhook"]>
+
+  export type GitHubWebhookSelectScalar = {
+    id?: boolean
+    repositoryId?: boolean
+    event?: boolean
+    payload?: boolean
+    createdAt?: boolean
+  }
+
+  export type GitHubWebhookOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "repositoryId" | "event" | "payload" | "createdAt", ExtArgs["result"]["gitHubWebhook"]>
+  export type GitHubWebhookInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    repository?: boolean | GitHubRepositoryDefaultArgs<ExtArgs>
+  }
+  export type GitHubWebhookIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    repository?: boolean | GitHubRepositoryDefaultArgs<ExtArgs>
+  }
+  export type GitHubWebhookIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    repository?: boolean | GitHubRepositoryDefaultArgs<ExtArgs>
+  }
+
+  export type $GitHubWebhookPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "GitHubWebhook"
+    objects: {
+      repository: Prisma.$GitHubRepositoryPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      repositoryId: string
+      event: string
+      payload: Prisma.JsonValue
+      createdAt: Date
+    }, ExtArgs["result"]["gitHubWebhook"]>
+    composites: {}
+  }
+
+  type GitHubWebhookGetPayload<S extends boolean | null | undefined | GitHubWebhookDefaultArgs> = $Result.GetResult<Prisma.$GitHubWebhookPayload, S>
+
+  type GitHubWebhookCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<GitHubWebhookFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: GitHubWebhookCountAggregateInputType | true
+    }
+
+  export interface GitHubWebhookDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GitHubWebhook'], meta: { name: 'GitHubWebhook' } }
+    /**
+     * Find zero or one GitHubWebhook that matches the filter.
+     * @param {GitHubWebhookFindUniqueArgs} args - Arguments to find a GitHubWebhook
+     * @example
+     * // Get one GitHubWebhook
+     * const gitHubWebhook = await prisma.gitHubWebhook.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends GitHubWebhookFindUniqueArgs>(args: SelectSubset<T, GitHubWebhookFindUniqueArgs<ExtArgs>>): Prisma__GitHubWebhookClient<$Result.GetResult<Prisma.$GitHubWebhookPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one GitHubWebhook that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {GitHubWebhookFindUniqueOrThrowArgs} args - Arguments to find a GitHubWebhook
+     * @example
+     * // Get one GitHubWebhook
+     * const gitHubWebhook = await prisma.gitHubWebhook.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends GitHubWebhookFindUniqueOrThrowArgs>(args: SelectSubset<T, GitHubWebhookFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GitHubWebhookClient<$Result.GetResult<Prisma.$GitHubWebhookPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GitHubWebhook that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GitHubWebhookFindFirstArgs} args - Arguments to find a GitHubWebhook
+     * @example
+     * // Get one GitHubWebhook
+     * const gitHubWebhook = await prisma.gitHubWebhook.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends GitHubWebhookFindFirstArgs>(args?: SelectSubset<T, GitHubWebhookFindFirstArgs<ExtArgs>>): Prisma__GitHubWebhookClient<$Result.GetResult<Prisma.$GitHubWebhookPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GitHubWebhook that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GitHubWebhookFindFirstOrThrowArgs} args - Arguments to find a GitHubWebhook
+     * @example
+     * // Get one GitHubWebhook
+     * const gitHubWebhook = await prisma.gitHubWebhook.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends GitHubWebhookFindFirstOrThrowArgs>(args?: SelectSubset<T, GitHubWebhookFindFirstOrThrowArgs<ExtArgs>>): Prisma__GitHubWebhookClient<$Result.GetResult<Prisma.$GitHubWebhookPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more GitHubWebhooks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GitHubWebhookFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all GitHubWebhooks
+     * const gitHubWebhooks = await prisma.gitHubWebhook.findMany()
+     * 
+     * // Get first 10 GitHubWebhooks
+     * const gitHubWebhooks = await prisma.gitHubWebhook.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const gitHubWebhookWithIdOnly = await prisma.gitHubWebhook.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends GitHubWebhookFindManyArgs>(args?: SelectSubset<T, GitHubWebhookFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GitHubWebhookPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a GitHubWebhook.
+     * @param {GitHubWebhookCreateArgs} args - Arguments to create a GitHubWebhook.
+     * @example
+     * // Create one GitHubWebhook
+     * const GitHubWebhook = await prisma.gitHubWebhook.create({
+     *   data: {
+     *     // ... data to create a GitHubWebhook
+     *   }
+     * })
+     * 
+     */
+    create<T extends GitHubWebhookCreateArgs>(args: SelectSubset<T, GitHubWebhookCreateArgs<ExtArgs>>): Prisma__GitHubWebhookClient<$Result.GetResult<Prisma.$GitHubWebhookPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many GitHubWebhooks.
+     * @param {GitHubWebhookCreateManyArgs} args - Arguments to create many GitHubWebhooks.
+     * @example
+     * // Create many GitHubWebhooks
+     * const gitHubWebhook = await prisma.gitHubWebhook.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends GitHubWebhookCreateManyArgs>(args?: SelectSubset<T, GitHubWebhookCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many GitHubWebhooks and returns the data saved in the database.
+     * @param {GitHubWebhookCreateManyAndReturnArgs} args - Arguments to create many GitHubWebhooks.
+     * @example
+     * // Create many GitHubWebhooks
+     * const gitHubWebhook = await prisma.gitHubWebhook.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many GitHubWebhooks and only return the `id`
+     * const gitHubWebhookWithIdOnly = await prisma.gitHubWebhook.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends GitHubWebhookCreateManyAndReturnArgs>(args?: SelectSubset<T, GitHubWebhookCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GitHubWebhookPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a GitHubWebhook.
+     * @param {GitHubWebhookDeleteArgs} args - Arguments to delete one GitHubWebhook.
+     * @example
+     * // Delete one GitHubWebhook
+     * const GitHubWebhook = await prisma.gitHubWebhook.delete({
+     *   where: {
+     *     // ... filter to delete one GitHubWebhook
+     *   }
+     * })
+     * 
+     */
+    delete<T extends GitHubWebhookDeleteArgs>(args: SelectSubset<T, GitHubWebhookDeleteArgs<ExtArgs>>): Prisma__GitHubWebhookClient<$Result.GetResult<Prisma.$GitHubWebhookPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one GitHubWebhook.
+     * @param {GitHubWebhookUpdateArgs} args - Arguments to update one GitHubWebhook.
+     * @example
+     * // Update one GitHubWebhook
+     * const gitHubWebhook = await prisma.gitHubWebhook.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends GitHubWebhookUpdateArgs>(args: SelectSubset<T, GitHubWebhookUpdateArgs<ExtArgs>>): Prisma__GitHubWebhookClient<$Result.GetResult<Prisma.$GitHubWebhookPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more GitHubWebhooks.
+     * @param {GitHubWebhookDeleteManyArgs} args - Arguments to filter GitHubWebhooks to delete.
+     * @example
+     * // Delete a few GitHubWebhooks
+     * const { count } = await prisma.gitHubWebhook.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends GitHubWebhookDeleteManyArgs>(args?: SelectSubset<T, GitHubWebhookDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GitHubWebhooks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GitHubWebhookUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many GitHubWebhooks
+     * const gitHubWebhook = await prisma.gitHubWebhook.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends GitHubWebhookUpdateManyArgs>(args: SelectSubset<T, GitHubWebhookUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GitHubWebhooks and returns the data updated in the database.
+     * @param {GitHubWebhookUpdateManyAndReturnArgs} args - Arguments to update many GitHubWebhooks.
+     * @example
+     * // Update many GitHubWebhooks
+     * const gitHubWebhook = await prisma.gitHubWebhook.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more GitHubWebhooks and only return the `id`
+     * const gitHubWebhookWithIdOnly = await prisma.gitHubWebhook.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends GitHubWebhookUpdateManyAndReturnArgs>(args: SelectSubset<T, GitHubWebhookUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GitHubWebhookPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one GitHubWebhook.
+     * @param {GitHubWebhookUpsertArgs} args - Arguments to update or create a GitHubWebhook.
+     * @example
+     * // Update or create a GitHubWebhook
+     * const gitHubWebhook = await prisma.gitHubWebhook.upsert({
+     *   create: {
+     *     // ... data to create a GitHubWebhook
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the GitHubWebhook we want to update
+     *   }
+     * })
+     */
+    upsert<T extends GitHubWebhookUpsertArgs>(args: SelectSubset<T, GitHubWebhookUpsertArgs<ExtArgs>>): Prisma__GitHubWebhookClient<$Result.GetResult<Prisma.$GitHubWebhookPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of GitHubWebhooks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GitHubWebhookCountArgs} args - Arguments to filter GitHubWebhooks to count.
+     * @example
+     * // Count the number of GitHubWebhooks
+     * const count = await prisma.gitHubWebhook.count({
+     *   where: {
+     *     // ... the filter for the GitHubWebhooks we want to count
+     *   }
+     * })
+    **/
+    count<T extends GitHubWebhookCountArgs>(
+      args?: Subset<T, GitHubWebhookCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], GitHubWebhookCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a GitHubWebhook.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GitHubWebhookAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends GitHubWebhookAggregateArgs>(args: Subset<T, GitHubWebhookAggregateArgs>): Prisma.PrismaPromise<GetGitHubWebhookAggregateType<T>>
+
+    /**
+     * Group by GitHubWebhook.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GitHubWebhookGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends GitHubWebhookGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: GitHubWebhookGroupByArgs['orderBy'] }
+        : { orderBy?: GitHubWebhookGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, GitHubWebhookGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGitHubWebhookGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the GitHubWebhook model
+   */
+  readonly fields: GitHubWebhookFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for GitHubWebhook.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__GitHubWebhookClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    repository<T extends GitHubRepositoryDefaultArgs<ExtArgs> = {}>(args?: Subset<T, GitHubRepositoryDefaultArgs<ExtArgs>>): Prisma__GitHubRepositoryClient<$Result.GetResult<Prisma.$GitHubRepositoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the GitHubWebhook model
+   */
+  interface GitHubWebhookFieldRefs {
+    readonly id: FieldRef<"GitHubWebhook", 'String'>
+    readonly repositoryId: FieldRef<"GitHubWebhook", 'String'>
+    readonly event: FieldRef<"GitHubWebhook", 'String'>
+    readonly payload: FieldRef<"GitHubWebhook", 'Json'>
+    readonly createdAt: FieldRef<"GitHubWebhook", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * GitHubWebhook findUnique
+   */
+  export type GitHubWebhookFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubWebhook
+     */
+    select?: GitHubWebhookSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubWebhook
+     */
+    omit?: GitHubWebhookOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubWebhookInclude<ExtArgs> | null
+    /**
+     * Filter, which GitHubWebhook to fetch.
+     */
+    where: GitHubWebhookWhereUniqueInput
+  }
+
+  /**
+   * GitHubWebhook findUniqueOrThrow
+   */
+  export type GitHubWebhookFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubWebhook
+     */
+    select?: GitHubWebhookSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubWebhook
+     */
+    omit?: GitHubWebhookOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubWebhookInclude<ExtArgs> | null
+    /**
+     * Filter, which GitHubWebhook to fetch.
+     */
+    where: GitHubWebhookWhereUniqueInput
+  }
+
+  /**
+   * GitHubWebhook findFirst
+   */
+  export type GitHubWebhookFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubWebhook
+     */
+    select?: GitHubWebhookSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubWebhook
+     */
+    omit?: GitHubWebhookOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubWebhookInclude<ExtArgs> | null
+    /**
+     * Filter, which GitHubWebhook to fetch.
+     */
+    where?: GitHubWebhookWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GitHubWebhooks to fetch.
+     */
+    orderBy?: GitHubWebhookOrderByWithRelationInput | GitHubWebhookOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GitHubWebhooks.
+     */
+    cursor?: GitHubWebhookWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GitHubWebhooks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GitHubWebhooks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GitHubWebhooks.
+     */
+    distinct?: GitHubWebhookScalarFieldEnum | GitHubWebhookScalarFieldEnum[]
+  }
+
+  /**
+   * GitHubWebhook findFirstOrThrow
+   */
+  export type GitHubWebhookFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubWebhook
+     */
+    select?: GitHubWebhookSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubWebhook
+     */
+    omit?: GitHubWebhookOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubWebhookInclude<ExtArgs> | null
+    /**
+     * Filter, which GitHubWebhook to fetch.
+     */
+    where?: GitHubWebhookWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GitHubWebhooks to fetch.
+     */
+    orderBy?: GitHubWebhookOrderByWithRelationInput | GitHubWebhookOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GitHubWebhooks.
+     */
+    cursor?: GitHubWebhookWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GitHubWebhooks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GitHubWebhooks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GitHubWebhooks.
+     */
+    distinct?: GitHubWebhookScalarFieldEnum | GitHubWebhookScalarFieldEnum[]
+  }
+
+  /**
+   * GitHubWebhook findMany
+   */
+  export type GitHubWebhookFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubWebhook
+     */
+    select?: GitHubWebhookSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubWebhook
+     */
+    omit?: GitHubWebhookOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubWebhookInclude<ExtArgs> | null
+    /**
+     * Filter, which GitHubWebhooks to fetch.
+     */
+    where?: GitHubWebhookWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GitHubWebhooks to fetch.
+     */
+    orderBy?: GitHubWebhookOrderByWithRelationInput | GitHubWebhookOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing GitHubWebhooks.
+     */
+    cursor?: GitHubWebhookWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GitHubWebhooks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GitHubWebhooks.
+     */
+    skip?: number
+    distinct?: GitHubWebhookScalarFieldEnum | GitHubWebhookScalarFieldEnum[]
+  }
+
+  /**
+   * GitHubWebhook create
+   */
+  export type GitHubWebhookCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubWebhook
+     */
+    select?: GitHubWebhookSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubWebhook
+     */
+    omit?: GitHubWebhookOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubWebhookInclude<ExtArgs> | null
+    /**
+     * The data needed to create a GitHubWebhook.
+     */
+    data: XOR<GitHubWebhookCreateInput, GitHubWebhookUncheckedCreateInput>
+  }
+
+  /**
+   * GitHubWebhook createMany
+   */
+  export type GitHubWebhookCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many GitHubWebhooks.
+     */
+    data: GitHubWebhookCreateManyInput | GitHubWebhookCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GitHubWebhook createManyAndReturn
+   */
+  export type GitHubWebhookCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubWebhook
+     */
+    select?: GitHubWebhookSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubWebhook
+     */
+    omit?: GitHubWebhookOmit<ExtArgs> | null
+    /**
+     * The data used to create many GitHubWebhooks.
+     */
+    data: GitHubWebhookCreateManyInput | GitHubWebhookCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubWebhookIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GitHubWebhook update
+   */
+  export type GitHubWebhookUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubWebhook
+     */
+    select?: GitHubWebhookSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubWebhook
+     */
+    omit?: GitHubWebhookOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubWebhookInclude<ExtArgs> | null
+    /**
+     * The data needed to update a GitHubWebhook.
+     */
+    data: XOR<GitHubWebhookUpdateInput, GitHubWebhookUncheckedUpdateInput>
+    /**
+     * Choose, which GitHubWebhook to update.
+     */
+    where: GitHubWebhookWhereUniqueInput
+  }
+
+  /**
+   * GitHubWebhook updateMany
+   */
+  export type GitHubWebhookUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update GitHubWebhooks.
+     */
+    data: XOR<GitHubWebhookUpdateManyMutationInput, GitHubWebhookUncheckedUpdateManyInput>
+    /**
+     * Filter which GitHubWebhooks to update
+     */
+    where?: GitHubWebhookWhereInput
+    /**
+     * Limit how many GitHubWebhooks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GitHubWebhook updateManyAndReturn
+   */
+  export type GitHubWebhookUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubWebhook
+     */
+    select?: GitHubWebhookSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubWebhook
+     */
+    omit?: GitHubWebhookOmit<ExtArgs> | null
+    /**
+     * The data used to update GitHubWebhooks.
+     */
+    data: XOR<GitHubWebhookUpdateManyMutationInput, GitHubWebhookUncheckedUpdateManyInput>
+    /**
+     * Filter which GitHubWebhooks to update
+     */
+    where?: GitHubWebhookWhereInput
+    /**
+     * Limit how many GitHubWebhooks to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubWebhookIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GitHubWebhook upsert
+   */
+  export type GitHubWebhookUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubWebhook
+     */
+    select?: GitHubWebhookSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubWebhook
+     */
+    omit?: GitHubWebhookOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubWebhookInclude<ExtArgs> | null
+    /**
+     * The filter to search for the GitHubWebhook to update in case it exists.
+     */
+    where: GitHubWebhookWhereUniqueInput
+    /**
+     * In case the GitHubWebhook found by the `where` argument doesn't exist, create a new GitHubWebhook with this data.
+     */
+    create: XOR<GitHubWebhookCreateInput, GitHubWebhookUncheckedCreateInput>
+    /**
+     * In case the GitHubWebhook was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<GitHubWebhookUpdateInput, GitHubWebhookUncheckedUpdateInput>
+  }
+
+  /**
+   * GitHubWebhook delete
+   */
+  export type GitHubWebhookDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubWebhook
+     */
+    select?: GitHubWebhookSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubWebhook
+     */
+    omit?: GitHubWebhookOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubWebhookInclude<ExtArgs> | null
+    /**
+     * Filter which GitHubWebhook to delete.
+     */
+    where: GitHubWebhookWhereUniqueInput
+  }
+
+  /**
+   * GitHubWebhook deleteMany
+   */
+  export type GitHubWebhookDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GitHubWebhooks to delete
+     */
+    where?: GitHubWebhookWhereInput
+    /**
+     * Limit how many GitHubWebhooks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * GitHubWebhook without action
+   */
+  export type GitHubWebhookDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GitHubWebhook
+     */
+    select?: GitHubWebhookSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GitHubWebhook
+     */
+    omit?: GitHubWebhookOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GitHubWebhookInclude<ExtArgs> | null
   }
 
 
@@ -13836,6 +16447,7 @@ export namespace Prisma {
     creatorId: string | null
     createdAt: Date | null
     updatedAt: Date | null
+    dueDate: Date | null
   }
 
   export type TaskMaxAggregateOutputType = {
@@ -13850,6 +16462,7 @@ export namespace Prisma {
     creatorId: string | null
     createdAt: Date | null
     updatedAt: Date | null
+    dueDate: Date | null
   }
 
   export type TaskCountAggregateOutputType = {
@@ -13864,6 +16477,7 @@ export namespace Prisma {
     creatorId: number
     createdAt: number
     updatedAt: number
+    dueDate: number
     _all: number
   }
 
@@ -13880,6 +16494,7 @@ export namespace Prisma {
     creatorId?: true
     createdAt?: true
     updatedAt?: true
+    dueDate?: true
   }
 
   export type TaskMaxAggregateInputType = {
@@ -13894,6 +16509,7 @@ export namespace Prisma {
     creatorId?: true
     createdAt?: true
     updatedAt?: true
+    dueDate?: true
   }
 
   export type TaskCountAggregateInputType = {
@@ -13908,6 +16524,7 @@ export namespace Prisma {
     creatorId?: true
     createdAt?: true
     updatedAt?: true
+    dueDate?: true
     _all?: true
   }
 
@@ -13995,6 +16612,7 @@ export namespace Prisma {
     creatorId: string
     createdAt: Date
     updatedAt: Date
+    dueDate: Date | null
     _count: TaskCountAggregateOutputType | null
     _min: TaskMinAggregateOutputType | null
     _max: TaskMaxAggregateOutputType | null
@@ -14026,6 +16644,7 @@ export namespace Prisma {
     creatorId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    dueDate?: boolean
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     assignee?: boolean | Task$assigneeArgs<ExtArgs>
     creator?: boolean | UserDefaultArgs<ExtArgs>
@@ -14045,6 +16664,7 @@ export namespace Prisma {
     creatorId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    dueDate?: boolean
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     assignee?: boolean | Task$assigneeArgs<ExtArgs>
     creator?: boolean | UserDefaultArgs<ExtArgs>
@@ -14062,6 +16682,7 @@ export namespace Prisma {
     creatorId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    dueDate?: boolean
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     assignee?: boolean | Task$assigneeArgs<ExtArgs>
     creator?: boolean | UserDefaultArgs<ExtArgs>
@@ -14079,9 +16700,10 @@ export namespace Prisma {
     creatorId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    dueDate?: boolean
   }
 
-  export type TaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "description" | "status" | "priority" | "type" | "projectId" | "assigneeId" | "creatorId" | "createdAt" | "updatedAt", ExtArgs["result"]["task"]>
+  export type TaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "description" | "status" | "priority" | "type" | "projectId" | "assigneeId" | "creatorId" | "createdAt" | "updatedAt" | "dueDate", ExtArgs["result"]["task"]>
   export type TaskInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     assignee?: boolean | Task$assigneeArgs<ExtArgs>
@@ -14120,6 +16742,7 @@ export namespace Prisma {
       creatorId: string
       createdAt: Date
       updatedAt: Date
+      dueDate: Date | null
     }, ExtArgs["result"]["task"]>
     composites: {}
   }
@@ -14558,6 +17181,7 @@ export namespace Prisma {
     readonly creatorId: FieldRef<"Task", 'String'>
     readonly createdAt: FieldRef<"Task", 'DateTime'>
     readonly updatedAt: FieldRef<"Task", 'DateTime'>
+    readonly dueDate: FieldRef<"Task", 'DateTime'>
   }
     
 
@@ -16110,7 +18734,7 @@ export namespace Prisma {
     projectId: string | null
     inviterId: string | null
     status: string | null
-    role: $Enums.Role | null
+    role: $Enums.ProjectRole | null
     token: string | null
     expiresAt: Date | null
     createdAt: Date | null
@@ -16123,7 +18747,7 @@ export namespace Prisma {
     projectId: string | null
     inviterId: string | null
     status: string | null
-    role: $Enums.Role | null
+    role: $Enums.ProjectRole | null
     token: string | null
     expiresAt: Date | null
     createdAt: Date | null
@@ -16263,7 +18887,7 @@ export namespace Prisma {
     projectId: string
     inviterId: string
     status: string
-    role: $Enums.Role
+    role: $Enums.ProjectRole
     token: string
     expiresAt: Date
     createdAt: Date
@@ -16371,7 +18995,7 @@ export namespace Prisma {
       projectId: string
       inviterId: string
       status: string
-      role: $Enums.Role
+      role: $Enums.ProjectRole
       token: string
       expiresAt: Date
       createdAt: Date
@@ -16806,7 +19430,7 @@ export namespace Prisma {
     readonly projectId: FieldRef<"TeamInvitation", 'String'>
     readonly inviterId: FieldRef<"TeamInvitation", 'String'>
     readonly status: FieldRef<"TeamInvitation", 'String'>
-    readonly role: FieldRef<"TeamInvitation", 'Role'>
+    readonly role: FieldRef<"TeamInvitation", 'ProjectRole'>
     readonly token: FieldRef<"TeamInvitation", 'String'>
     readonly expiresAt: FieldRef<"TeamInvitation", 'DateTime'>
     readonly createdAt: FieldRef<"TeamInvitation", 'DateTime'>
@@ -17360,15 +19984,42 @@ export namespace Prisma {
 
   export const GitHubIntegrationScalarFieldEnum: {
     id: 'id',
-    accessToken: 'accessToken',
-    refreshToken: 'refreshToken',
-    tokenExpiresAt: 'tokenExpiresAt',
     userId: 'userId',
+    projectId: 'projectId',
+    installationId: 'installationId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
 
   export type GitHubIntegrationScalarFieldEnum = (typeof GitHubIntegrationScalarFieldEnum)[keyof typeof GitHubIntegrationScalarFieldEnum]
+
+
+  export const GitHubRepositoryScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    fullName: 'fullName',
+    private: 'private',
+    integrationId: 'integrationId',
+    projectId: 'projectId',
+    defaultBranch: 'defaultBranch',
+    webhookSecret: 'webhookSecret',
+    webhookId: 'webhookId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type GitHubRepositoryScalarFieldEnum = (typeof GitHubRepositoryScalarFieldEnum)[keyof typeof GitHubRepositoryScalarFieldEnum]
+
+
+  export const GitHubWebhookScalarFieldEnum: {
+    id: 'id',
+    repositoryId: 'repositoryId',
+    event: 'event',
+    payload: 'payload',
+    createdAt: 'createdAt'
+  };
+
+  export type GitHubWebhookScalarFieldEnum = (typeof GitHubWebhookScalarFieldEnum)[keyof typeof GitHubWebhookScalarFieldEnum]
 
 
   export const AuditLogScalarFieldEnum: {
@@ -17395,7 +20046,8 @@ export namespace Prisma {
     assigneeId: 'assigneeId',
     creatorId: 'creatorId',
     createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
+    updatedAt: 'updatedAt',
+    dueDate: 'dueDate'
   };
 
   export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
@@ -17435,6 +20087,13 @@ export namespace Prisma {
   };
 
   export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+  export const JsonNullValueInput: {
+    JsonNull: typeof JsonNull
+  };
+
+  export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
   export const NullableJsonNullValueInput: {
@@ -17961,6 +20620,8 @@ export namespace Prisma {
     issues?: IssueListRelationFilter
     invoices?: InvoiceListRelationFilter
     invitations?: TeamInvitationListRelationFilter
+    githubRepos?: GitHubRepositoryListRelationFilter
+    githubIntegration?: XOR<GitHubIntegrationNullableScalarRelationFilter, GitHubIntegrationWhereInput> | null
   }
 
   export type ProjectOrderByWithRelationInput = {
@@ -17978,6 +20639,8 @@ export namespace Prisma {
     issues?: IssueOrderByRelationAggregateInput
     invoices?: InvoiceOrderByRelationAggregateInput
     invitations?: TeamInvitationOrderByRelationAggregateInput
+    githubRepos?: GitHubRepositoryOrderByRelationAggregateInput
+    githubIntegration?: GitHubIntegrationOrderByWithRelationInput
   }
 
   export type ProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -17998,6 +20661,8 @@ export namespace Prisma {
     issues?: IssueListRelationFilter
     invoices?: InvoiceListRelationFilter
     invitations?: TeamInvitationListRelationFilter
+    githubRepos?: GitHubRepositoryListRelationFilter
+    githubIntegration?: XOR<GitHubIntegrationNullableScalarRelationFilter, GitHubIntegrationWhereInput> | null
   }, "id">
 
   export type ProjectOrderByWithAggregationInput = {
@@ -18300,51 +20965,56 @@ export namespace Prisma {
     OR?: GitHubIntegrationWhereInput[]
     NOT?: GitHubIntegrationWhereInput | GitHubIntegrationWhereInput[]
     id?: StringFilter<"GitHubIntegration"> | string
-    accessToken?: StringFilter<"GitHubIntegration"> | string
-    refreshToken?: StringNullableFilter<"GitHubIntegration"> | string | null
-    tokenExpiresAt?: DateTimeNullableFilter<"GitHubIntegration"> | Date | string | null
     userId?: StringFilter<"GitHubIntegration"> | string
+    projectId?: StringFilter<"GitHubIntegration"> | string
+    installationId?: IntFilter<"GitHubIntegration"> | number
     createdAt?: DateTimeFilter<"GitHubIntegration"> | Date | string
     updatedAt?: DateTimeFilter<"GitHubIntegration"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
+    repositories?: GitHubRepositoryListRelationFilter
   }
 
   export type GitHubIntegrationOrderByWithRelationInput = {
     id?: SortOrder
-    accessToken?: SortOrder
-    refreshToken?: SortOrderInput | SortOrder
-    tokenExpiresAt?: SortOrderInput | SortOrder
     userId?: SortOrder
+    projectId?: SortOrder
+    installationId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     user?: UserOrderByWithRelationInput
+    project?: ProjectOrderByWithRelationInput
+    repositories?: GitHubRepositoryOrderByRelationAggregateInput
   }
 
   export type GitHubIntegrationWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    projectId?: string
+    userId_projectId?: GitHubIntegrationUserIdProjectIdCompoundUniqueInput
     AND?: GitHubIntegrationWhereInput | GitHubIntegrationWhereInput[]
     OR?: GitHubIntegrationWhereInput[]
     NOT?: GitHubIntegrationWhereInput | GitHubIntegrationWhereInput[]
-    accessToken?: StringFilter<"GitHubIntegration"> | string
-    refreshToken?: StringNullableFilter<"GitHubIntegration"> | string | null
-    tokenExpiresAt?: DateTimeNullableFilter<"GitHubIntegration"> | Date | string | null
     userId?: StringFilter<"GitHubIntegration"> | string
+    installationId?: IntFilter<"GitHubIntegration"> | number
     createdAt?: DateTimeFilter<"GitHubIntegration"> | Date | string
     updatedAt?: DateTimeFilter<"GitHubIntegration"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
-  }, "id">
+    project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
+    repositories?: GitHubRepositoryListRelationFilter
+  }, "id" | "projectId" | "userId_projectId">
 
   export type GitHubIntegrationOrderByWithAggregationInput = {
     id?: SortOrder
-    accessToken?: SortOrder
-    refreshToken?: SortOrderInput | SortOrder
-    tokenExpiresAt?: SortOrderInput | SortOrder
     userId?: SortOrder
+    projectId?: SortOrder
+    installationId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: GitHubIntegrationCountOrderByAggregateInput
+    _avg?: GitHubIntegrationAvgOrderByAggregateInput
     _max?: GitHubIntegrationMaxOrderByAggregateInput
     _min?: GitHubIntegrationMinOrderByAggregateInput
+    _sum?: GitHubIntegrationSumOrderByAggregateInput
   }
 
   export type GitHubIntegrationScalarWhereWithAggregatesInput = {
@@ -18352,12 +21022,158 @@ export namespace Prisma {
     OR?: GitHubIntegrationScalarWhereWithAggregatesInput[]
     NOT?: GitHubIntegrationScalarWhereWithAggregatesInput | GitHubIntegrationScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"GitHubIntegration"> | string
-    accessToken?: StringWithAggregatesFilter<"GitHubIntegration"> | string
-    refreshToken?: StringNullableWithAggregatesFilter<"GitHubIntegration"> | string | null
-    tokenExpiresAt?: DateTimeNullableWithAggregatesFilter<"GitHubIntegration"> | Date | string | null
     userId?: StringWithAggregatesFilter<"GitHubIntegration"> | string
+    projectId?: StringWithAggregatesFilter<"GitHubIntegration"> | string
+    installationId?: IntWithAggregatesFilter<"GitHubIntegration"> | number
     createdAt?: DateTimeWithAggregatesFilter<"GitHubIntegration"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"GitHubIntegration"> | Date | string
+  }
+
+  export type GitHubRepositoryWhereInput = {
+    AND?: GitHubRepositoryWhereInput | GitHubRepositoryWhereInput[]
+    OR?: GitHubRepositoryWhereInput[]
+    NOT?: GitHubRepositoryWhereInput | GitHubRepositoryWhereInput[]
+    id?: StringFilter<"GitHubRepository"> | string
+    name?: StringFilter<"GitHubRepository"> | string
+    fullName?: StringFilter<"GitHubRepository"> | string
+    private?: BoolFilter<"GitHubRepository"> | boolean
+    integrationId?: StringFilter<"GitHubRepository"> | string
+    projectId?: StringNullableFilter<"GitHubRepository"> | string | null
+    defaultBranch?: StringFilter<"GitHubRepository"> | string
+    webhookSecret?: StringNullableFilter<"GitHubRepository"> | string | null
+    webhookId?: StringNullableFilter<"GitHubRepository"> | string | null
+    createdAt?: DateTimeFilter<"GitHubRepository"> | Date | string
+    updatedAt?: DateTimeFilter<"GitHubRepository"> | Date | string
+    integration?: XOR<GitHubIntegrationScalarRelationFilter, GitHubIntegrationWhereInput>
+    project?: XOR<ProjectNullableScalarRelationFilter, ProjectWhereInput> | null
+    webhooks?: GitHubWebhookListRelationFilter
+  }
+
+  export type GitHubRepositoryOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    fullName?: SortOrder
+    private?: SortOrder
+    integrationId?: SortOrder
+    projectId?: SortOrderInput | SortOrder
+    defaultBranch?: SortOrder
+    webhookSecret?: SortOrderInput | SortOrder
+    webhookId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    integration?: GitHubIntegrationOrderByWithRelationInput
+    project?: ProjectOrderByWithRelationInput
+    webhooks?: GitHubWebhookOrderByRelationAggregateInput
+  }
+
+  export type GitHubRepositoryWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    integrationId_fullName?: GitHubRepositoryIntegrationIdFullNameCompoundUniqueInput
+    AND?: GitHubRepositoryWhereInput | GitHubRepositoryWhereInput[]
+    OR?: GitHubRepositoryWhereInput[]
+    NOT?: GitHubRepositoryWhereInput | GitHubRepositoryWhereInput[]
+    name?: StringFilter<"GitHubRepository"> | string
+    fullName?: StringFilter<"GitHubRepository"> | string
+    private?: BoolFilter<"GitHubRepository"> | boolean
+    integrationId?: StringFilter<"GitHubRepository"> | string
+    projectId?: StringNullableFilter<"GitHubRepository"> | string | null
+    defaultBranch?: StringFilter<"GitHubRepository"> | string
+    webhookSecret?: StringNullableFilter<"GitHubRepository"> | string | null
+    webhookId?: StringNullableFilter<"GitHubRepository"> | string | null
+    createdAt?: DateTimeFilter<"GitHubRepository"> | Date | string
+    updatedAt?: DateTimeFilter<"GitHubRepository"> | Date | string
+    integration?: XOR<GitHubIntegrationScalarRelationFilter, GitHubIntegrationWhereInput>
+    project?: XOR<ProjectNullableScalarRelationFilter, ProjectWhereInput> | null
+    webhooks?: GitHubWebhookListRelationFilter
+  }, "id" | "integrationId_fullName">
+
+  export type GitHubRepositoryOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    fullName?: SortOrder
+    private?: SortOrder
+    integrationId?: SortOrder
+    projectId?: SortOrderInput | SortOrder
+    defaultBranch?: SortOrder
+    webhookSecret?: SortOrderInput | SortOrder
+    webhookId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: GitHubRepositoryCountOrderByAggregateInput
+    _max?: GitHubRepositoryMaxOrderByAggregateInput
+    _min?: GitHubRepositoryMinOrderByAggregateInput
+  }
+
+  export type GitHubRepositoryScalarWhereWithAggregatesInput = {
+    AND?: GitHubRepositoryScalarWhereWithAggregatesInput | GitHubRepositoryScalarWhereWithAggregatesInput[]
+    OR?: GitHubRepositoryScalarWhereWithAggregatesInput[]
+    NOT?: GitHubRepositoryScalarWhereWithAggregatesInput | GitHubRepositoryScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"GitHubRepository"> | string
+    name?: StringWithAggregatesFilter<"GitHubRepository"> | string
+    fullName?: StringWithAggregatesFilter<"GitHubRepository"> | string
+    private?: BoolWithAggregatesFilter<"GitHubRepository"> | boolean
+    integrationId?: StringWithAggregatesFilter<"GitHubRepository"> | string
+    projectId?: StringNullableWithAggregatesFilter<"GitHubRepository"> | string | null
+    defaultBranch?: StringWithAggregatesFilter<"GitHubRepository"> | string
+    webhookSecret?: StringNullableWithAggregatesFilter<"GitHubRepository"> | string | null
+    webhookId?: StringNullableWithAggregatesFilter<"GitHubRepository"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"GitHubRepository"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"GitHubRepository"> | Date | string
+  }
+
+  export type GitHubWebhookWhereInput = {
+    AND?: GitHubWebhookWhereInput | GitHubWebhookWhereInput[]
+    OR?: GitHubWebhookWhereInput[]
+    NOT?: GitHubWebhookWhereInput | GitHubWebhookWhereInput[]
+    id?: StringFilter<"GitHubWebhook"> | string
+    repositoryId?: StringFilter<"GitHubWebhook"> | string
+    event?: StringFilter<"GitHubWebhook"> | string
+    payload?: JsonFilter<"GitHubWebhook">
+    createdAt?: DateTimeFilter<"GitHubWebhook"> | Date | string
+    repository?: XOR<GitHubRepositoryScalarRelationFilter, GitHubRepositoryWhereInput>
+  }
+
+  export type GitHubWebhookOrderByWithRelationInput = {
+    id?: SortOrder
+    repositoryId?: SortOrder
+    event?: SortOrder
+    payload?: SortOrder
+    createdAt?: SortOrder
+    repository?: GitHubRepositoryOrderByWithRelationInput
+  }
+
+  export type GitHubWebhookWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: GitHubWebhookWhereInput | GitHubWebhookWhereInput[]
+    OR?: GitHubWebhookWhereInput[]
+    NOT?: GitHubWebhookWhereInput | GitHubWebhookWhereInput[]
+    repositoryId?: StringFilter<"GitHubWebhook"> | string
+    event?: StringFilter<"GitHubWebhook"> | string
+    payload?: JsonFilter<"GitHubWebhook">
+    createdAt?: DateTimeFilter<"GitHubWebhook"> | Date | string
+    repository?: XOR<GitHubRepositoryScalarRelationFilter, GitHubRepositoryWhereInput>
+  }, "id">
+
+  export type GitHubWebhookOrderByWithAggregationInput = {
+    id?: SortOrder
+    repositoryId?: SortOrder
+    event?: SortOrder
+    payload?: SortOrder
+    createdAt?: SortOrder
+    _count?: GitHubWebhookCountOrderByAggregateInput
+    _max?: GitHubWebhookMaxOrderByAggregateInput
+    _min?: GitHubWebhookMinOrderByAggregateInput
+  }
+
+  export type GitHubWebhookScalarWhereWithAggregatesInput = {
+    AND?: GitHubWebhookScalarWhereWithAggregatesInput | GitHubWebhookScalarWhereWithAggregatesInput[]
+    OR?: GitHubWebhookScalarWhereWithAggregatesInput[]
+    NOT?: GitHubWebhookScalarWhereWithAggregatesInput | GitHubWebhookScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"GitHubWebhook"> | string
+    repositoryId?: StringWithAggregatesFilter<"GitHubWebhook"> | string
+    event?: StringWithAggregatesFilter<"GitHubWebhook"> | string
+    payload?: JsonWithAggregatesFilter<"GitHubWebhook">
+    createdAt?: DateTimeWithAggregatesFilter<"GitHubWebhook"> | Date | string
   }
 
   export type AuditLogWhereInput = {
@@ -18440,6 +21256,7 @@ export namespace Prisma {
     creatorId?: StringFilter<"Task"> | string
     createdAt?: DateTimeFilter<"Task"> | Date | string
     updatedAt?: DateTimeFilter<"Task"> | Date | string
+    dueDate?: DateTimeNullableFilter<"Task"> | Date | string | null
     project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
     assignee?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     creator?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -18458,6 +21275,7 @@ export namespace Prisma {
     creatorId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    dueDate?: SortOrderInput | SortOrder
     project?: ProjectOrderByWithRelationInput
     assignee?: UserOrderByWithRelationInput
     creator?: UserOrderByWithRelationInput
@@ -18479,6 +21297,7 @@ export namespace Prisma {
     creatorId?: StringFilter<"Task"> | string
     createdAt?: DateTimeFilter<"Task"> | Date | string
     updatedAt?: DateTimeFilter<"Task"> | Date | string
+    dueDate?: DateTimeNullableFilter<"Task"> | Date | string | null
     project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
     assignee?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     creator?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -18497,6 +21316,7 @@ export namespace Prisma {
     creatorId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    dueDate?: SortOrderInput | SortOrder
     _count?: TaskCountOrderByAggregateInput
     _max?: TaskMaxOrderByAggregateInput
     _min?: TaskMinOrderByAggregateInput
@@ -18517,6 +21337,7 @@ export namespace Prisma {
     creatorId?: StringWithAggregatesFilter<"Task"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Task"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Task"> | Date | string
+    dueDate?: DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
   }
 
   export type CommentWhereInput = {
@@ -18591,7 +21412,7 @@ export namespace Prisma {
     projectId?: StringFilter<"TeamInvitation"> | string
     inviterId?: StringFilter<"TeamInvitation"> | string
     status?: StringFilter<"TeamInvitation"> | string
-    role?: EnumRoleFilter<"TeamInvitation"> | $Enums.Role
+    role?: EnumProjectRoleFilter<"TeamInvitation"> | $Enums.ProjectRole
     token?: StringFilter<"TeamInvitation"> | string
     expiresAt?: DateTimeFilter<"TeamInvitation"> | Date | string
     createdAt?: DateTimeFilter<"TeamInvitation"> | Date | string
@@ -18626,7 +21447,7 @@ export namespace Prisma {
     projectId?: StringFilter<"TeamInvitation"> | string
     inviterId?: StringFilter<"TeamInvitation"> | string
     status?: StringFilter<"TeamInvitation"> | string
-    role?: EnumRoleFilter<"TeamInvitation"> | $Enums.Role
+    role?: EnumProjectRoleFilter<"TeamInvitation"> | $Enums.ProjectRole
     expiresAt?: DateTimeFilter<"TeamInvitation"> | Date | string
     createdAt?: DateTimeFilter<"TeamInvitation"> | Date | string
     updatedAt?: DateTimeFilter<"TeamInvitation"> | Date | string
@@ -18659,7 +21480,7 @@ export namespace Prisma {
     projectId?: StringWithAggregatesFilter<"TeamInvitation"> | string
     inviterId?: StringWithAggregatesFilter<"TeamInvitation"> | string
     status?: StringWithAggregatesFilter<"TeamInvitation"> | string
-    role?: EnumRoleWithAggregatesFilter<"TeamInvitation"> | $Enums.Role
+    role?: EnumProjectRoleWithAggregatesFilter<"TeamInvitation"> | $Enums.ProjectRole
     token?: StringWithAggregatesFilter<"TeamInvitation"> | string
     expiresAt?: DateTimeWithAggregatesFilter<"TeamInvitation"> | Date | string
     createdAt?: DateTimeWithAggregatesFilter<"TeamInvitation"> | Date | string
@@ -19020,6 +21841,8 @@ export namespace Prisma {
     issues?: IssueCreateNestedManyWithoutProjectInput
     invoices?: InvoiceCreateNestedManyWithoutProjectInput
     invitations?: TeamInvitationCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationCreateNestedOneWithoutProjectInput
   }
 
   export type ProjectUncheckedCreateInput = {
@@ -19036,6 +21859,8 @@ export namespace Prisma {
     issues?: IssueUncheckedCreateNestedManyWithoutProjectInput
     invoices?: InvoiceUncheckedCreateNestedManyWithoutProjectInput
     invitations?: TeamInvitationUncheckedCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryUncheckedCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationUncheckedCreateNestedOneWithoutProjectInput
   }
 
   export type ProjectUpdateInput = {
@@ -19052,6 +21877,8 @@ export namespace Prisma {
     issues?: IssueUpdateManyWithoutProjectNestedInput
     invoices?: InvoiceUpdateManyWithoutProjectNestedInput
     invitations?: TeamInvitationUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUpdateOneWithoutProjectNestedInput
   }
 
   export type ProjectUncheckedUpdateInput = {
@@ -19068,6 +21895,8 @@ export namespace Prisma {
     issues?: IssueUncheckedUpdateManyWithoutProjectNestedInput
     invoices?: InvoiceUncheckedUpdateManyWithoutProjectNestedInput
     invitations?: TeamInvitationUncheckedUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUncheckedUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUncheckedUpdateOneWithoutProjectNestedInput
   }
 
   export type ProjectCreateManyInput = {
@@ -19392,71 +22221,222 @@ export namespace Prisma {
 
   export type GitHubIntegrationCreateInput = {
     id?: string
-    accessToken: string
-    refreshToken?: string | null
-    tokenExpiresAt?: Date | string | null
+    installationId: number
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutGithubIntegrationsInput
+    project: ProjectCreateNestedOneWithoutGithubIntegrationInput
+    repositories?: GitHubRepositoryCreateNestedManyWithoutIntegrationInput
   }
 
   export type GitHubIntegrationUncheckedCreateInput = {
     id?: string
-    accessToken: string
-    refreshToken?: string | null
-    tokenExpiresAt?: Date | string | null
     userId: string
+    projectId: string
+    installationId: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    repositories?: GitHubRepositoryUncheckedCreateNestedManyWithoutIntegrationInput
   }
 
   export type GitHubIntegrationUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    accessToken?: StringFieldUpdateOperationsInput | string
-    refreshToken?: NullableStringFieldUpdateOperationsInput | string | null
-    tokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    installationId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutGithubIntegrationsNestedInput
+    project?: ProjectUpdateOneRequiredWithoutGithubIntegrationNestedInput
+    repositories?: GitHubRepositoryUpdateManyWithoutIntegrationNestedInput
   }
 
   export type GitHubIntegrationUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    accessToken?: StringFieldUpdateOperationsInput | string
-    refreshToken?: NullableStringFieldUpdateOperationsInput | string | null
-    tokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     userId?: StringFieldUpdateOperationsInput | string
+    projectId?: StringFieldUpdateOperationsInput | string
+    installationId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    repositories?: GitHubRepositoryUncheckedUpdateManyWithoutIntegrationNestedInput
   }
 
   export type GitHubIntegrationCreateManyInput = {
     id?: string
-    accessToken: string
-    refreshToken?: string | null
-    tokenExpiresAt?: Date | string | null
     userId: string
+    projectId: string
+    installationId: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
 
   export type GitHubIntegrationUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    accessToken?: StringFieldUpdateOperationsInput | string
-    refreshToken?: NullableStringFieldUpdateOperationsInput | string | null
-    tokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    installationId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type GitHubIntegrationUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
-    accessToken?: StringFieldUpdateOperationsInput | string
-    refreshToken?: NullableStringFieldUpdateOperationsInput | string | null
-    tokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     userId?: StringFieldUpdateOperationsInput | string
+    projectId?: StringFieldUpdateOperationsInput | string
+    installationId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GitHubRepositoryCreateInput = {
+    id?: string
+    name: string
+    fullName: string
+    private?: boolean
+    defaultBranch?: string
+    webhookSecret?: string | null
+    webhookId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    integration: GitHubIntegrationCreateNestedOneWithoutRepositoriesInput
+    project?: ProjectCreateNestedOneWithoutGithubReposInput
+    webhooks?: GitHubWebhookCreateNestedManyWithoutRepositoryInput
+  }
+
+  export type GitHubRepositoryUncheckedCreateInput = {
+    id?: string
+    name: string
+    fullName: string
+    private?: boolean
+    integrationId: string
+    projectId?: string | null
+    defaultBranch?: string
+    webhookSecret?: string | null
+    webhookId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    webhooks?: GitHubWebhookUncheckedCreateNestedManyWithoutRepositoryInput
+  }
+
+  export type GitHubRepositoryUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    private?: BoolFieldUpdateOperationsInput | boolean
+    defaultBranch?: StringFieldUpdateOperationsInput | string
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    integration?: GitHubIntegrationUpdateOneRequiredWithoutRepositoriesNestedInput
+    project?: ProjectUpdateOneWithoutGithubReposNestedInput
+    webhooks?: GitHubWebhookUpdateManyWithoutRepositoryNestedInput
+  }
+
+  export type GitHubRepositoryUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    private?: BoolFieldUpdateOperationsInput | boolean
+    integrationId?: StringFieldUpdateOperationsInput | string
+    projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    defaultBranch?: StringFieldUpdateOperationsInput | string
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    webhooks?: GitHubWebhookUncheckedUpdateManyWithoutRepositoryNestedInput
+  }
+
+  export type GitHubRepositoryCreateManyInput = {
+    id?: string
+    name: string
+    fullName: string
+    private?: boolean
+    integrationId: string
+    projectId?: string | null
+    defaultBranch?: string
+    webhookSecret?: string | null
+    webhookId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type GitHubRepositoryUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    private?: BoolFieldUpdateOperationsInput | boolean
+    defaultBranch?: StringFieldUpdateOperationsInput | string
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GitHubRepositoryUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    private?: BoolFieldUpdateOperationsInput | boolean
+    integrationId?: StringFieldUpdateOperationsInput | string
+    projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    defaultBranch?: StringFieldUpdateOperationsInput | string
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GitHubWebhookCreateInput = {
+    id?: string
+    event: string
+    payload: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    repository: GitHubRepositoryCreateNestedOneWithoutWebhooksInput
+  }
+
+  export type GitHubWebhookUncheckedCreateInput = {
+    id?: string
+    repositoryId: string
+    event: string
+    payload: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type GitHubWebhookUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    event?: StringFieldUpdateOperationsInput | string
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    repository?: GitHubRepositoryUpdateOneRequiredWithoutWebhooksNestedInput
+  }
+
+  export type GitHubWebhookUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    repositoryId?: StringFieldUpdateOperationsInput | string
+    event?: StringFieldUpdateOperationsInput | string
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GitHubWebhookCreateManyInput = {
+    id?: string
+    repositoryId: string
+    event: string
+    payload: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type GitHubWebhookUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    event?: StringFieldUpdateOperationsInput | string
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GitHubWebhookUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    repositoryId?: StringFieldUpdateOperationsInput | string
+    event?: StringFieldUpdateOperationsInput | string
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AuditLogCreateInput = {
@@ -19537,6 +22517,7 @@ export namespace Prisma {
     type?: $Enums.TaskType
     createdAt?: Date | string
     updatedAt?: Date | string
+    dueDate?: Date | string | null
     project: ProjectCreateNestedOneWithoutTasksInput
     assignee?: UserCreateNestedOneWithoutAssignedTasksInput
     creator: UserCreateNestedOneWithoutCreatedTasksInput
@@ -19555,6 +22536,7 @@ export namespace Prisma {
     creatorId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    dueDate?: Date | string | null
     comments?: CommentUncheckedCreateNestedManyWithoutTaskInput
   }
 
@@ -19567,6 +22549,7 @@ export namespace Prisma {
     type?: EnumTaskTypeFieldUpdateOperationsInput | $Enums.TaskType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     project?: ProjectUpdateOneRequiredWithoutTasksNestedInput
     assignee?: UserUpdateOneWithoutAssignedTasksNestedInput
     creator?: UserUpdateOneRequiredWithoutCreatedTasksNestedInput
@@ -19585,6 +22568,7 @@ export namespace Prisma {
     creatorId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comments?: CommentUncheckedUpdateManyWithoutTaskNestedInput
   }
 
@@ -19600,6 +22584,7 @@ export namespace Prisma {
     creatorId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    dueDate?: Date | string | null
   }
 
   export type TaskUpdateManyMutationInput = {
@@ -19611,6 +22596,7 @@ export namespace Prisma {
     type?: EnumTaskTypeFieldUpdateOperationsInput | $Enums.TaskType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type TaskUncheckedUpdateManyInput = {
@@ -19625,6 +22611,7 @@ export namespace Prisma {
     creatorId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type CommentCreateInput = {
@@ -19692,7 +22679,7 @@ export namespace Prisma {
     id?: string
     email: string
     status?: string
-    role?: $Enums.Role
+    role?: $Enums.ProjectRole
     token: string
     expiresAt: Date | string
     createdAt?: Date | string
@@ -19707,7 +22694,7 @@ export namespace Prisma {
     projectId: string
     inviterId: string
     status?: string
-    role?: $Enums.Role
+    role?: $Enums.ProjectRole
     token: string
     expiresAt: Date | string
     createdAt?: Date | string
@@ -19718,7 +22705,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    role?: EnumProjectRoleFieldUpdateOperationsInput | $Enums.ProjectRole
     token?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19733,7 +22720,7 @@ export namespace Prisma {
     projectId?: StringFieldUpdateOperationsInput | string
     inviterId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    role?: EnumProjectRoleFieldUpdateOperationsInput | $Enums.ProjectRole
     token?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19746,7 +22733,7 @@ export namespace Prisma {
     projectId: string
     inviterId: string
     status?: string
-    role?: $Enums.Role
+    role?: $Enums.ProjectRole
     token: string
     expiresAt: Date | string
     createdAt?: Date | string
@@ -19757,7 +22744,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    role?: EnumProjectRoleFieldUpdateOperationsInput | $Enums.ProjectRole
     token?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19770,7 +22757,7 @@ export namespace Prisma {
     projectId?: StringFieldUpdateOperationsInput | string
     inviterId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    role?: EnumProjectRoleFieldUpdateOperationsInput | $Enums.ProjectRole
     token?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20197,7 +23184,22 @@ export namespace Prisma {
     none?: InvoiceWhereInput
   }
 
+  export type GitHubRepositoryListRelationFilter = {
+    every?: GitHubRepositoryWhereInput
+    some?: GitHubRepositoryWhereInput
+    none?: GitHubRepositoryWhereInput
+  }
+
+  export type GitHubIntegrationNullableScalarRelationFilter = {
+    is?: GitHubIntegrationWhereInput | null
+    isNot?: GitHubIntegrationWhereInput | null
+  }
+
   export type InvoiceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type GitHubRepositoryOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -20474,34 +23476,214 @@ export namespace Prisma {
     _max?: NestedFloatFilter<$PrismaModel>
   }
 
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
+  export type GitHubIntegrationUserIdProjectIdCompoundUniqueInput = {
+    userId: string
+    projectId: string
+  }
+
   export type GitHubIntegrationCountOrderByAggregateInput = {
     id?: SortOrder
-    accessToken?: SortOrder
-    refreshToken?: SortOrder
-    tokenExpiresAt?: SortOrder
     userId?: SortOrder
+    projectId?: SortOrder
+    installationId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
+  export type GitHubIntegrationAvgOrderByAggregateInput = {
+    installationId?: SortOrder
+  }
+
   export type GitHubIntegrationMaxOrderByAggregateInput = {
     id?: SortOrder
-    accessToken?: SortOrder
-    refreshToken?: SortOrder
-    tokenExpiresAt?: SortOrder
     userId?: SortOrder
+    projectId?: SortOrder
+    installationId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type GitHubIntegrationMinOrderByAggregateInput = {
     id?: SortOrder
-    accessToken?: SortOrder
-    refreshToken?: SortOrder
-    tokenExpiresAt?: SortOrder
     userId?: SortOrder
+    projectId?: SortOrder
+    installationId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type GitHubIntegrationSumOrderByAggregateInput = {
+    installationId?: SortOrder
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type GitHubIntegrationScalarRelationFilter = {
+    is?: GitHubIntegrationWhereInput
+    isNot?: GitHubIntegrationWhereInput
+  }
+
+  export type ProjectNullableScalarRelationFilter = {
+    is?: ProjectWhereInput | null
+    isNot?: ProjectWhereInput | null
+  }
+
+  export type GitHubWebhookListRelationFilter = {
+    every?: GitHubWebhookWhereInput
+    some?: GitHubWebhookWhereInput
+    none?: GitHubWebhookWhereInput
+  }
+
+  export type GitHubWebhookOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type GitHubRepositoryIntegrationIdFullNameCompoundUniqueInput = {
+    integrationId: string
+    fullName: string
+  }
+
+  export type GitHubRepositoryCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    fullName?: SortOrder
+    private?: SortOrder
+    integrationId?: SortOrder
+    projectId?: SortOrder
+    defaultBranch?: SortOrder
+    webhookSecret?: SortOrder
+    webhookId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type GitHubRepositoryMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    fullName?: SortOrder
+    private?: SortOrder
+    integrationId?: SortOrder
+    projectId?: SortOrder
+    defaultBranch?: SortOrder
+    webhookSecret?: SortOrder
+    webhookId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type GitHubRepositoryMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    fullName?: SortOrder
+    private?: SortOrder
+    integrationId?: SortOrder
+    projectId?: SortOrder
+    defaultBranch?: SortOrder
+    webhookSecret?: SortOrder
+    webhookId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+  export type JsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type GitHubRepositoryScalarRelationFilter = {
+    is?: GitHubRepositoryWhereInput
+    isNot?: GitHubRepositoryWhereInput
+  }
+
+  export type GitHubWebhookCountOrderByAggregateInput = {
+    id?: SortOrder
+    repositoryId?: SortOrder
+    event?: SortOrder
+    payload?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type GitHubWebhookMaxOrderByAggregateInput = {
+    id?: SortOrder
+    repositoryId?: SortOrder
+    event?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type GitHubWebhookMinOrderByAggregateInput = {
+    id?: SortOrder
+    repositoryId?: SortOrder
+    event?: SortOrder
+    createdAt?: SortOrder
+  }
+  export type JsonWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedJsonFilter<$PrismaModel>
+    _max?: NestedJsonFilter<$PrismaModel>
   }
   export type JsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -20614,6 +23796,7 @@ export namespace Prisma {
     creatorId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    dueDate?: SortOrder
   }
 
   export type TaskMaxOrderByAggregateInput = {
@@ -20628,6 +23811,7 @@ export namespace Prisma {
     creatorId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    dueDate?: SortOrder
   }
 
   export type TaskMinOrderByAggregateInput = {
@@ -20642,6 +23826,7 @@ export namespace Prisma {
     creatorId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    dueDate?: SortOrder
   }
 
   export type EnumTaskStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -21351,6 +24536,19 @@ export namespace Prisma {
     connect?: TeamInvitationWhereUniqueInput | TeamInvitationWhereUniqueInput[]
   }
 
+  export type GitHubRepositoryCreateNestedManyWithoutProjectInput = {
+    create?: XOR<GitHubRepositoryCreateWithoutProjectInput, GitHubRepositoryUncheckedCreateWithoutProjectInput> | GitHubRepositoryCreateWithoutProjectInput[] | GitHubRepositoryUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: GitHubRepositoryCreateOrConnectWithoutProjectInput | GitHubRepositoryCreateOrConnectWithoutProjectInput[]
+    createMany?: GitHubRepositoryCreateManyProjectInputEnvelope
+    connect?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+  }
+
+  export type GitHubIntegrationCreateNestedOneWithoutProjectInput = {
+    create?: XOR<GitHubIntegrationCreateWithoutProjectInput, GitHubIntegrationUncheckedCreateWithoutProjectInput>
+    connectOrCreate?: GitHubIntegrationCreateOrConnectWithoutProjectInput
+    connect?: GitHubIntegrationWhereUniqueInput
+  }
+
   export type ProjectMemberUncheckedCreateNestedManyWithoutProjectInput = {
     create?: XOR<ProjectMemberCreateWithoutProjectInput, ProjectMemberUncheckedCreateWithoutProjectInput> | ProjectMemberCreateWithoutProjectInput[] | ProjectMemberUncheckedCreateWithoutProjectInput[]
     connectOrCreate?: ProjectMemberCreateOrConnectWithoutProjectInput | ProjectMemberCreateOrConnectWithoutProjectInput[]
@@ -21384,6 +24582,19 @@ export namespace Prisma {
     connectOrCreate?: TeamInvitationCreateOrConnectWithoutProjectInput | TeamInvitationCreateOrConnectWithoutProjectInput[]
     createMany?: TeamInvitationCreateManyProjectInputEnvelope
     connect?: TeamInvitationWhereUniqueInput | TeamInvitationWhereUniqueInput[]
+  }
+
+  export type GitHubRepositoryUncheckedCreateNestedManyWithoutProjectInput = {
+    create?: XOR<GitHubRepositoryCreateWithoutProjectInput, GitHubRepositoryUncheckedCreateWithoutProjectInput> | GitHubRepositoryCreateWithoutProjectInput[] | GitHubRepositoryUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: GitHubRepositoryCreateOrConnectWithoutProjectInput | GitHubRepositoryCreateOrConnectWithoutProjectInput[]
+    createMany?: GitHubRepositoryCreateManyProjectInputEnvelope
+    connect?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+  }
+
+  export type GitHubIntegrationUncheckedCreateNestedOneWithoutProjectInput = {
+    create?: XOR<GitHubIntegrationCreateWithoutProjectInput, GitHubIntegrationUncheckedCreateWithoutProjectInput>
+    connectOrCreate?: GitHubIntegrationCreateOrConnectWithoutProjectInput
+    connect?: GitHubIntegrationWhereUniqueInput
   }
 
   export type UserUpdateOneRequiredWithoutOwnedProjectsNestedInput = {
@@ -21464,6 +24675,30 @@ export namespace Prisma {
     deleteMany?: TeamInvitationScalarWhereInput | TeamInvitationScalarWhereInput[]
   }
 
+  export type GitHubRepositoryUpdateManyWithoutProjectNestedInput = {
+    create?: XOR<GitHubRepositoryCreateWithoutProjectInput, GitHubRepositoryUncheckedCreateWithoutProjectInput> | GitHubRepositoryCreateWithoutProjectInput[] | GitHubRepositoryUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: GitHubRepositoryCreateOrConnectWithoutProjectInput | GitHubRepositoryCreateOrConnectWithoutProjectInput[]
+    upsert?: GitHubRepositoryUpsertWithWhereUniqueWithoutProjectInput | GitHubRepositoryUpsertWithWhereUniqueWithoutProjectInput[]
+    createMany?: GitHubRepositoryCreateManyProjectInputEnvelope
+    set?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    disconnect?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    delete?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    connect?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    update?: GitHubRepositoryUpdateWithWhereUniqueWithoutProjectInput | GitHubRepositoryUpdateWithWhereUniqueWithoutProjectInput[]
+    updateMany?: GitHubRepositoryUpdateManyWithWhereWithoutProjectInput | GitHubRepositoryUpdateManyWithWhereWithoutProjectInput[]
+    deleteMany?: GitHubRepositoryScalarWhereInput | GitHubRepositoryScalarWhereInput[]
+  }
+
+  export type GitHubIntegrationUpdateOneWithoutProjectNestedInput = {
+    create?: XOR<GitHubIntegrationCreateWithoutProjectInput, GitHubIntegrationUncheckedCreateWithoutProjectInput>
+    connectOrCreate?: GitHubIntegrationCreateOrConnectWithoutProjectInput
+    upsert?: GitHubIntegrationUpsertWithoutProjectInput
+    disconnect?: GitHubIntegrationWhereInput | boolean
+    delete?: GitHubIntegrationWhereInput | boolean
+    connect?: GitHubIntegrationWhereUniqueInput
+    update?: XOR<XOR<GitHubIntegrationUpdateToOneWithWhereWithoutProjectInput, GitHubIntegrationUpdateWithoutProjectInput>, GitHubIntegrationUncheckedUpdateWithoutProjectInput>
+  }
+
   export type ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput = {
     create?: XOR<ProjectMemberCreateWithoutProjectInput, ProjectMemberUncheckedCreateWithoutProjectInput> | ProjectMemberCreateWithoutProjectInput[] | ProjectMemberUncheckedCreateWithoutProjectInput[]
     connectOrCreate?: ProjectMemberCreateOrConnectWithoutProjectInput | ProjectMemberCreateOrConnectWithoutProjectInput[]
@@ -21532,6 +24767,30 @@ export namespace Prisma {
     update?: TeamInvitationUpdateWithWhereUniqueWithoutProjectInput | TeamInvitationUpdateWithWhereUniqueWithoutProjectInput[]
     updateMany?: TeamInvitationUpdateManyWithWhereWithoutProjectInput | TeamInvitationUpdateManyWithWhereWithoutProjectInput[]
     deleteMany?: TeamInvitationScalarWhereInput | TeamInvitationScalarWhereInput[]
+  }
+
+  export type GitHubRepositoryUncheckedUpdateManyWithoutProjectNestedInput = {
+    create?: XOR<GitHubRepositoryCreateWithoutProjectInput, GitHubRepositoryUncheckedCreateWithoutProjectInput> | GitHubRepositoryCreateWithoutProjectInput[] | GitHubRepositoryUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: GitHubRepositoryCreateOrConnectWithoutProjectInput | GitHubRepositoryCreateOrConnectWithoutProjectInput[]
+    upsert?: GitHubRepositoryUpsertWithWhereUniqueWithoutProjectInput | GitHubRepositoryUpsertWithWhereUniqueWithoutProjectInput[]
+    createMany?: GitHubRepositoryCreateManyProjectInputEnvelope
+    set?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    disconnect?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    delete?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    connect?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    update?: GitHubRepositoryUpdateWithWhereUniqueWithoutProjectInput | GitHubRepositoryUpdateWithWhereUniqueWithoutProjectInput[]
+    updateMany?: GitHubRepositoryUpdateManyWithWhereWithoutProjectInput | GitHubRepositoryUpdateManyWithWhereWithoutProjectInput[]
+    deleteMany?: GitHubRepositoryScalarWhereInput | GitHubRepositoryScalarWhereInput[]
+  }
+
+  export type GitHubIntegrationUncheckedUpdateOneWithoutProjectNestedInput = {
+    create?: XOR<GitHubIntegrationCreateWithoutProjectInput, GitHubIntegrationUncheckedCreateWithoutProjectInput>
+    connectOrCreate?: GitHubIntegrationCreateOrConnectWithoutProjectInput
+    upsert?: GitHubIntegrationUpsertWithoutProjectInput
+    disconnect?: GitHubIntegrationWhereInput | boolean
+    delete?: GitHubIntegrationWhereInput | boolean
+    connect?: GitHubIntegrationWhereUniqueInput
+    update?: XOR<XOR<GitHubIntegrationUpdateToOneWithWhereWithoutProjectInput, GitHubIntegrationUpdateWithoutProjectInput>, GitHubIntegrationUncheckedUpdateWithoutProjectInput>
   }
 
   export type ProjectCreateNestedOneWithoutMembersInput = {
@@ -21650,12 +24909,162 @@ export namespace Prisma {
     connect?: UserWhereUniqueInput
   }
 
+  export type ProjectCreateNestedOneWithoutGithubIntegrationInput = {
+    create?: XOR<ProjectCreateWithoutGithubIntegrationInput, ProjectUncheckedCreateWithoutGithubIntegrationInput>
+    connectOrCreate?: ProjectCreateOrConnectWithoutGithubIntegrationInput
+    connect?: ProjectWhereUniqueInput
+  }
+
+  export type GitHubRepositoryCreateNestedManyWithoutIntegrationInput = {
+    create?: XOR<GitHubRepositoryCreateWithoutIntegrationInput, GitHubRepositoryUncheckedCreateWithoutIntegrationInput> | GitHubRepositoryCreateWithoutIntegrationInput[] | GitHubRepositoryUncheckedCreateWithoutIntegrationInput[]
+    connectOrCreate?: GitHubRepositoryCreateOrConnectWithoutIntegrationInput | GitHubRepositoryCreateOrConnectWithoutIntegrationInput[]
+    createMany?: GitHubRepositoryCreateManyIntegrationInputEnvelope
+    connect?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+  }
+
+  export type GitHubRepositoryUncheckedCreateNestedManyWithoutIntegrationInput = {
+    create?: XOR<GitHubRepositoryCreateWithoutIntegrationInput, GitHubRepositoryUncheckedCreateWithoutIntegrationInput> | GitHubRepositoryCreateWithoutIntegrationInput[] | GitHubRepositoryUncheckedCreateWithoutIntegrationInput[]
+    connectOrCreate?: GitHubRepositoryCreateOrConnectWithoutIntegrationInput | GitHubRepositoryCreateOrConnectWithoutIntegrationInput[]
+    createMany?: GitHubRepositoryCreateManyIntegrationInputEnvelope
+    connect?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
   export type UserUpdateOneRequiredWithoutGithubIntegrationsNestedInput = {
     create?: XOR<UserCreateWithoutGithubIntegrationsInput, UserUncheckedCreateWithoutGithubIntegrationsInput>
     connectOrCreate?: UserCreateOrConnectWithoutGithubIntegrationsInput
     upsert?: UserUpsertWithoutGithubIntegrationsInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutGithubIntegrationsInput, UserUpdateWithoutGithubIntegrationsInput>, UserUncheckedUpdateWithoutGithubIntegrationsInput>
+  }
+
+  export type ProjectUpdateOneRequiredWithoutGithubIntegrationNestedInput = {
+    create?: XOR<ProjectCreateWithoutGithubIntegrationInput, ProjectUncheckedCreateWithoutGithubIntegrationInput>
+    connectOrCreate?: ProjectCreateOrConnectWithoutGithubIntegrationInput
+    upsert?: ProjectUpsertWithoutGithubIntegrationInput
+    connect?: ProjectWhereUniqueInput
+    update?: XOR<XOR<ProjectUpdateToOneWithWhereWithoutGithubIntegrationInput, ProjectUpdateWithoutGithubIntegrationInput>, ProjectUncheckedUpdateWithoutGithubIntegrationInput>
+  }
+
+  export type GitHubRepositoryUpdateManyWithoutIntegrationNestedInput = {
+    create?: XOR<GitHubRepositoryCreateWithoutIntegrationInput, GitHubRepositoryUncheckedCreateWithoutIntegrationInput> | GitHubRepositoryCreateWithoutIntegrationInput[] | GitHubRepositoryUncheckedCreateWithoutIntegrationInput[]
+    connectOrCreate?: GitHubRepositoryCreateOrConnectWithoutIntegrationInput | GitHubRepositoryCreateOrConnectWithoutIntegrationInput[]
+    upsert?: GitHubRepositoryUpsertWithWhereUniqueWithoutIntegrationInput | GitHubRepositoryUpsertWithWhereUniqueWithoutIntegrationInput[]
+    createMany?: GitHubRepositoryCreateManyIntegrationInputEnvelope
+    set?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    disconnect?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    delete?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    connect?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    update?: GitHubRepositoryUpdateWithWhereUniqueWithoutIntegrationInput | GitHubRepositoryUpdateWithWhereUniqueWithoutIntegrationInput[]
+    updateMany?: GitHubRepositoryUpdateManyWithWhereWithoutIntegrationInput | GitHubRepositoryUpdateManyWithWhereWithoutIntegrationInput[]
+    deleteMany?: GitHubRepositoryScalarWhereInput | GitHubRepositoryScalarWhereInput[]
+  }
+
+  export type GitHubRepositoryUncheckedUpdateManyWithoutIntegrationNestedInput = {
+    create?: XOR<GitHubRepositoryCreateWithoutIntegrationInput, GitHubRepositoryUncheckedCreateWithoutIntegrationInput> | GitHubRepositoryCreateWithoutIntegrationInput[] | GitHubRepositoryUncheckedCreateWithoutIntegrationInput[]
+    connectOrCreate?: GitHubRepositoryCreateOrConnectWithoutIntegrationInput | GitHubRepositoryCreateOrConnectWithoutIntegrationInput[]
+    upsert?: GitHubRepositoryUpsertWithWhereUniqueWithoutIntegrationInput | GitHubRepositoryUpsertWithWhereUniqueWithoutIntegrationInput[]
+    createMany?: GitHubRepositoryCreateManyIntegrationInputEnvelope
+    set?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    disconnect?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    delete?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    connect?: GitHubRepositoryWhereUniqueInput | GitHubRepositoryWhereUniqueInput[]
+    update?: GitHubRepositoryUpdateWithWhereUniqueWithoutIntegrationInput | GitHubRepositoryUpdateWithWhereUniqueWithoutIntegrationInput[]
+    updateMany?: GitHubRepositoryUpdateManyWithWhereWithoutIntegrationInput | GitHubRepositoryUpdateManyWithWhereWithoutIntegrationInput[]
+    deleteMany?: GitHubRepositoryScalarWhereInput | GitHubRepositoryScalarWhereInput[]
+  }
+
+  export type GitHubIntegrationCreateNestedOneWithoutRepositoriesInput = {
+    create?: XOR<GitHubIntegrationCreateWithoutRepositoriesInput, GitHubIntegrationUncheckedCreateWithoutRepositoriesInput>
+    connectOrCreate?: GitHubIntegrationCreateOrConnectWithoutRepositoriesInput
+    connect?: GitHubIntegrationWhereUniqueInput
+  }
+
+  export type ProjectCreateNestedOneWithoutGithubReposInput = {
+    create?: XOR<ProjectCreateWithoutGithubReposInput, ProjectUncheckedCreateWithoutGithubReposInput>
+    connectOrCreate?: ProjectCreateOrConnectWithoutGithubReposInput
+    connect?: ProjectWhereUniqueInput
+  }
+
+  export type GitHubWebhookCreateNestedManyWithoutRepositoryInput = {
+    create?: XOR<GitHubWebhookCreateWithoutRepositoryInput, GitHubWebhookUncheckedCreateWithoutRepositoryInput> | GitHubWebhookCreateWithoutRepositoryInput[] | GitHubWebhookUncheckedCreateWithoutRepositoryInput[]
+    connectOrCreate?: GitHubWebhookCreateOrConnectWithoutRepositoryInput | GitHubWebhookCreateOrConnectWithoutRepositoryInput[]
+    createMany?: GitHubWebhookCreateManyRepositoryInputEnvelope
+    connect?: GitHubWebhookWhereUniqueInput | GitHubWebhookWhereUniqueInput[]
+  }
+
+  export type GitHubWebhookUncheckedCreateNestedManyWithoutRepositoryInput = {
+    create?: XOR<GitHubWebhookCreateWithoutRepositoryInput, GitHubWebhookUncheckedCreateWithoutRepositoryInput> | GitHubWebhookCreateWithoutRepositoryInput[] | GitHubWebhookUncheckedCreateWithoutRepositoryInput[]
+    connectOrCreate?: GitHubWebhookCreateOrConnectWithoutRepositoryInput | GitHubWebhookCreateOrConnectWithoutRepositoryInput[]
+    createMany?: GitHubWebhookCreateManyRepositoryInputEnvelope
+    connect?: GitHubWebhookWhereUniqueInput | GitHubWebhookWhereUniqueInput[]
+  }
+
+  export type GitHubIntegrationUpdateOneRequiredWithoutRepositoriesNestedInput = {
+    create?: XOR<GitHubIntegrationCreateWithoutRepositoriesInput, GitHubIntegrationUncheckedCreateWithoutRepositoriesInput>
+    connectOrCreate?: GitHubIntegrationCreateOrConnectWithoutRepositoriesInput
+    upsert?: GitHubIntegrationUpsertWithoutRepositoriesInput
+    connect?: GitHubIntegrationWhereUniqueInput
+    update?: XOR<XOR<GitHubIntegrationUpdateToOneWithWhereWithoutRepositoriesInput, GitHubIntegrationUpdateWithoutRepositoriesInput>, GitHubIntegrationUncheckedUpdateWithoutRepositoriesInput>
+  }
+
+  export type ProjectUpdateOneWithoutGithubReposNestedInput = {
+    create?: XOR<ProjectCreateWithoutGithubReposInput, ProjectUncheckedCreateWithoutGithubReposInput>
+    connectOrCreate?: ProjectCreateOrConnectWithoutGithubReposInput
+    upsert?: ProjectUpsertWithoutGithubReposInput
+    disconnect?: ProjectWhereInput | boolean
+    delete?: ProjectWhereInput | boolean
+    connect?: ProjectWhereUniqueInput
+    update?: XOR<XOR<ProjectUpdateToOneWithWhereWithoutGithubReposInput, ProjectUpdateWithoutGithubReposInput>, ProjectUncheckedUpdateWithoutGithubReposInput>
+  }
+
+  export type GitHubWebhookUpdateManyWithoutRepositoryNestedInput = {
+    create?: XOR<GitHubWebhookCreateWithoutRepositoryInput, GitHubWebhookUncheckedCreateWithoutRepositoryInput> | GitHubWebhookCreateWithoutRepositoryInput[] | GitHubWebhookUncheckedCreateWithoutRepositoryInput[]
+    connectOrCreate?: GitHubWebhookCreateOrConnectWithoutRepositoryInput | GitHubWebhookCreateOrConnectWithoutRepositoryInput[]
+    upsert?: GitHubWebhookUpsertWithWhereUniqueWithoutRepositoryInput | GitHubWebhookUpsertWithWhereUniqueWithoutRepositoryInput[]
+    createMany?: GitHubWebhookCreateManyRepositoryInputEnvelope
+    set?: GitHubWebhookWhereUniqueInput | GitHubWebhookWhereUniqueInput[]
+    disconnect?: GitHubWebhookWhereUniqueInput | GitHubWebhookWhereUniqueInput[]
+    delete?: GitHubWebhookWhereUniqueInput | GitHubWebhookWhereUniqueInput[]
+    connect?: GitHubWebhookWhereUniqueInput | GitHubWebhookWhereUniqueInput[]
+    update?: GitHubWebhookUpdateWithWhereUniqueWithoutRepositoryInput | GitHubWebhookUpdateWithWhereUniqueWithoutRepositoryInput[]
+    updateMany?: GitHubWebhookUpdateManyWithWhereWithoutRepositoryInput | GitHubWebhookUpdateManyWithWhereWithoutRepositoryInput[]
+    deleteMany?: GitHubWebhookScalarWhereInput | GitHubWebhookScalarWhereInput[]
+  }
+
+  export type GitHubWebhookUncheckedUpdateManyWithoutRepositoryNestedInput = {
+    create?: XOR<GitHubWebhookCreateWithoutRepositoryInput, GitHubWebhookUncheckedCreateWithoutRepositoryInput> | GitHubWebhookCreateWithoutRepositoryInput[] | GitHubWebhookUncheckedCreateWithoutRepositoryInput[]
+    connectOrCreate?: GitHubWebhookCreateOrConnectWithoutRepositoryInput | GitHubWebhookCreateOrConnectWithoutRepositoryInput[]
+    upsert?: GitHubWebhookUpsertWithWhereUniqueWithoutRepositoryInput | GitHubWebhookUpsertWithWhereUniqueWithoutRepositoryInput[]
+    createMany?: GitHubWebhookCreateManyRepositoryInputEnvelope
+    set?: GitHubWebhookWhereUniqueInput | GitHubWebhookWhereUniqueInput[]
+    disconnect?: GitHubWebhookWhereUniqueInput | GitHubWebhookWhereUniqueInput[]
+    delete?: GitHubWebhookWhereUniqueInput | GitHubWebhookWhereUniqueInput[]
+    connect?: GitHubWebhookWhereUniqueInput | GitHubWebhookWhereUniqueInput[]
+    update?: GitHubWebhookUpdateWithWhereUniqueWithoutRepositoryInput | GitHubWebhookUpdateWithWhereUniqueWithoutRepositoryInput[]
+    updateMany?: GitHubWebhookUpdateManyWithWhereWithoutRepositoryInput | GitHubWebhookUpdateManyWithWhereWithoutRepositoryInput[]
+    deleteMany?: GitHubWebhookScalarWhereInput | GitHubWebhookScalarWhereInput[]
+  }
+
+  export type GitHubRepositoryCreateNestedOneWithoutWebhooksInput = {
+    create?: XOR<GitHubRepositoryCreateWithoutWebhooksInput, GitHubRepositoryUncheckedCreateWithoutWebhooksInput>
+    connectOrCreate?: GitHubRepositoryCreateOrConnectWithoutWebhooksInput
+    connect?: GitHubRepositoryWhereUniqueInput
+  }
+
+  export type GitHubRepositoryUpdateOneRequiredWithoutWebhooksNestedInput = {
+    create?: XOR<GitHubRepositoryCreateWithoutWebhooksInput, GitHubRepositoryUncheckedCreateWithoutWebhooksInput>
+    connectOrCreate?: GitHubRepositoryCreateOrConnectWithoutWebhooksInput
+    upsert?: GitHubRepositoryUpsertWithoutWebhooksInput
+    connect?: GitHubRepositoryWhereUniqueInput
+    update?: XOR<XOR<GitHubRepositoryUpdateToOneWithWhereWithoutWebhooksInput, GitHubRepositoryUpdateWithoutWebhooksInput>, GitHubRepositoryUncheckedUpdateWithoutWebhooksInput>
   }
 
   export type UserCreateNestedOneWithoutAuditLogsInput = {
@@ -22094,6 +25503,45 @@ export namespace Prisma {
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
   }
+
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+  export type NestedJsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
@@ -22469,20 +25917,20 @@ export namespace Prisma {
 
   export type GitHubIntegrationCreateWithoutUserInput = {
     id?: string
-    accessToken: string
-    refreshToken?: string | null
-    tokenExpiresAt?: Date | string | null
+    installationId: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    project: ProjectCreateNestedOneWithoutGithubIntegrationInput
+    repositories?: GitHubRepositoryCreateNestedManyWithoutIntegrationInput
   }
 
   export type GitHubIntegrationUncheckedCreateWithoutUserInput = {
     id?: string
-    accessToken: string
-    refreshToken?: string | null
-    tokenExpiresAt?: Date | string | null
+    projectId: string
+    installationId: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    repositories?: GitHubRepositoryUncheckedCreateNestedManyWithoutIntegrationInput
   }
 
   export type GitHubIntegrationCreateOrConnectWithoutUserInput = {
@@ -22572,6 +26020,7 @@ export namespace Prisma {
     type?: $Enums.TaskType
     createdAt?: Date | string
     updatedAt?: Date | string
+    dueDate?: Date | string | null
     project: ProjectCreateNestedOneWithoutTasksInput
     creator: UserCreateNestedOneWithoutCreatedTasksInput
     comments?: CommentCreateNestedManyWithoutTaskInput
@@ -22588,6 +26037,7 @@ export namespace Prisma {
     creatorId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    dueDate?: Date | string | null
     comments?: CommentUncheckedCreateNestedManyWithoutTaskInput
   }
 
@@ -22610,6 +26060,7 @@ export namespace Prisma {
     type?: $Enums.TaskType
     createdAt?: Date | string
     updatedAt?: Date | string
+    dueDate?: Date | string | null
     project: ProjectCreateNestedOneWithoutTasksInput
     assignee?: UserCreateNestedOneWithoutAssignedTasksInput
     comments?: CommentCreateNestedManyWithoutTaskInput
@@ -22626,6 +26077,7 @@ export namespace Prisma {
     assigneeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    dueDate?: Date | string | null
     comments?: CommentUncheckedCreateNestedManyWithoutTaskInput
   }
 
@@ -22696,6 +26148,8 @@ export namespace Prisma {
     issues?: IssueCreateNestedManyWithoutProjectInput
     invoices?: InvoiceCreateNestedManyWithoutProjectInput
     invitations?: TeamInvitationCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationCreateNestedOneWithoutProjectInput
   }
 
   export type ProjectUncheckedCreateWithoutOwnerInput = {
@@ -22711,6 +26165,8 @@ export namespace Prisma {
     issues?: IssueUncheckedCreateNestedManyWithoutProjectInput
     invoices?: InvoiceUncheckedCreateNestedManyWithoutProjectInput
     invitations?: TeamInvitationUncheckedCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryUncheckedCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationUncheckedCreateNestedOneWithoutProjectInput
   }
 
   export type ProjectCreateOrConnectWithoutOwnerInput = {
@@ -22775,7 +26231,7 @@ export namespace Prisma {
     id?: string
     email: string
     status?: string
-    role?: $Enums.Role
+    role?: $Enums.ProjectRole
     token: string
     expiresAt: Date | string
     createdAt?: Date | string
@@ -22788,7 +26244,7 @@ export namespace Prisma {
     email: string
     projectId: string
     status?: string
-    role?: $Enums.Role
+    role?: $Enums.ProjectRole
     token: string
     expiresAt: Date | string
     createdAt?: Date | string
@@ -22889,10 +26345,9 @@ export namespace Prisma {
     OR?: GitHubIntegrationScalarWhereInput[]
     NOT?: GitHubIntegrationScalarWhereInput | GitHubIntegrationScalarWhereInput[]
     id?: StringFilter<"GitHubIntegration"> | string
-    accessToken?: StringFilter<"GitHubIntegration"> | string
-    refreshToken?: StringNullableFilter<"GitHubIntegration"> | string | null
-    tokenExpiresAt?: DateTimeNullableFilter<"GitHubIntegration"> | Date | string | null
     userId?: StringFilter<"GitHubIntegration"> | string
+    projectId?: StringFilter<"GitHubIntegration"> | string
+    installationId?: IntFilter<"GitHubIntegration"> | number
     createdAt?: DateTimeFilter<"GitHubIntegration"> | Date | string
     updatedAt?: DateTimeFilter<"GitHubIntegration"> | Date | string
   }
@@ -22976,6 +26431,7 @@ export namespace Prisma {
     creatorId?: StringFilter<"Task"> | string
     createdAt?: DateTimeFilter<"Task"> | Date | string
     updatedAt?: DateTimeFilter<"Task"> | Date | string
+    dueDate?: DateTimeNullableFilter<"Task"> | Date | string | null
   }
 
   export type TaskUpsertWithWhereUniqueWithoutCreatorInput = {
@@ -23140,7 +26596,7 @@ export namespace Prisma {
     projectId?: StringFilter<"TeamInvitation"> | string
     inviterId?: StringFilter<"TeamInvitation"> | string
     status?: StringFilter<"TeamInvitation"> | string
-    role?: EnumRoleFilter<"TeamInvitation"> | $Enums.Role
+    role?: EnumProjectRoleFilter<"TeamInvitation"> | $Enums.ProjectRole
     token?: StringFilter<"TeamInvitation"> | string
     expiresAt?: DateTimeFilter<"TeamInvitation"> | Date | string
     createdAt?: DateTimeFilter<"TeamInvitation"> | Date | string
@@ -23255,6 +26711,7 @@ export namespace Prisma {
     type?: $Enums.TaskType
     createdAt?: Date | string
     updatedAt?: Date | string
+    dueDate?: Date | string | null
     assignee?: UserCreateNestedOneWithoutAssignedTasksInput
     creator: UserCreateNestedOneWithoutCreatedTasksInput
     comments?: CommentCreateNestedManyWithoutTaskInput
@@ -23271,6 +26728,7 @@ export namespace Prisma {
     creatorId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    dueDate?: Date | string | null
     comments?: CommentUncheckedCreateNestedManyWithoutTaskInput
   }
 
@@ -23352,7 +26810,7 @@ export namespace Prisma {
     id?: string
     email: string
     status?: string
-    role?: $Enums.Role
+    role?: $Enums.ProjectRole
     token: string
     expiresAt: Date | string
     createdAt?: Date | string
@@ -23365,7 +26823,7 @@ export namespace Prisma {
     email: string
     inviterId: string
     status?: string
-    role?: $Enums.Role
+    role?: $Enums.ProjectRole
     token: string
     expiresAt: Date | string
     createdAt?: Date | string
@@ -23380,6 +26838,67 @@ export namespace Prisma {
   export type TeamInvitationCreateManyProjectInputEnvelope = {
     data: TeamInvitationCreateManyProjectInput | TeamInvitationCreateManyProjectInput[]
     skipDuplicates?: boolean
+  }
+
+  export type GitHubRepositoryCreateWithoutProjectInput = {
+    id?: string
+    name: string
+    fullName: string
+    private?: boolean
+    defaultBranch?: string
+    webhookSecret?: string | null
+    webhookId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    integration: GitHubIntegrationCreateNestedOneWithoutRepositoriesInput
+    webhooks?: GitHubWebhookCreateNestedManyWithoutRepositoryInput
+  }
+
+  export type GitHubRepositoryUncheckedCreateWithoutProjectInput = {
+    id?: string
+    name: string
+    fullName: string
+    private?: boolean
+    integrationId: string
+    defaultBranch?: string
+    webhookSecret?: string | null
+    webhookId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    webhooks?: GitHubWebhookUncheckedCreateNestedManyWithoutRepositoryInput
+  }
+
+  export type GitHubRepositoryCreateOrConnectWithoutProjectInput = {
+    where: GitHubRepositoryWhereUniqueInput
+    create: XOR<GitHubRepositoryCreateWithoutProjectInput, GitHubRepositoryUncheckedCreateWithoutProjectInput>
+  }
+
+  export type GitHubRepositoryCreateManyProjectInputEnvelope = {
+    data: GitHubRepositoryCreateManyProjectInput | GitHubRepositoryCreateManyProjectInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type GitHubIntegrationCreateWithoutProjectInput = {
+    id?: string
+    installationId: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutGithubIntegrationsInput
+    repositories?: GitHubRepositoryCreateNestedManyWithoutIntegrationInput
+  }
+
+  export type GitHubIntegrationUncheckedCreateWithoutProjectInput = {
+    id?: string
+    userId: string
+    installationId: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    repositories?: GitHubRepositoryUncheckedCreateNestedManyWithoutIntegrationInput
+  }
+
+  export type GitHubIntegrationCreateOrConnectWithoutProjectInput = {
+    where: GitHubIntegrationWhereUniqueInput
+    create: XOR<GitHubIntegrationCreateWithoutProjectInput, GitHubIntegrationUncheckedCreateWithoutProjectInput>
   }
 
   export type UserUpsertWithoutOwnedProjectsInput = {
@@ -23537,6 +27056,68 @@ export namespace Prisma {
     data: XOR<TeamInvitationUpdateManyMutationInput, TeamInvitationUncheckedUpdateManyWithoutProjectInput>
   }
 
+  export type GitHubRepositoryUpsertWithWhereUniqueWithoutProjectInput = {
+    where: GitHubRepositoryWhereUniqueInput
+    update: XOR<GitHubRepositoryUpdateWithoutProjectInput, GitHubRepositoryUncheckedUpdateWithoutProjectInput>
+    create: XOR<GitHubRepositoryCreateWithoutProjectInput, GitHubRepositoryUncheckedCreateWithoutProjectInput>
+  }
+
+  export type GitHubRepositoryUpdateWithWhereUniqueWithoutProjectInput = {
+    where: GitHubRepositoryWhereUniqueInput
+    data: XOR<GitHubRepositoryUpdateWithoutProjectInput, GitHubRepositoryUncheckedUpdateWithoutProjectInput>
+  }
+
+  export type GitHubRepositoryUpdateManyWithWhereWithoutProjectInput = {
+    where: GitHubRepositoryScalarWhereInput
+    data: XOR<GitHubRepositoryUpdateManyMutationInput, GitHubRepositoryUncheckedUpdateManyWithoutProjectInput>
+  }
+
+  export type GitHubRepositoryScalarWhereInput = {
+    AND?: GitHubRepositoryScalarWhereInput | GitHubRepositoryScalarWhereInput[]
+    OR?: GitHubRepositoryScalarWhereInput[]
+    NOT?: GitHubRepositoryScalarWhereInput | GitHubRepositoryScalarWhereInput[]
+    id?: StringFilter<"GitHubRepository"> | string
+    name?: StringFilter<"GitHubRepository"> | string
+    fullName?: StringFilter<"GitHubRepository"> | string
+    private?: BoolFilter<"GitHubRepository"> | boolean
+    integrationId?: StringFilter<"GitHubRepository"> | string
+    projectId?: StringNullableFilter<"GitHubRepository"> | string | null
+    defaultBranch?: StringFilter<"GitHubRepository"> | string
+    webhookSecret?: StringNullableFilter<"GitHubRepository"> | string | null
+    webhookId?: StringNullableFilter<"GitHubRepository"> | string | null
+    createdAt?: DateTimeFilter<"GitHubRepository"> | Date | string
+    updatedAt?: DateTimeFilter<"GitHubRepository"> | Date | string
+  }
+
+  export type GitHubIntegrationUpsertWithoutProjectInput = {
+    update: XOR<GitHubIntegrationUpdateWithoutProjectInput, GitHubIntegrationUncheckedUpdateWithoutProjectInput>
+    create: XOR<GitHubIntegrationCreateWithoutProjectInput, GitHubIntegrationUncheckedCreateWithoutProjectInput>
+    where?: GitHubIntegrationWhereInput
+  }
+
+  export type GitHubIntegrationUpdateToOneWithWhereWithoutProjectInput = {
+    where?: GitHubIntegrationWhereInput
+    data: XOR<GitHubIntegrationUpdateWithoutProjectInput, GitHubIntegrationUncheckedUpdateWithoutProjectInput>
+  }
+
+  export type GitHubIntegrationUpdateWithoutProjectInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    installationId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutGithubIntegrationsNestedInput
+    repositories?: GitHubRepositoryUpdateManyWithoutIntegrationNestedInput
+  }
+
+  export type GitHubIntegrationUncheckedUpdateWithoutProjectInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    installationId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    repositories?: GitHubRepositoryUncheckedUpdateManyWithoutIntegrationNestedInput
+  }
+
   export type ProjectCreateWithoutMembersInput = {
     id?: string
     name: string
@@ -23550,6 +27131,8 @@ export namespace Prisma {
     issues?: IssueCreateNestedManyWithoutProjectInput
     invoices?: InvoiceCreateNestedManyWithoutProjectInput
     invitations?: TeamInvitationCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationCreateNestedOneWithoutProjectInput
   }
 
   export type ProjectUncheckedCreateWithoutMembersInput = {
@@ -23565,6 +27148,8 @@ export namespace Prisma {
     issues?: IssueUncheckedCreateNestedManyWithoutProjectInput
     invoices?: InvoiceUncheckedCreateNestedManyWithoutProjectInput
     invitations?: TeamInvitationUncheckedCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryUncheckedCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationUncheckedCreateNestedOneWithoutProjectInput
   }
 
   export type ProjectCreateOrConnectWithoutMembersInput = {
@@ -23651,6 +27236,8 @@ export namespace Prisma {
     issues?: IssueUpdateManyWithoutProjectNestedInput
     invoices?: InvoiceUpdateManyWithoutProjectNestedInput
     invitations?: TeamInvitationUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUpdateOneWithoutProjectNestedInput
   }
 
   export type ProjectUncheckedUpdateWithoutMembersInput = {
@@ -23666,6 +27253,8 @@ export namespace Prisma {
     issues?: IssueUncheckedUpdateManyWithoutProjectNestedInput
     invoices?: InvoiceUncheckedUpdateManyWithoutProjectNestedInput
     invitations?: TeamInvitationUncheckedUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUncheckedUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUncheckedUpdateOneWithoutProjectNestedInput
   }
 
   export type UserUpsertWithoutProjectMembershipsInput = {
@@ -23852,6 +27441,8 @@ export namespace Prisma {
     tasks?: TaskCreateNestedManyWithoutProjectInput
     invoices?: InvoiceCreateNestedManyWithoutProjectInput
     invitations?: TeamInvitationCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationCreateNestedOneWithoutProjectInput
   }
 
   export type ProjectUncheckedCreateWithoutIssuesInput = {
@@ -23867,6 +27458,8 @@ export namespace Prisma {
     tasks?: TaskUncheckedCreateNestedManyWithoutProjectInput
     invoices?: InvoiceUncheckedCreateNestedManyWithoutProjectInput
     invitations?: TeamInvitationUncheckedCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryUncheckedCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationUncheckedCreateNestedOneWithoutProjectInput
   }
 
   export type ProjectCreateOrConnectWithoutIssuesInput = {
@@ -24020,6 +27613,8 @@ export namespace Prisma {
     tasks?: TaskUpdateManyWithoutProjectNestedInput
     invoices?: InvoiceUpdateManyWithoutProjectNestedInput
     invitations?: TeamInvitationUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUpdateOneWithoutProjectNestedInput
   }
 
   export type ProjectUncheckedUpdateWithoutIssuesInput = {
@@ -24035,6 +27630,8 @@ export namespace Prisma {
     tasks?: TaskUncheckedUpdateManyWithoutProjectNestedInput
     invoices?: InvoiceUncheckedUpdateManyWithoutProjectNestedInput
     invitations?: TeamInvitationUncheckedUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUncheckedUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUncheckedUpdateOneWithoutProjectNestedInput
   }
 
   export type ProjectCreateWithoutInvoicesInput = {
@@ -24050,6 +27647,8 @@ export namespace Prisma {
     tasks?: TaskCreateNestedManyWithoutProjectInput
     issues?: IssueCreateNestedManyWithoutProjectInput
     invitations?: TeamInvitationCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationCreateNestedOneWithoutProjectInput
   }
 
   export type ProjectUncheckedCreateWithoutInvoicesInput = {
@@ -24065,6 +27664,8 @@ export namespace Prisma {
     tasks?: TaskUncheckedCreateNestedManyWithoutProjectInput
     issues?: IssueUncheckedCreateNestedManyWithoutProjectInput
     invitations?: TeamInvitationUncheckedCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryUncheckedCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationUncheckedCreateNestedOneWithoutProjectInput
   }
 
   export type ProjectCreateOrConnectWithoutInvoicesInput = {
@@ -24096,6 +27697,8 @@ export namespace Prisma {
     tasks?: TaskUpdateManyWithoutProjectNestedInput
     issues?: IssueUpdateManyWithoutProjectNestedInput
     invitations?: TeamInvitationUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUpdateOneWithoutProjectNestedInput
   }
 
   export type ProjectUncheckedUpdateWithoutInvoicesInput = {
@@ -24111,6 +27714,8 @@ export namespace Prisma {
     tasks?: TaskUncheckedUpdateManyWithoutProjectNestedInput
     issues?: IssueUncheckedUpdateManyWithoutProjectNestedInput
     invitations?: TeamInvitationUncheckedUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUncheckedUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUncheckedUpdateOneWithoutProjectNestedInput
   }
 
   export type UserCreateWithoutGithubIntegrationsInput = {
@@ -24166,6 +27771,83 @@ export namespace Prisma {
   export type UserCreateOrConnectWithoutGithubIntegrationsInput = {
     where: UserWhereUniqueInput
     create: XOR<UserCreateWithoutGithubIntegrationsInput, UserUncheckedCreateWithoutGithubIntegrationsInput>
+  }
+
+  export type ProjectCreateWithoutGithubIntegrationInput = {
+    id?: string
+    name: string
+    description?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    avatarUrl?: string | null
+    status?: string
+    owner: UserCreateNestedOneWithoutOwnedProjectsInput
+    members?: ProjectMemberCreateNestedManyWithoutProjectInput
+    tasks?: TaskCreateNestedManyWithoutProjectInput
+    issues?: IssueCreateNestedManyWithoutProjectInput
+    invoices?: InvoiceCreateNestedManyWithoutProjectInput
+    invitations?: TeamInvitationCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryCreateNestedManyWithoutProjectInput
+  }
+
+  export type ProjectUncheckedCreateWithoutGithubIntegrationInput = {
+    id?: string
+    name: string
+    description?: string | null
+    ownerId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    avatarUrl?: string | null
+    status?: string
+    members?: ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutProjectInput
+    issues?: IssueUncheckedCreateNestedManyWithoutProjectInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutProjectInput
+    invitations?: TeamInvitationUncheckedCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryUncheckedCreateNestedManyWithoutProjectInput
+  }
+
+  export type ProjectCreateOrConnectWithoutGithubIntegrationInput = {
+    where: ProjectWhereUniqueInput
+    create: XOR<ProjectCreateWithoutGithubIntegrationInput, ProjectUncheckedCreateWithoutGithubIntegrationInput>
+  }
+
+  export type GitHubRepositoryCreateWithoutIntegrationInput = {
+    id?: string
+    name: string
+    fullName: string
+    private?: boolean
+    defaultBranch?: string
+    webhookSecret?: string | null
+    webhookId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    project?: ProjectCreateNestedOneWithoutGithubReposInput
+    webhooks?: GitHubWebhookCreateNestedManyWithoutRepositoryInput
+  }
+
+  export type GitHubRepositoryUncheckedCreateWithoutIntegrationInput = {
+    id?: string
+    name: string
+    fullName: string
+    private?: boolean
+    projectId?: string | null
+    defaultBranch?: string
+    webhookSecret?: string | null
+    webhookId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    webhooks?: GitHubWebhookUncheckedCreateNestedManyWithoutRepositoryInput
+  }
+
+  export type GitHubRepositoryCreateOrConnectWithoutIntegrationInput = {
+    where: GitHubRepositoryWhereUniqueInput
+    create: XOR<GitHubRepositoryCreateWithoutIntegrationInput, GitHubRepositoryUncheckedCreateWithoutIntegrationInput>
+  }
+
+  export type GitHubRepositoryCreateManyIntegrationInputEnvelope = {
+    data: GitHubRepositoryCreateManyIntegrationInput | GitHubRepositoryCreateManyIntegrationInput[]
+    skipDuplicates?: boolean
   }
 
   export type UserUpsertWithoutGithubIntegrationsInput = {
@@ -24227,6 +27909,326 @@ export namespace Prisma {
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
     comments?: CommentUncheckedUpdateManyWithoutUserNestedInput
     sentInvitations?: TeamInvitationUncheckedUpdateManyWithoutInviterNestedInput
+  }
+
+  export type ProjectUpsertWithoutGithubIntegrationInput = {
+    update: XOR<ProjectUpdateWithoutGithubIntegrationInput, ProjectUncheckedUpdateWithoutGithubIntegrationInput>
+    create: XOR<ProjectCreateWithoutGithubIntegrationInput, ProjectUncheckedCreateWithoutGithubIntegrationInput>
+    where?: ProjectWhereInput
+  }
+
+  export type ProjectUpdateToOneWithWhereWithoutGithubIntegrationInput = {
+    where?: ProjectWhereInput
+    data: XOR<ProjectUpdateWithoutGithubIntegrationInput, ProjectUncheckedUpdateWithoutGithubIntegrationInput>
+  }
+
+  export type ProjectUpdateWithoutGithubIntegrationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    owner?: UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+    members?: ProjectMemberUpdateManyWithoutProjectNestedInput
+    tasks?: TaskUpdateManyWithoutProjectNestedInput
+    issues?: IssueUpdateManyWithoutProjectNestedInput
+    invoices?: InvoiceUpdateManyWithoutProjectNestedInput
+    invitations?: TeamInvitationUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUpdateManyWithoutProjectNestedInput
+  }
+
+  export type ProjectUncheckedUpdateWithoutGithubIntegrationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    ownerId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    members?: ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutProjectNestedInput
+    issues?: IssueUncheckedUpdateManyWithoutProjectNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutProjectNestedInput
+    invitations?: TeamInvitationUncheckedUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUncheckedUpdateManyWithoutProjectNestedInput
+  }
+
+  export type GitHubRepositoryUpsertWithWhereUniqueWithoutIntegrationInput = {
+    where: GitHubRepositoryWhereUniqueInput
+    update: XOR<GitHubRepositoryUpdateWithoutIntegrationInput, GitHubRepositoryUncheckedUpdateWithoutIntegrationInput>
+    create: XOR<GitHubRepositoryCreateWithoutIntegrationInput, GitHubRepositoryUncheckedCreateWithoutIntegrationInput>
+  }
+
+  export type GitHubRepositoryUpdateWithWhereUniqueWithoutIntegrationInput = {
+    where: GitHubRepositoryWhereUniqueInput
+    data: XOR<GitHubRepositoryUpdateWithoutIntegrationInput, GitHubRepositoryUncheckedUpdateWithoutIntegrationInput>
+  }
+
+  export type GitHubRepositoryUpdateManyWithWhereWithoutIntegrationInput = {
+    where: GitHubRepositoryScalarWhereInput
+    data: XOR<GitHubRepositoryUpdateManyMutationInput, GitHubRepositoryUncheckedUpdateManyWithoutIntegrationInput>
+  }
+
+  export type GitHubIntegrationCreateWithoutRepositoriesInput = {
+    id?: string
+    installationId: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutGithubIntegrationsInput
+    project: ProjectCreateNestedOneWithoutGithubIntegrationInput
+  }
+
+  export type GitHubIntegrationUncheckedCreateWithoutRepositoriesInput = {
+    id?: string
+    userId: string
+    projectId: string
+    installationId: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type GitHubIntegrationCreateOrConnectWithoutRepositoriesInput = {
+    where: GitHubIntegrationWhereUniqueInput
+    create: XOR<GitHubIntegrationCreateWithoutRepositoriesInput, GitHubIntegrationUncheckedCreateWithoutRepositoriesInput>
+  }
+
+  export type ProjectCreateWithoutGithubReposInput = {
+    id?: string
+    name: string
+    description?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    avatarUrl?: string | null
+    status?: string
+    owner: UserCreateNestedOneWithoutOwnedProjectsInput
+    members?: ProjectMemberCreateNestedManyWithoutProjectInput
+    tasks?: TaskCreateNestedManyWithoutProjectInput
+    issues?: IssueCreateNestedManyWithoutProjectInput
+    invoices?: InvoiceCreateNestedManyWithoutProjectInput
+    invitations?: TeamInvitationCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationCreateNestedOneWithoutProjectInput
+  }
+
+  export type ProjectUncheckedCreateWithoutGithubReposInput = {
+    id?: string
+    name: string
+    description?: string | null
+    ownerId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    avatarUrl?: string | null
+    status?: string
+    members?: ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutProjectInput
+    issues?: IssueUncheckedCreateNestedManyWithoutProjectInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutProjectInput
+    invitations?: TeamInvitationUncheckedCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationUncheckedCreateNestedOneWithoutProjectInput
+  }
+
+  export type ProjectCreateOrConnectWithoutGithubReposInput = {
+    where: ProjectWhereUniqueInput
+    create: XOR<ProjectCreateWithoutGithubReposInput, ProjectUncheckedCreateWithoutGithubReposInput>
+  }
+
+  export type GitHubWebhookCreateWithoutRepositoryInput = {
+    id?: string
+    event: string
+    payload: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type GitHubWebhookUncheckedCreateWithoutRepositoryInput = {
+    id?: string
+    event: string
+    payload: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type GitHubWebhookCreateOrConnectWithoutRepositoryInput = {
+    where: GitHubWebhookWhereUniqueInput
+    create: XOR<GitHubWebhookCreateWithoutRepositoryInput, GitHubWebhookUncheckedCreateWithoutRepositoryInput>
+  }
+
+  export type GitHubWebhookCreateManyRepositoryInputEnvelope = {
+    data: GitHubWebhookCreateManyRepositoryInput | GitHubWebhookCreateManyRepositoryInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type GitHubIntegrationUpsertWithoutRepositoriesInput = {
+    update: XOR<GitHubIntegrationUpdateWithoutRepositoriesInput, GitHubIntegrationUncheckedUpdateWithoutRepositoriesInput>
+    create: XOR<GitHubIntegrationCreateWithoutRepositoriesInput, GitHubIntegrationUncheckedCreateWithoutRepositoriesInput>
+    where?: GitHubIntegrationWhereInput
+  }
+
+  export type GitHubIntegrationUpdateToOneWithWhereWithoutRepositoriesInput = {
+    where?: GitHubIntegrationWhereInput
+    data: XOR<GitHubIntegrationUpdateWithoutRepositoriesInput, GitHubIntegrationUncheckedUpdateWithoutRepositoriesInput>
+  }
+
+  export type GitHubIntegrationUpdateWithoutRepositoriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    installationId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutGithubIntegrationsNestedInput
+    project?: ProjectUpdateOneRequiredWithoutGithubIntegrationNestedInput
+  }
+
+  export type GitHubIntegrationUncheckedUpdateWithoutRepositoriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    projectId?: StringFieldUpdateOperationsInput | string
+    installationId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProjectUpsertWithoutGithubReposInput = {
+    update: XOR<ProjectUpdateWithoutGithubReposInput, ProjectUncheckedUpdateWithoutGithubReposInput>
+    create: XOR<ProjectCreateWithoutGithubReposInput, ProjectUncheckedCreateWithoutGithubReposInput>
+    where?: ProjectWhereInput
+  }
+
+  export type ProjectUpdateToOneWithWhereWithoutGithubReposInput = {
+    where?: ProjectWhereInput
+    data: XOR<ProjectUpdateWithoutGithubReposInput, ProjectUncheckedUpdateWithoutGithubReposInput>
+  }
+
+  export type ProjectUpdateWithoutGithubReposInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    owner?: UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+    members?: ProjectMemberUpdateManyWithoutProjectNestedInput
+    tasks?: TaskUpdateManyWithoutProjectNestedInput
+    issues?: IssueUpdateManyWithoutProjectNestedInput
+    invoices?: InvoiceUpdateManyWithoutProjectNestedInput
+    invitations?: TeamInvitationUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUpdateOneWithoutProjectNestedInput
+  }
+
+  export type ProjectUncheckedUpdateWithoutGithubReposInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    ownerId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    members?: ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutProjectNestedInput
+    issues?: IssueUncheckedUpdateManyWithoutProjectNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutProjectNestedInput
+    invitations?: TeamInvitationUncheckedUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUncheckedUpdateOneWithoutProjectNestedInput
+  }
+
+  export type GitHubWebhookUpsertWithWhereUniqueWithoutRepositoryInput = {
+    where: GitHubWebhookWhereUniqueInput
+    update: XOR<GitHubWebhookUpdateWithoutRepositoryInput, GitHubWebhookUncheckedUpdateWithoutRepositoryInput>
+    create: XOR<GitHubWebhookCreateWithoutRepositoryInput, GitHubWebhookUncheckedCreateWithoutRepositoryInput>
+  }
+
+  export type GitHubWebhookUpdateWithWhereUniqueWithoutRepositoryInput = {
+    where: GitHubWebhookWhereUniqueInput
+    data: XOR<GitHubWebhookUpdateWithoutRepositoryInput, GitHubWebhookUncheckedUpdateWithoutRepositoryInput>
+  }
+
+  export type GitHubWebhookUpdateManyWithWhereWithoutRepositoryInput = {
+    where: GitHubWebhookScalarWhereInput
+    data: XOR<GitHubWebhookUpdateManyMutationInput, GitHubWebhookUncheckedUpdateManyWithoutRepositoryInput>
+  }
+
+  export type GitHubWebhookScalarWhereInput = {
+    AND?: GitHubWebhookScalarWhereInput | GitHubWebhookScalarWhereInput[]
+    OR?: GitHubWebhookScalarWhereInput[]
+    NOT?: GitHubWebhookScalarWhereInput | GitHubWebhookScalarWhereInput[]
+    id?: StringFilter<"GitHubWebhook"> | string
+    repositoryId?: StringFilter<"GitHubWebhook"> | string
+    event?: StringFilter<"GitHubWebhook"> | string
+    payload?: JsonFilter<"GitHubWebhook">
+    createdAt?: DateTimeFilter<"GitHubWebhook"> | Date | string
+  }
+
+  export type GitHubRepositoryCreateWithoutWebhooksInput = {
+    id?: string
+    name: string
+    fullName: string
+    private?: boolean
+    defaultBranch?: string
+    webhookSecret?: string | null
+    webhookId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    integration: GitHubIntegrationCreateNestedOneWithoutRepositoriesInput
+    project?: ProjectCreateNestedOneWithoutGithubReposInput
+  }
+
+  export type GitHubRepositoryUncheckedCreateWithoutWebhooksInput = {
+    id?: string
+    name: string
+    fullName: string
+    private?: boolean
+    integrationId: string
+    projectId?: string | null
+    defaultBranch?: string
+    webhookSecret?: string | null
+    webhookId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type GitHubRepositoryCreateOrConnectWithoutWebhooksInput = {
+    where: GitHubRepositoryWhereUniqueInput
+    create: XOR<GitHubRepositoryCreateWithoutWebhooksInput, GitHubRepositoryUncheckedCreateWithoutWebhooksInput>
+  }
+
+  export type GitHubRepositoryUpsertWithoutWebhooksInput = {
+    update: XOR<GitHubRepositoryUpdateWithoutWebhooksInput, GitHubRepositoryUncheckedUpdateWithoutWebhooksInput>
+    create: XOR<GitHubRepositoryCreateWithoutWebhooksInput, GitHubRepositoryUncheckedCreateWithoutWebhooksInput>
+    where?: GitHubRepositoryWhereInput
+  }
+
+  export type GitHubRepositoryUpdateToOneWithWhereWithoutWebhooksInput = {
+    where?: GitHubRepositoryWhereInput
+    data: XOR<GitHubRepositoryUpdateWithoutWebhooksInput, GitHubRepositoryUncheckedUpdateWithoutWebhooksInput>
+  }
+
+  export type GitHubRepositoryUpdateWithoutWebhooksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    private?: BoolFieldUpdateOperationsInput | boolean
+    defaultBranch?: StringFieldUpdateOperationsInput | string
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    integration?: GitHubIntegrationUpdateOneRequiredWithoutRepositoriesNestedInput
+    project?: ProjectUpdateOneWithoutGithubReposNestedInput
+  }
+
+  export type GitHubRepositoryUncheckedUpdateWithoutWebhooksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    private?: BoolFieldUpdateOperationsInput | boolean
+    integrationId?: StringFieldUpdateOperationsInput | string
+    projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    defaultBranch?: StringFieldUpdateOperationsInput | string
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type UserCreateWithoutAuditLogsInput = {
@@ -24358,6 +28360,8 @@ export namespace Prisma {
     issues?: IssueCreateNestedManyWithoutProjectInput
     invoices?: InvoiceCreateNestedManyWithoutProjectInput
     invitations?: TeamInvitationCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationCreateNestedOneWithoutProjectInput
   }
 
   export type ProjectUncheckedCreateWithoutTasksInput = {
@@ -24373,6 +28377,8 @@ export namespace Prisma {
     issues?: IssueUncheckedCreateNestedManyWithoutProjectInput
     invoices?: InvoiceUncheckedCreateNestedManyWithoutProjectInput
     invitations?: TeamInvitationUncheckedCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryUncheckedCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationUncheckedCreateNestedOneWithoutProjectInput
   }
 
   export type ProjectCreateOrConnectWithoutTasksInput = {
@@ -24540,6 +28546,8 @@ export namespace Prisma {
     issues?: IssueUpdateManyWithoutProjectNestedInput
     invoices?: InvoiceUpdateManyWithoutProjectNestedInput
     invitations?: TeamInvitationUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUpdateOneWithoutProjectNestedInput
   }
 
   export type ProjectUncheckedUpdateWithoutTasksInput = {
@@ -24555,6 +28563,8 @@ export namespace Prisma {
     issues?: IssueUncheckedUpdateManyWithoutProjectNestedInput
     invoices?: InvoiceUncheckedUpdateManyWithoutProjectNestedInput
     invitations?: TeamInvitationUncheckedUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUncheckedUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUncheckedUpdateOneWithoutProjectNestedInput
   }
 
   export type UserUpsertWithoutAssignedTasksInput = {
@@ -24704,6 +28714,7 @@ export namespace Prisma {
     type?: $Enums.TaskType
     createdAt?: Date | string
     updatedAt?: Date | string
+    dueDate?: Date | string | null
     project: ProjectCreateNestedOneWithoutTasksInput
     assignee?: UserCreateNestedOneWithoutAssignedTasksInput
     creator: UserCreateNestedOneWithoutCreatedTasksInput
@@ -24721,6 +28732,7 @@ export namespace Prisma {
     creatorId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    dueDate?: Date | string | null
   }
 
   export type TaskCreateOrConnectWithoutCommentsInput = {
@@ -24803,6 +28815,7 @@ export namespace Prisma {
     type?: EnumTaskTypeFieldUpdateOperationsInput | $Enums.TaskType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     project?: ProjectUpdateOneRequiredWithoutTasksNestedInput
     assignee?: UserUpdateOneWithoutAssignedTasksNestedInput
     creator?: UserUpdateOneRequiredWithoutCreatedTasksNestedInput
@@ -24820,6 +28833,7 @@ export namespace Prisma {
     creatorId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type UserUpsertWithoutCommentsInput = {
@@ -24896,6 +28910,8 @@ export namespace Prisma {
     tasks?: TaskCreateNestedManyWithoutProjectInput
     issues?: IssueCreateNestedManyWithoutProjectInput
     invoices?: InvoiceCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationCreateNestedOneWithoutProjectInput
   }
 
   export type ProjectUncheckedCreateWithoutInvitationsInput = {
@@ -24911,6 +28927,8 @@ export namespace Prisma {
     tasks?: TaskUncheckedCreateNestedManyWithoutProjectInput
     issues?: IssueUncheckedCreateNestedManyWithoutProjectInput
     invoices?: InvoiceUncheckedCreateNestedManyWithoutProjectInput
+    githubRepos?: GitHubRepositoryUncheckedCreateNestedManyWithoutProjectInput
+    githubIntegration?: GitHubIntegrationUncheckedCreateNestedOneWithoutProjectInput
   }
 
   export type ProjectCreateOrConnectWithoutInvitationsInput = {
@@ -24997,6 +29015,8 @@ export namespace Prisma {
     tasks?: TaskUpdateManyWithoutProjectNestedInput
     issues?: IssueUpdateManyWithoutProjectNestedInput
     invoices?: InvoiceUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUpdateOneWithoutProjectNestedInput
   }
 
   export type ProjectUncheckedUpdateWithoutInvitationsInput = {
@@ -25012,6 +29032,8 @@ export namespace Prisma {
     tasks?: TaskUncheckedUpdateManyWithoutProjectNestedInput
     issues?: IssueUncheckedUpdateManyWithoutProjectNestedInput
     invoices?: InvoiceUncheckedUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUncheckedUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUncheckedUpdateOneWithoutProjectNestedInput
   }
 
   export type UserUpsertWithoutSentInvitationsInput = {
@@ -25100,9 +29122,8 @@ export namespace Prisma {
 
   export type GitHubIntegrationCreateManyUserInput = {
     id?: string
-    accessToken: string
-    refreshToken?: string | null
-    tokenExpiresAt?: Date | string | null
+    projectId: string
+    installationId: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -25142,6 +29163,7 @@ export namespace Prisma {
     creatorId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    dueDate?: Date | string | null
   }
 
   export type TaskCreateManyCreatorInput = {
@@ -25155,6 +29177,7 @@ export namespace Prisma {
     assigneeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    dueDate?: Date | string | null
   }
 
   export type ProjectMemberCreateManyUserInput = {
@@ -25203,7 +29226,7 @@ export namespace Prisma {
     email: string
     projectId: string
     status?: string
-    role?: $Enums.Role
+    role?: $Enums.ProjectRole
     token: string
     expiresAt: Date | string
     createdAt?: Date | string
@@ -25281,27 +29304,26 @@ export namespace Prisma {
 
   export type GitHubIntegrationUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
-    accessToken?: StringFieldUpdateOperationsInput | string
-    refreshToken?: NullableStringFieldUpdateOperationsInput | string | null
-    tokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    installationId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    project?: ProjectUpdateOneRequiredWithoutGithubIntegrationNestedInput
+    repositories?: GitHubRepositoryUpdateManyWithoutIntegrationNestedInput
   }
 
   export type GitHubIntegrationUncheckedUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
-    accessToken?: StringFieldUpdateOperationsInput | string
-    refreshToken?: NullableStringFieldUpdateOperationsInput | string | null
-    tokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    projectId?: StringFieldUpdateOperationsInput | string
+    installationId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    repositories?: GitHubRepositoryUncheckedUpdateManyWithoutIntegrationNestedInput
   }
 
   export type GitHubIntegrationUncheckedUpdateManyWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
-    accessToken?: StringFieldUpdateOperationsInput | string
-    refreshToken?: NullableStringFieldUpdateOperationsInput | string | null
-    tokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    projectId?: StringFieldUpdateOperationsInput | string
+    installationId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -25387,6 +29409,7 @@ export namespace Prisma {
     type?: EnumTaskTypeFieldUpdateOperationsInput | $Enums.TaskType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     project?: ProjectUpdateOneRequiredWithoutTasksNestedInput
     creator?: UserUpdateOneRequiredWithoutCreatedTasksNestedInput
     comments?: CommentUpdateManyWithoutTaskNestedInput
@@ -25403,6 +29426,7 @@ export namespace Prisma {
     creatorId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comments?: CommentUncheckedUpdateManyWithoutTaskNestedInput
   }
 
@@ -25417,6 +29441,7 @@ export namespace Prisma {
     creatorId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type TaskUpdateWithoutCreatorInput = {
@@ -25428,6 +29453,7 @@ export namespace Prisma {
     type?: EnumTaskTypeFieldUpdateOperationsInput | $Enums.TaskType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     project?: ProjectUpdateOneRequiredWithoutTasksNestedInput
     assignee?: UserUpdateOneWithoutAssignedTasksNestedInput
     comments?: CommentUpdateManyWithoutTaskNestedInput
@@ -25444,6 +29470,7 @@ export namespace Prisma {
     assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comments?: CommentUncheckedUpdateManyWithoutTaskNestedInput
   }
 
@@ -25458,6 +29485,7 @@ export namespace Prisma {
     assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type ProjectMemberUpdateWithoutUserInput = {
@@ -25524,6 +29552,8 @@ export namespace Prisma {
     issues?: IssueUpdateManyWithoutProjectNestedInput
     invoices?: InvoiceUpdateManyWithoutProjectNestedInput
     invitations?: TeamInvitationUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUpdateOneWithoutProjectNestedInput
   }
 
   export type ProjectUncheckedUpdateWithoutOwnerInput = {
@@ -25539,6 +29569,8 @@ export namespace Prisma {
     issues?: IssueUncheckedUpdateManyWithoutProjectNestedInput
     invoices?: InvoiceUncheckedUpdateManyWithoutProjectNestedInput
     invitations?: TeamInvitationUncheckedUpdateManyWithoutProjectNestedInput
+    githubRepos?: GitHubRepositoryUncheckedUpdateManyWithoutProjectNestedInput
+    githubIntegration?: GitHubIntegrationUncheckedUpdateOneWithoutProjectNestedInput
   }
 
   export type ProjectUncheckedUpdateManyWithoutOwnerInput = {
@@ -25597,7 +29629,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    role?: EnumProjectRoleFieldUpdateOperationsInput | $Enums.ProjectRole
     token?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25610,7 +29642,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     projectId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    role?: EnumProjectRoleFieldUpdateOperationsInput | $Enums.ProjectRole
     token?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25622,7 +29654,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     projectId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    role?: EnumProjectRoleFieldUpdateOperationsInput | $Enums.ProjectRole
     token?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25657,6 +29689,7 @@ export namespace Prisma {
     creatorId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    dueDate?: Date | string | null
   }
 
   export type IssueCreateManyProjectInput = {
@@ -25686,9 +29719,22 @@ export namespace Prisma {
     email: string
     inviterId: string
     status?: string
-    role?: $Enums.Role
+    role?: $Enums.ProjectRole
     token: string
     expiresAt: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type GitHubRepositoryCreateManyProjectInput = {
+    id?: string
+    name: string
+    fullName: string
+    private?: boolean
+    integrationId: string
+    defaultBranch?: string
+    webhookSecret?: string | null
+    webhookId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -25753,6 +29799,7 @@ export namespace Prisma {
     type?: EnumTaskTypeFieldUpdateOperationsInput | $Enums.TaskType
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     assignee?: UserUpdateOneWithoutAssignedTasksNestedInput
     creator?: UserUpdateOneRequiredWithoutCreatedTasksNestedInput
     comments?: CommentUpdateManyWithoutTaskNestedInput
@@ -25769,6 +29816,7 @@ export namespace Prisma {
     creatorId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comments?: CommentUncheckedUpdateManyWithoutTaskNestedInput
   }
 
@@ -25783,6 +29831,7 @@ export namespace Prisma {
     creatorId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type IssueUpdateWithoutProjectInput = {
@@ -25855,7 +29904,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    role?: EnumProjectRoleFieldUpdateOperationsInput | $Enums.ProjectRole
     token?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25868,7 +29917,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     inviterId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    role?: EnumProjectRoleFieldUpdateOperationsInput | $Enums.ProjectRole
     token?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25880,11 +29929,134 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     inviterId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    role?: EnumProjectRoleFieldUpdateOperationsInput | $Enums.ProjectRole
     token?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GitHubRepositoryUpdateWithoutProjectInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    private?: BoolFieldUpdateOperationsInput | boolean
+    defaultBranch?: StringFieldUpdateOperationsInput | string
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    integration?: GitHubIntegrationUpdateOneRequiredWithoutRepositoriesNestedInput
+    webhooks?: GitHubWebhookUpdateManyWithoutRepositoryNestedInput
+  }
+
+  export type GitHubRepositoryUncheckedUpdateWithoutProjectInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    private?: BoolFieldUpdateOperationsInput | boolean
+    integrationId?: StringFieldUpdateOperationsInput | string
+    defaultBranch?: StringFieldUpdateOperationsInput | string
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    webhooks?: GitHubWebhookUncheckedUpdateManyWithoutRepositoryNestedInput
+  }
+
+  export type GitHubRepositoryUncheckedUpdateManyWithoutProjectInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    private?: BoolFieldUpdateOperationsInput | boolean
+    integrationId?: StringFieldUpdateOperationsInput | string
+    defaultBranch?: StringFieldUpdateOperationsInput | string
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GitHubRepositoryCreateManyIntegrationInput = {
+    id?: string
+    name: string
+    fullName: string
+    private?: boolean
+    projectId?: string | null
+    defaultBranch?: string
+    webhookSecret?: string | null
+    webhookId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type GitHubRepositoryUpdateWithoutIntegrationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    private?: BoolFieldUpdateOperationsInput | boolean
+    defaultBranch?: StringFieldUpdateOperationsInput | string
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    project?: ProjectUpdateOneWithoutGithubReposNestedInput
+    webhooks?: GitHubWebhookUpdateManyWithoutRepositoryNestedInput
+  }
+
+  export type GitHubRepositoryUncheckedUpdateWithoutIntegrationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    private?: BoolFieldUpdateOperationsInput | boolean
+    projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    defaultBranch?: StringFieldUpdateOperationsInput | string
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    webhooks?: GitHubWebhookUncheckedUpdateManyWithoutRepositoryNestedInput
+  }
+
+  export type GitHubRepositoryUncheckedUpdateManyWithoutIntegrationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    private?: BoolFieldUpdateOperationsInput | boolean
+    projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    defaultBranch?: StringFieldUpdateOperationsInput | string
+    webhookSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    webhookId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GitHubWebhookCreateManyRepositoryInput = {
+    id?: string
+    event: string
+    payload: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type GitHubWebhookUpdateWithoutRepositoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    event?: StringFieldUpdateOperationsInput | string
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GitHubWebhookUncheckedUpdateWithoutRepositoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    event?: StringFieldUpdateOperationsInput | string
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GitHubWebhookUncheckedUpdateManyWithoutRepositoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    event?: StringFieldUpdateOperationsInput | string
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type CommentCreateManyTaskInput = {

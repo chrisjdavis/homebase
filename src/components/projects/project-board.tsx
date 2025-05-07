@@ -8,7 +8,7 @@ import { TaskCard } from "./task-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Filter } from "lucide-react";
-import type { ProjectWithOwner, IssueWithAssignee, TaskStatus, TaskPriority, TaskType, TaskWithAssignee, User } from "@/types";
+import type { ProjectWithOwner, IssueWithAssignee, TaskStatus, TaskPriority, TaskType, TaskWithAssignee, User, ProjectRole, ProjectMemberStatus } from "@/types";
 import { taskStatuses, taskPriorities, taskTypes } from "@/types";
 import { CreateTaskDialog } from "./create-task-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -38,11 +38,15 @@ interface ProjectBoardProps {
         image: string | null;
       } | null;
     }[];
-    teamMembers: {
-      id: string;
-      name: string | null;
-      email: string;
-      image: string | null;
+    members: {
+      user: {
+        id: string;
+        name: string | null;
+        email: string;
+        image: string | null;
+      };
+      role: ProjectRole;
+      status: ProjectMemberStatus;
     }[];
   };
 }
@@ -129,7 +133,7 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
     });
     console.log("[ProjectBoard] Final sorted tasks:", sortedTasks);
     return sortedTasks;
-  }, [tasks, searchQuery, sortBy, statusFilter, priorityFilter]);
+  }, [tasks, searchQuery, sortBy, statusFilter, priorityFilter, project]);
 
   const getDisplayStatus = (apiStatus: TaskStatus): string => {
     if (apiStatus === "OPEN") return "TODO";
@@ -159,7 +163,7 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
     
     console.log("[ProjectBoard] Final tasksByStatus:", result);
     return result;
-  }, [filteredAndSortedTasks]);
+  }, [filteredAndSortedTasks, project]);
 
   function handleDragStart(event: DragStartEvent) {
     const { active } = event;

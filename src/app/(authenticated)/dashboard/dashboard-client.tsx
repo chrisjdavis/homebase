@@ -32,14 +32,14 @@ export function DashboardClient({ initialStats, user }: DashboardClientProps) {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Welcome back, {user.name}</h1>
-        <p className="text-muted-foreground">Here's what's happening with your projects</p>
+        <p className="text-muted-foreground">Here&apos;s what&apos;s happening with your projects</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader>
             <CardTitle>Active Projects</CardTitle>
-            <CardDescription>Projects you're currently working on</CardDescription>
+            <CardDescription>Projects you&apos;re currently working on</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.activeProjects}</p>
@@ -49,7 +49,7 @@ export function DashboardClient({ initialStats, user }: DashboardClientProps) {
         <Card>
           <CardHeader>
             <CardTitle>Completed Tasks</CardTitle>
-            <CardDescription>Tasks you've finished this week</CardDescription>
+            <CardDescription>Tasks you&apos;ve finished this week</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.completedTasks}</p>

@@ -33,7 +33,17 @@ export async function getProjectWithTasks(projectId: string) {
         }
       },
       tasks: {
-        include: {
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          status: true,
+          priority: true,
+          type: true,
+          projectId: true,
+          createdAt: true,
+          updatedAt: true,
+          dueDate: true,
           assignee: {
             select: {
               id: true,
@@ -52,6 +62,20 @@ export async function getProjectWithTasks(projectId: string) {
               name: true,
               email: true,
               image: true,
+            }
+          }
+        }
+      },
+      githubRepos: {
+        select: {
+          id: true,
+          name: true,
+          fullName: true,
+          defaultBranch: true,
+          integration: {
+            select: {
+              id: true,
+              installationId: true
             }
           }
         }

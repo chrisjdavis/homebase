@@ -24,7 +24,7 @@ export default function RegisterPage() {
         <div className="relative z-20 mt-auto">
           <blockquote className="space-y-2">
             <p className="text-lg">
-              "Home Base has completely transformed how we manage our projects. The automated reports and seamless communication have saved us countless hours."
+              &ldquo;Home Base has completely transformed how we manage our projects. The automated reports and seamless communication have saved us countless hours.&rdquo;
             </p>
             <footer className="text-sm">Sofia Davis, Design Studio Owner</footer>
           </blockquote>
