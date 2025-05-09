@@ -68,7 +68,6 @@ export class GitHubService {
       });
       return token;
     } catch (error) {
-      console.error('Failed to get installation token:', error);
       throw error;
     }
   }
@@ -96,7 +95,6 @@ export class GitHubService {
       });
       return true;
     } catch (error) {
-      console.error('Failed to verify installation:', error);
       return false;
     }
   }

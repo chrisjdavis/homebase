@@ -42,10 +42,7 @@ export const authConfig: NextAuthOptions = {
         rememberMe: { label: "Remember me", type: "checkbox" }
       },
       async authorize(credentials) {
-        console.log("Attempting to authorize with credentials:", { email: credentials?.email });
-        
         if (!credentials?.email || !credentials?.password) {
-          console.log("Missing required credentials");
           return null;
         }
 
@@ -60,21 +57,17 @@ export const authConfig: NextAuthOptions = {
         const validatedFields = LoginSchema.safeParse(processedCredentials);
 
         if (!validatedFields.success) {
-          console.log("Validation failed:", validatedFields.error);
           return null;
         }
 
         const { email, password, rememberMe } = validatedFields.data;
         const user = await getUserByEmail(email);
-        console.log("User found:", user ? { id: user.id, email: user.email } : "No user found");
 
         if (!user || !user.password) {
-          console.log("User not found or no password");
           return null;
         }
 
         const passwordsMatch = await bcrypt.compare(password, user.password);
-        console.log("Password match:", passwordsMatch);
 
         if (!passwordsMatch) {
           return null;

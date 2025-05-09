@@ -36,7 +36,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ url });
   } catch (error) {
-    console.error("[UPLOAD] Error:", error);
     return new NextResponse("Internal Error", { status: 500 });
   }
 } 

@@ -43,7 +43,6 @@ export function GitHubRepoDisconnect({
       // Refresh the page to show the updated state
       window.location.reload();
     } catch (error) {
-      console.error("Error disconnecting repository:", error);
       toast.error("Failed to disconnect repository");
     }
   };

@@ -28,7 +28,6 @@ export async function GET() {
 
     return NextResponse.json(user)
   } catch (error) {
-    console.error("[USER_GET]", error)
     return new NextResponse("Internal Error", { status: 500 })
   }
 } 

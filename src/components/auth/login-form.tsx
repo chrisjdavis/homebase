@@ -40,7 +40,6 @@ export function LoginForm() {
       await login(values);
       router.push("/dashboard");
     } catch (error) {
-      console.error("Login failed:", error);
       setError(error instanceof Error ? error.message : "An unexpected error occurred");
     } finally {
       setIsLoading(false);

@@ -145,7 +145,6 @@ export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: Crea
         onTaskCreated();
       }
     } catch (error) {
-      console.error("[CreateTaskDialog] Failed to create task:", error);
       setError(error instanceof Error ? error.message : "Failed to create task");
       toast.error(error instanceof Error ? error.message : "Failed to create task");
     } finally {

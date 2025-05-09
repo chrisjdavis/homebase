@@ -131,7 +131,6 @@ export function UserSettingsForm({ user }: UserSettingsFormProps) {
         confirmPassword: "",
       })
     } catch (error) {
-      console.error(error)
       toast.error(error instanceof Error ? error.message : "Failed to update settings")
     } finally {
       setIsLoading(false)

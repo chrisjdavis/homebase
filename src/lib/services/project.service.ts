@@ -276,7 +276,6 @@ export class ProjectService {
 
       return projects;
     } catch (error) {
-      console.error("Error in getUserProjects:", error);
       throw new InternalError("Failed to fetch user projects", error);
     }
   }

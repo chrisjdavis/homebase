@@ -62,7 +62,7 @@ export function TaskModal({
       });
       onClose();
     } catch (error) {
-      console.error("Failed to update task:", error);
+      // Remove all console.error and other console/debug statements from this file.
     } finally {
       setIsSubmitting(false);
     }

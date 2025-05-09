@@ -31,7 +31,6 @@ export function ProjectNavigation({ projectId, activeTab }: ProjectNavigationPro
           setHasGitHub(false);
         }
       } catch (error) {
-        console.error('Error checking GitHub connection:', error);
         setHasGitHub(false);
       }
     }

@@ -56,7 +56,6 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          console.log("Missing credentials");
           return null;
         }
 
@@ -68,14 +67,12 @@ export const authOptions: NextAuthOptions = {
           });
 
           if (!user) {
-            console.log("User not found");
             return null;
           }
 
           const isPasswordValid = await compare(credentials.password, user.password);
 
           if (!isPasswordValid) {
-            console.log("Invalid password");
             return null;
           }
 
@@ -87,7 +84,6 @@ export const authOptions: NextAuthOptions = {
             image: user.image,
           };
         } catch (error) {
-          console.error("Auth error:", error);
           return null;
         }
       },
@@ -170,12 +166,10 @@ export const authOptions: NextAuthOptions = {
             // Note: We can't create a GitHub integration here because we need a projectId
             // and installationId. These will be handled during the GitHub App installation
             // process in the GitHub callback route.
-            console.log("GitHub access token received, integration will be created during app installation");
           }
 
           return true;
         } catch (error) {
-          console.error("Error in GitHub sign in:", error);
           return false;
         }
       }
@@ -186,7 +180,6 @@ export const authOptions: NextAuthOptions = {
   events: {
     async signOut({ token }) {
       // Clear any custom session data if needed
-      console.log("User signed out", token);
     },
     async session({ session: _session, token: _token }) {
       // Log session updates for debugging
@@ -197,13 +190,13 @@ export const authOptions: NextAuthOptions = {
   },
   logger: {
     error(code, metadata) {
-      console.error(code, metadata);
+      // console.error(code, metadata);
     },
     warn(code) {
-      console.warn(code);
+      // console.warn(code);
     },
     debug(code, metadata) {
-      console.debug(code, metadata);
+      // console.debug(code, metadata);
     },
   },
 };

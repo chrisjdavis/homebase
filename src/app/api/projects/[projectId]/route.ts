@@ -27,7 +27,6 @@ export async function GET(
 
     return NextResponse.json(project);
   } catch (error) {
-    console.error("Error fetching project:", error);
     return NextResponse.json(
       { error: "Failed to fetch project" },
       { status: 500 }
@@ -58,7 +57,6 @@ export async function PATCH(
 
     return NextResponse.json(project);
   } catch (error) {
-    console.error("Error updating project:", error);
     return NextResponse.json(
       { error: "Failed to update project" },
       { status: 500 }
@@ -83,7 +81,6 @@ export async function DELETE(
     await ProjectService.deleteProject(projectId, session.user.id);
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Error deleting project:", error);
     return NextResponse.json(
       { error: "Failed to delete project" },
       { status: 500 }

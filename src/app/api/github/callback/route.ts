@@ -6,10 +6,7 @@ import { GitHubService } from "@/lib/services/github";
 
 export async function GET(req: Request) {
   try {
-    console.log('GitHub callback received:', new URL(req.url).searchParams.toString());
-    
     const session = await getServerSession(authOptions);
-    console.log('Session:', session ? 'authenticated' : 'not authenticated');
 
     if (!session?.user) {
       return new NextResponse("Unauthorized", { status: 401 });
@@ -19,9 +16,6 @@ export async function GET(req: Request) {
     const installationId = searchParams.get("installation_id");
     const state = searchParams.get("state"); // This is our projectId
 
-    console.log('Installation ID:', installationId);
-    console.log('Project ID (state):', state);
-
     if (!installationId || !state) {
       return new NextResponse("Invalid request", { status: 400 });
     }
@@ -30,7 +24,6 @@ export async function GET(req: Request) {
     
     // Verify the installation has the necessary permissions
     const isValid = await githubService.verifyInstallation(parseInt(installationId));
-    console.log('Installation verification:', isValid ? 'valid' : 'invalid');
     
     if (!isValid) {
       return new NextResponse("Installation verification failed. Please ensure all required permissions are granted.", { status: 400 });
@@ -55,11 +48,8 @@ export async function GET(req: Request) {
       },
     });
 
-    console.log('Integration stored successfully');
-
     // Redirect back to project settings
     const redirectUrl = `/projects/${state}/settings?integration=success`;
-    console.log('Redirecting to:', redirectUrl);
     
     return new Response(null, {
       status: 302,
@@ -68,7 +58,6 @@ export async function GET(req: Request) {
       },
     });
   } catch (error) {
-    console.error("Error in GitHub callback:", error);
     return new NextResponse("Internal Server Error", { status: 500 });
   }
 } 

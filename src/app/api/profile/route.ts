@@ -30,7 +30,6 @@ export async function PATCH(req: Request) {
 
     return NextResponse.json(user);
   } catch (error) {
-    console.error("[PROFILE_PATCH]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 } 

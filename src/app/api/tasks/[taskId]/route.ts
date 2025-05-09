@@ -66,7 +66,6 @@ export async function PATCH(
 
     return NextResponse.json(updatedTask);
   } catch (error) {
-    console.error("[TASK_UPDATE]", error);
     if (error instanceof z.ZodError) {
       return new NextResponse("Invalid request data", { status: 422 });
     }

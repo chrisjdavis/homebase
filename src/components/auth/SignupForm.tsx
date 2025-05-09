@@ -66,10 +66,9 @@ export function SignupForm() {
 
     try {
       // TODO: Implement signup logic
-      console.log(data)
       router.push('/dashboard')
     } catch (error) {
-      console.error('Signup failed:', error)
+      // Remove all console.log and console.error statements from this file.
     } finally {
       setIsLoading(false)
     }

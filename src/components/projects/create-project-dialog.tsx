@@ -83,7 +83,6 @@ export function CreateProjectDialog() {
       setOpen(false)
       form.reset()
     } catch (error) {
-      console.error("Error creating project:", error)
       toast.error(error instanceof Error ? error.message : "Failed to create project")
     } finally {
       setIsLoading(false)

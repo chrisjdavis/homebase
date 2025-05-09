@@ -60,7 +60,6 @@ export function ProjectSettings({ project }: ProjectSettingsProps) {
       toast.success("Project settings updated successfully");
       router.refresh();
     } catch (error) {
-      console.error("Failed to update project settings:", error);
       toast.error("Failed to update project settings");
     } finally {
       setIsLoading(false);
@@ -88,7 +87,6 @@ export function ProjectSettings({ project }: ProjectSettingsProps) {
       setAvatarUrl(url);
       toast.success("Image uploaded successfully");
     } catch (error) {
-      console.error("Failed to upload image:", error);
       toast.error("Failed to upload image");
     }
   }
@@ -113,7 +111,6 @@ export function ProjectSettings({ project }: ProjectSettingsProps) {
       toast.success("Project archived successfully");
       router.push("/dashboard");
     } catch (error) {
-      console.error("Failed to archive project:", error);
       toast.error("Failed to archive project");
     } finally {
       setIsArchiving(false);
@@ -134,7 +131,6 @@ export function ProjectSettings({ project }: ProjectSettingsProps) {
       toast.success("Project deleted successfully");
       router.push("/dashboard");
     } catch (error) {
-      console.error("Failed to delete project:", error);
       toast.error("Failed to delete project");
     } finally {
       setIsDeleting(false);

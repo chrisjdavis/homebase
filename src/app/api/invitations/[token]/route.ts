@@ -35,7 +35,6 @@ export async function GET(
 
     return NextResponse.json(invitation);
   } catch (error) {
-    console.error("[INVITATION_GET]", error);
     return new NextResponse("Internal error", { status: 500 });
   }
 }
@@ -61,7 +60,6 @@ export async function POST(
 
     return NextResponse.json(member);
   } catch (error) {
-    console.error("Error accepting invitation:", error);
     return NextResponse.json(
       { error: "Failed to accept invitation" },
       { status: 500 }

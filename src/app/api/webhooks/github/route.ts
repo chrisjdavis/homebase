@@ -80,7 +80,6 @@ export async function POST(req: Request) {
 
     return new NextResponse('Webhook processed successfully', { status: 200 });
   } catch (error) {
-    console.error('Webhook processing error:', error);
     return new NextResponse('Internal server error', { status: 500 });
   }
 } 

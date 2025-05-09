@@ -22,7 +22,6 @@ export async function GET() {
 
     return NextResponse.json({ integrations });
   } catch (error) {
-    console.error('Error fetching GitHub integrations:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 } 

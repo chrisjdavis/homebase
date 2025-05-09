@@ -52,7 +52,6 @@ export function GitHubIntegration({
         toast.success('GitHub integration connected successfully');
       }
     } catch (error) {
-      console.error('Error checking GitHub integration:', error);
       setIsConnected(false);
     }
   };
@@ -73,7 +72,6 @@ export function GitHubIntegration({
       // No integrations, proceed with normal flow
       await startNormalConnect();
     } catch (error) {
-      console.error('Error checking for existing integrations:', error);
       toast.error('Failed to check for existing GitHub connections.');
     } finally {
       setIsLoading(false);
@@ -94,7 +92,6 @@ export function GitHubIntegration({
         throw new Error('No authorization URL received');
       }
     } catch (error) {
-      console.error('Error connecting to GitHub:', error);
       toast.error('Failed to connect to GitHub. Please try again.');
     } finally {
       setIsLoading(false);
@@ -117,7 +114,6 @@ export function GitHubIntegration({
       toast.success('GitHub connection reused successfully');
       checkIntegrationStatus();
     } catch (error) {
-      console.error('Error reusing GitHub connection:', error);
       toast.error('Failed to reuse GitHub connection.');
     } finally {
       setIsLoading(false);
@@ -139,7 +135,6 @@ export function GitHubIntegration({
       toast.success('Successfully disconnected from GitHub');
       router.refresh();
     } catch (error) {
-      console.error('Error disconnecting from GitHub:', error);
       toast.error('Failed to disconnect from GitHub. Please try again.');
     } finally {
       setIsLoading(false);

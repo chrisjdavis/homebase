@@ -22,7 +22,6 @@ export async function sendEmail({ to, subject, html }: SendEmailOptions) {
       html,
     });
   } catch (error) {
-    console.error("[EMAIL_SEND]", error);
     throw error;
   }
 } 
