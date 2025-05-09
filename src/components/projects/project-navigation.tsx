@@ -14,9 +14,10 @@ interface NavItem {
 
 interface ProjectNavigationProps {
   projectId: string;
+  activeTab?: string;
 }
 
-export function ProjectNavigation({ projectId }: ProjectNavigationProps) {
+export function ProjectNavigation({ projectId, activeTab }: ProjectNavigationProps) {
   const pathname = usePathname();
   const [hasGitHub, setHasGitHub] = useState(false);
 
@@ -97,7 +98,9 @@ export function ProjectNavigation({ projectId }: ProjectNavigationProps) {
   return (
     <nav className="flex items-center space-x-4 border-b">
       {navItems.map((item) => {
-        const isActive = pathname === item.href;
+        const isActive = activeTab
+          ? item.label.toLowerCase() === activeTab.toLowerCase()
+          : pathname === item.href;
         return (
           <Link
             key={item.href}

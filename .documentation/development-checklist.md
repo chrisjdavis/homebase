@@ -205,5 +205,7 @@
 - [x] User feedback system
 
 ---
-*Last Updated: May 6, 2024*
-*Status: In Progress - Phase 3 (Starting GitHub Integration)* 
+*Last Updated: 2024-06-10*
+*Status: In Progress - Phase 3 (Starting GitHub Integration)*
+
+Note: The ProjectNavigation component now accepts an optional activeTab prop to allow explicit tab highlighting, used for the task details page to highlight "List". 

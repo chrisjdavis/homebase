@@ -28,7 +28,7 @@ export default async function TaskPage({ params }: TaskPageProps) {
   return (
     <div className="space-y-6">
       <ProjectHeader project={project} />
-      <ProjectNavigation projectId={project.id} />
+      <ProjectNavigation projectId={project.id} activeTab="List" />
       <TaskDetails task={task} project={project} />
     </div>
   );
