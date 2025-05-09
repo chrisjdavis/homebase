@@ -23,9 +23,7 @@ interface Project {
 
 export function ProjectsClient() {
   const router = useRouter()
-  const { data: projects = [], isLoading, error } = useProjects()
-
-  console.log("ProjectsClient render:", { projects, isLoading, error })
+  const { data: projects = [], isLoading, error: _error } = useProjects()
 
   const columns: ColumnDef<Project>[] = [
     {

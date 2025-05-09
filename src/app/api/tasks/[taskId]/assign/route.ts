@@ -8,18 +8,14 @@ export async function POST(
   { params }: { params: Promise<{ taskId: string }> }
 ) {
   try {
-    console.log("[TASK_ASSIGN] Starting task assignment...");
     const session = await getServerSession(authConfig);
-    console.log("[TASK_ASSIGN] Session:", session);
 
     if (!session?.user?.id) {
-      console.log("[TASK_ASSIGN] No session or user ID found");
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
     const { assigneeId } = await req.json();
     const { taskId } = await params;
-    console.log("[TASK_ASSIGN] Request data:", { taskId, assigneeId });
 
     // Verify task exists and user has access
     const task = await prisma.task.findUnique({
@@ -28,7 +24,6 @@ export async function POST(
     });
 
     if (!task) {
-      console.log("[TASK_ASSIGN] Task not found:", taskId);
       return new NextResponse("Task not found", { status: 404 });
     }
 
@@ -44,7 +39,6 @@ export async function POST(
     });
 
     if (!project) {
-      console.log("[TASK_ASSIGN] User does not have access to project:", task.projectId);
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
@@ -60,12 +54,10 @@ export async function POST(
     });
 
     if (!isTeamMember) {
-      console.log("[TASK_ASSIGN] Assignee is not a team member:", assigneeId);
       return new NextResponse("Assignee must be a team member", { status: 400 });
     }
 
     // Update task assignee
-    console.log("[TASK_ASSIGN] Updating task assignee...");
     const updatedTask = await prisma.task.update({
       where: { id: taskId },
       data: { assigneeId },
@@ -74,11 +66,9 @@ export async function POST(
         creator: true,
       }
     });
-    console.log("[TASK_ASSIGN] Task updated successfully:", updatedTask);
 
     return NextResponse.json(updatedTask);
   } catch (error) {
-    console.error("[TASK_ASSIGN] Error details:", error);
     return new NextResponse("Internal Error", { status: 500 });
   }
 }
@@ -88,17 +78,13 @@ export async function DELETE(
   { params }: { params: Promise<{ taskId: string }> }
 ) {
   try {
-    console.log("[TASK_UNASSIGN] Starting task unassignment...");
     const session = await getServerSession(authConfig);
-    console.log("[TASK_UNASSIGN] Session:", session);
 
     if (!session?.user?.id) {
-      console.log("[TASK_UNASSIGN] No session or user ID found");
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
     const { taskId } = await params;
-    console.log("[TASK_UNASSIGN] Request data:", { taskId });
 
     // Verify task exists and user has access
     const task = await prisma.task.findUnique({
@@ -107,7 +93,6 @@ export async function DELETE(
     });
 
     if (!task) {
-      console.log("[TASK_UNASSIGN] Task not found:", taskId);
       return new NextResponse("Task not found", { status: 404 });
     }
 
@@ -123,12 +108,10 @@ export async function DELETE(
     });
 
     if (!project) {
-      console.log("[TASK_UNASSIGN] User does not have access to project:", task.projectId);
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
     // Remove task assignee
-    console.log("[TASK_UNASSIGN] Removing task assignee...");
     const updatedTask = await prisma.task.update({
       where: { id: taskId },
       data: { assigneeId: null },
@@ -137,11 +120,9 @@ export async function DELETE(
         creator: true,
       }
     });
-    console.log("[TASK_UNASSIGN] Task updated successfully:", updatedTask);
 
     return NextResponse.json(updatedTask);
   } catch (error) {
-    console.error("[TASK_UNASSIGN] Error details:", error);
     return new NextResponse("Internal Error", { status: 500 });
   }
 } 

@@ -5,26 +5,32 @@ import { prisma } from "@/lib/prisma";
 
 export async function GET(
   request: Request,
-  { params }: { params: { projectId: string } }
+  { params }: { params: Promise<{ projectId: string }> }
 ) {
   try {
+    const { projectId } = await params;
     const session = await getServerSession();
     if (!session?.user) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
 
     const integration = await prisma.gitHubIntegration.findFirst({
-      where: { projectId: params.projectId },
+      where: { projectId },
     });
 
     if (!integration) {
-      return new NextResponse('No GitHub integration found', { status: 404 });
+      return NextResponse.json({ isConnected: false, integration: null });
     }
 
-    return NextResponse.json(integration);
+    console.log('GitHub integration check:', {
+      requestedProjectId: projectId,
+      foundIntegration: integration,
+    });
+
+    return NextResponse.json({ isConnected: true, integration });
   } catch (error) {
     console.error('Error fetching GitHub integration:', error);
-    return new NextResponse('Internal Server Error', { status: 500 });
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
 

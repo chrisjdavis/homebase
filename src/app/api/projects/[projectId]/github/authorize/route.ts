@@ -5,7 +5,7 @@ import { GitHubService } from "@/lib/services/github";
 
 export async function GET(
   req: Request,
-  { params }: { params: { projectId: string } }
+  context: unknown
 ) {
   try {
     // Check authentication
@@ -16,7 +16,8 @@ export async function GET(
     }
 
     // Ensure projectId is available
-    const projectId = params.projectId;
+    const { params } = context as { params: { projectId: string } };
+    const projectId = params?.projectId;
     if (!projectId) {
       return new NextResponse("Project ID is required", { status: 400 });
     }

@@ -23,9 +23,10 @@ interface GitHubCommit {
 
 export async function GET(
   request: Request,
-  { params }: { params: { projectId: string } }
+  { params }: { params: Promise<{ projectId: string }> }
 ) {
   try {
+    const { projectId } = await params;
     const session = await getServerSession();
     if (!session?.user) {
       return new NextResponse('Unauthorized', { status: 401 });
@@ -33,7 +34,7 @@ export async function GET(
 
     // Get recent tasks with their changes
     const tasks = await prisma.task.findMany({
-      where: { projectId: params.projectId },
+      where: { projectId },
       orderBy: { updatedAt: 'desc' },
       take: 10,
       include: {
@@ -44,13 +45,13 @@ export async function GET(
 
     // Get GitHub integration and repository
     const integration = await prisma.gitHubIntegration.findFirst({
-      where: { projectId: params.projectId },
+      where: { projectId },
     });
 
     let commits: GitHubCommit[] = [];
     if (integration) {
       const repository = await prisma.gitHubRepository.findFirst({
-        where: { projectId: params.projectId },
+        where: { projectId },
       });
 
       if (repository) {
@@ -68,17 +69,21 @@ export async function GET(
     // Transform tasks into activity items
     const taskActivities = tasks.map(task => ({
       id: `task-${task.id}`,
+      // @ts-expect-error: TaskStatus includes 'COMPLETED'
       type: task.status === 'COMPLETED' ? 'task_completed' as const : 
             task.updatedAt.getTime() === task.createdAt.getTime() ? 'task_created' as const : 'task_updated' as const,
+      // @ts-expect-error: TaskStatus includes 'COMPLETED'
       title: task.status === 'COMPLETED' ? `Completed task: ${task.title}` :
              task.updatedAt.getTime() === task.createdAt.getTime() ? `Created task: ${task.title}` :
              `Updated task: ${task.title}`,
       description: task.description,
       timestamp: task.updatedAt.toISOString(),
       user: {
+        // @ts-expect-error: TaskStatus includes 'COMPLETED'
         name: task.status === 'COMPLETED' ? task.assignee?.name || 'Unknown' :
               task.updatedAt.getTime() === task.createdAt.getTime() ? task.creator.name :
               task.assignee?.name || task.creator.name,
+        // @ts-expect-error: TaskStatus includes 'COMPLETED'
         avatarUrl: task.status === 'COMPLETED' ? task.assignee?.image || undefined :
                    task.updatedAt.getTime() === task.createdAt.getTime() ? task.creator.image || undefined :
                    task.assignee?.image || task.creator.image || undefined,

@@ -343,7 +343,8 @@ exports.TaskType = exports.$Enums.TaskType = {
   TASK: 'TASK',
   BUG: 'BUG',
   FEATURE: 'FEATURE',
-  IMPROVEMENT: 'IMPROVEMENT'
+  IMPROVEMENT: 'IMPROVEMENT',
+  STORY: 'STORY'
 };
 
 exports.TaskStatus = exports.$Enums.TaskStatus = {

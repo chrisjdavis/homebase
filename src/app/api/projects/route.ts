@@ -76,9 +76,7 @@ export async function GET(req: Request) {
       )
     }
 
-    console.log("Fetching projects for user:", session.user.id)
     const projects = await ProjectService.getUserProjects(session.user.id)
-    console.log("Projects found:", projects)
     
     return NextResponse.json(projects)
   } catch (error) {

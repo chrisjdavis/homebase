@@ -10,6 +10,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Plus } from "lucide-react";
 import { TaskPriority, TaskStatus, TaskType } from "@/types";
 import { toast } from "sonner";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { CalendarIcon } from "lucide-react";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
+import ReactDatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
 interface Task {
   id: string;
@@ -38,21 +45,32 @@ interface CreateTaskDialogProps {
     email: string;
     image: string | null;
   }[];
-  onTaskCreated?: (task: Task) => void;
+  onTaskCreated?: () => void;
 }
 
+/**
+ * CreateTaskDialog component for creating a new task, including title, description, status, priority, type, assignee, and due date.
+ *
+ * @param {CreateTaskDialogProps} props - The props for CreateTaskDialog.
+ * @param {string} props.projectId - The project ID.
+ * @param {Array} props.teamMembers - The list of team members for assignment.
+ * @param {() => void} [props.onTaskCreated] - Optional callback when a task is created.
+ * @returns {JSX.Element} The create task dialog UI.
+ */
 export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: CreateTaskDialogProps) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dueDate, setDueDate] = useState<Date | null>(null);
 
   const resetForm = () => {
     if (formRef.current) {
       formRef.current.reset();
       setError(null);
     }
+    setDueDate(null);
   };
 
   const handleOpenChange = (newOpen: boolean) => {
@@ -108,6 +126,7 @@ export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: Crea
           status,
           type,
           assigneeId: assigneeId === "unassigned" ? null : assigneeId,
+          dueDate: dueDate ? dueDate.toISOString() : null,
         }),
       });
 
@@ -117,19 +136,14 @@ export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: Crea
       }
 
       const task = await response.json();
-      console.log("[CreateTaskDialog] Task created successfully:", task);
 
       resetForm();
-      setOpen(false);
       toast.success("Task created successfully");
 
       // Call the onTaskCreated callback if provided
       if (onTaskCreated) {
-        onTaskCreated(task);
+        onTaskCreated();
       }
-
-      // Refresh the page data
-      router.refresh();
     } catch (error) {
       console.error("[CreateTaskDialog] Failed to create task:", error);
       setError(error instanceof Error ? error.message : "Failed to create task");
@@ -238,6 +252,22 @@ export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: Crea
                 ))}
               </SelectContent>
             </Select>
+          </div>
+          <div className="space-y-2">
+            <label htmlFor="dueDate" className="text-sm font-medium block">
+              Due Date
+            </label>
+            <ReactDatePicker
+              id="dueDate"
+              className="w-full"
+              selected={dueDate}
+              onChange={(date: Date | null) => setDueDate(date)}
+              dateFormat="PPP"
+              placeholderText="Pick a date"
+              customInput={<Input className="w-full" />}
+              isClearable
+              autoComplete="off"
+            />
           </div>
           {error && (
             <div className="text-sm text-red-500">

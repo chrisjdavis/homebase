@@ -128,3 +128,31 @@
 .dark .rdp-day_selected {
   color: hsl(var(--primary-foreground)) !important;
 }
+
+.prose-comment ul,
+.prose-comment ol {
+  margin-left: 1.5rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  padding-left: 0rem;
+  list-style-type: disc;
+}
+
+.prose-comment li {
+  margin-bottom: 0.5em;
+}
+
+.prose-comment blockquote {
+  border-left: 3px solid #ccc;
+  padding-left: 1em;
+  color: #666;
+  margin: 1em 0;
+}
+
+.prose-comment pre {
+  background: #f6f8fa;
+  padding: 0.75em 1em;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 1em 0;
+}

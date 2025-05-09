@@ -8,6 +8,7 @@ import { format } from "date-fns";
 import { TaskPriority, TaskStatus, TaskType } from "@/types";
 import { cn } from "@/lib/utils";
 import { DataTable } from "@/components/ui/data-table";
+import { TaskTypeIcon } from "@/components/projects/health/TaskTypeIcon";
 
 interface Task {
   id: string;
@@ -30,14 +31,6 @@ export function ProjectTasksTable({ tasks, projectId }: ProjectTasksTableProps) 
     {
       accessorKey: "title",
       header: "Title",
-    },
-    {
-      accessorKey: "description",
-      header: "Description",
-      cell: ({ row }) => {
-        const description = row.getValue("description") as string;
-        return <div className="max-w-md truncate">{description || "-"}</div>;
-      },
     },
     {
       accessorKey: "status",
@@ -75,11 +68,7 @@ export function ProjectTasksTable({ tasks, projectId }: ProjectTasksTableProps) 
       header: "Type",
       cell: ({ row }) => {
         const type = row.getValue("type") as TaskType;
-        return (
-          <Badge variant="outline" className="capitalize">
-            {type.toLowerCase()}
-          </Badge>
-        );
+        return <TaskTypeIcon type={type} />;
       },
     },
     {

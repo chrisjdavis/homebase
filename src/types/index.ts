@@ -20,7 +20,7 @@ export interface DashboardStats {
 
 export const taskStatuses = ["OPEN", "IN_PROGRESS", "DONE"] as const;
 export const taskPriorities = ["LOW", "MEDIUM", "HIGH"] as const;
-export const taskTypes = ["TASK", "BUG", "FEATURE", "IMPROVEMENT"] as const;
+export const taskTypes = ["TASK", "BUG", "FEATURE", "IMPROVEMENT", "STORY"] as const;
 
 export type TaskStatus = typeof taskStatuses[number];
 export type TaskPriority = typeof taskPriorities[number];

@@ -28,6 +28,7 @@ interface GitHubStatus {
 }
 
 export function GitHubIntegration({ project }: GitHubIntegrationProps) {
+  console.log('GitHubIntegration rendered', project.id);
   const [isConnected, setIsConnected] = useState(false);
   const [githubUsername, setGithubUsername] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -39,6 +40,11 @@ export function GitHubIntegration({ project }: GitHubIntegrationProps) {
         const data: GitHubStatus = await response.json();
         setIsConnected(data.isConnected);
         setGithubUsername(data.integration?.username || null);
+        console.log('GitHubIntegration state:', {
+          projectId: project.id,
+          isConnected: data.isConnected,
+          githubUsername: data.integration?.username || null,
+        });
       } catch (error) {
         console.error("Failed to check GitHub connection:", error);
       } finally {

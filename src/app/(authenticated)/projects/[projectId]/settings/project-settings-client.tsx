@@ -26,7 +26,7 @@ interface ExtendedProject extends Project {
 
 interface ProjectSettingsClientProps {
   project: ExtendedProject;
-  githubIntegration: {
+  _githubIntegration: {
     id: string;
     installationId: number;
   } | null;
@@ -47,7 +47,7 @@ const GitHubRepoSearchWrapper = ({ projectId }: { projectId: string }) => {
 
 export function ProjectSettingsClient({ 
   project, 
-  githubIntegration, 
+  _githubIntegration, 
   tab, 
   action 
 }: ProjectSettingsClientProps) {
@@ -76,7 +76,6 @@ export function ProjectSettingsClient({
           <TabsContent value="github" className="space-y-4">
             <GitHubIntegration 
               projectId={project.id}
-              isConnected={!!githubIntegration?.installationId}
             />
           </TabsContent>
 

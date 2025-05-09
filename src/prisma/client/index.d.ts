@@ -126,7 +126,8 @@ export const TaskType: {
   TASK: 'TASK',
   BUG: 'BUG',
   FEATURE: 'FEATURE',
-  IMPROVEMENT: 'IMPROVEMENT'
+  IMPROVEMENT: 'IMPROVEMENT',
+  STORY: 'STORY'
 };
 
 export type TaskType = (typeof TaskType)[keyof typeof TaskType]

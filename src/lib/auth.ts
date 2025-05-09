@@ -114,7 +114,7 @@ export const authOptions: NextAuthOptions = {
     },
     async jwt({ token, user, trigger, session }) {
       if (user) {
-        // Initial sign in
+        token.sub = user.id;
         token.role = user.role;
         token.picture = user.image;
         token.email = user.email;
@@ -141,10 +141,10 @@ export const authOptions: NextAuthOptions = {
 
       return token;
     },
-    async signIn({ user, account, profile }) {
+    async signIn({ user, account, profile: _githubProfile }) {
       if (account?.provider === "github") {
         try {
-          const githubProfile = profile as GitHubProfile;
+          const _unusedGithubProfile = _githubProfile as GitHubProfile;
           
           // Check if user exists
           let dbUser = await prisma.user.findUnique({
@@ -188,10 +188,10 @@ export const authOptions: NextAuthOptions = {
       // Clear any custom session data if needed
       console.log("User signed out", token);
     },
-    async session({ session, token }) {
+    async session({ session: _session, token: _token }) {
       // Log session updates for debugging
       if (process.env.NODE_ENV === "development") {
-        console.log("Session updated", { session, token });
+        // console.log("Session updated", { session, token });
       }
     },
   },

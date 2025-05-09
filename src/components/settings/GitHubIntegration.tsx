@@ -6,31 +6,41 @@ import { Button } from '@/components/ui/button';
 import { GitHubLogoIcon } from '@radix-ui/react-icons';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface GitHubIntegrationProps {
   projectId: string;
-  isConnected?: boolean;
+}
+
+interface Integration {
+  installationId: number;
+  // Add other fields as needed
 }
 
 export function GitHubIntegration({ 
-  projectId, 
-  isConnected: initialIsConnected = false
+  projectId
 }: GitHubIntegrationProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
-  const [isConnected, setIsConnected] = useState(initialIsConnected);
+  const [isConnected, setIsConnected] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [integrations, setIntegrations] = useState<Integration[]>([]);
+  const [selectedIntegration, setSelectedIntegration] = useState<string | null>(null);
 
   useEffect(() => {
-    // Check if we just completed integration
+    // Always check integration status on mount and when projectId changes
+    checkIntegrationStatus();
+    // Also check if we just completed integration
     if (searchParams.get('integration') === 'success') {
-      checkIntegrationStatus();
       // Clear the success parameter
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.delete('integration');
       window.history.replaceState({}, '', newUrl.toString());
     }
-  }, [searchParams]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId]);
 
   const checkIntegrationStatus = async () => {
     try {
@@ -38,23 +48,45 @@ export function GitHubIntegration({
       if (!response.ok) throw new Error('Failed to check integration status');
       const data = await response.json();
       setIsConnected(data.isConnected);
-      if (data.isConnected) {
+      if (data.isConnected && searchParams.get('integration') === 'success') {
         toast.success('GitHub integration connected successfully');
       }
     } catch (error) {
       console.error('Error checking GitHub integration:', error);
+      setIsConnected(false);
     }
   };
 
   const handleConnect = async () => {
+    setIsLoading(true);
+    try {
+      // Check for existing integrations
+      const res = await fetch('/api/github/integrations');
+      const data = await res.json();
+      if (data.integrations && data.integrations.length > 0) {
+        setIntegrations(data.integrations);
+        setSelectedIntegration(data.integrations[0].installationId.toString());
+        setShowModal(true);
+        setIsLoading(false);
+        return;
+      }
+      // No integrations, proceed with normal flow
+      await startNormalConnect();
+    } catch (error) {
+      console.error('Error checking for existing integrations:', error);
+      toast.error('Failed to check for existing GitHub connections.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const startNormalConnect = async () => {
     try {
       setIsLoading(true);
       const response = await fetch(`/api/projects/${projectId}/github/authorize`);
-      
       if (!response.ok) {
         throw new Error('Failed to start GitHub authorization');
       }
-      
       const data = await response.json();
       if (data.url) {
         window.location.href = data.url;
@@ -64,6 +96,29 @@ export function GitHubIntegration({
     } catch (error) {
       console.error('Error connecting to GitHub:', error);
       toast.error('Failed to connect to GitHub. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleReuse = async () => {
+    if (!selectedIntegration) return;
+    setIsLoading(true);
+    try {
+      const response = await fetch(`/api/projects/${projectId}/github/reuse`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ installationId: Number(selectedIntegration) }),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to reuse GitHub connection');
+      }
+      setShowModal(false);
+      toast.success('GitHub connection reused successfully');
+      checkIntegrationStatus();
+    } catch (error) {
+      console.error('Error reusing GitHub connection:', error);
+      toast.error('Failed to reuse GitHub connection.');
     } finally {
       setIsLoading(false);
     }
@@ -118,6 +173,44 @@ export function GitHubIntegration({
             {isLoading ? 'Please wait...' : (isConnected ? 'Disconnect' : 'Connect GitHub')}
           </Button>
         </div>
+
+        {/* Modal for reusing existing integration */}
+        {showModal && (
+          <Dialog open={showModal} onOpenChange={setShowModal}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Reuse Existing GitHub Connection</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <p>Select an existing GitHub connection to reuse for this project, or connect a different account.</p>
+                {integrations.length > 1 ? (
+                  <Select value={selectedIntegration!} onValueChange={setSelectedIntegration}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a GitHub connection" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {integrations.map((integration) => (
+                        <SelectItem key={integration.installationId} value={integration.installationId.toString()}>
+                          Installation #{integration.installationId}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <div>Installation #{integrations[0].installationId}</div>
+                )}
+                <div className="flex gap-2 justify-end">
+                  <Button onClick={handleReuse} disabled={isLoading}>
+                    {isLoading ? 'Reusing...' : 'Reuse selected connection'}
+                  </Button>
+                  <Button variant="outline" onClick={startNormalConnect} disabled={isLoading}>
+                    Connect a different account
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
 
         {isConnected && (
           <div className="space-y-4">

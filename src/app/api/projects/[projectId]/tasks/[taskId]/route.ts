@@ -45,6 +45,7 @@ export async function PATCH(
         priority: validatedData.priority,
         type: validatedData.type,
         assigneeId: validatedData.assigneeId || null,
+        dueDate: validatedData.dueDate ?? null,
       },
       include: {
         assignee: true,

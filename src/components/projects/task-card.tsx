@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Eye, GripVertical } from "lucide-react";
+import { TaskTypeIcon } from "@/components/projects/health/TaskTypeIcon";
 
 interface TaskCardProps {
   task: TaskWithAssignee;
@@ -92,7 +93,7 @@ export function TaskCard({
           </Button>
         </div>
         <div className="mt-3 flex items-center gap-2">
-          <Badge variant="outline">{task.type}</Badge>
+          <TaskTypeIcon type={task.type} />
           <Badge
             variant="outline"
             className={cn(

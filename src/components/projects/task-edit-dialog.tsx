@@ -37,13 +37,15 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { type Task, type Project } from "@/types";
 import * as z from "zod";
+import ReactDatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
 const taskSchema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().optional(),
   status: z.enum(["OPEN", "IN_PROGRESS", "DONE"]),
   priority: z.enum(["LOW", "MEDIUM", "HIGH"]),
-  type: z.enum(["TASK", "BUG", "FEATURE", "IMPROVEMENT"]),
+  type: z.enum(["TASK", "BUG", "FEATURE", "IMPROVEMENT", "STORY"]),
   assigneeId: z.union([z.literal("unassigned"), z.string()]).nullable(),
   dueDate: z.string().nullable(),
 });
@@ -219,6 +221,7 @@ export function TaskEditDialog({
                       <SelectItem value="BUG">Bug</SelectItem>
                       <SelectItem value="FEATURE">Feature</SelectItem>
                       <SelectItem value="IMPROVEMENT">Improvement</SelectItem>
+                      <SelectItem value="STORY">Story</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -230,40 +233,20 @@ export function TaskEditDialog({
               control={form.control}
               name="dueDate"
               render={({ field }) => (
-                <FormItem className="flex flex-col">
+                <FormItem className="flex flex-col w-full">
                   <FormLabel>Due Date</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className={cn(
-                            "w-full pl-3 text-left font-normal",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value ? (
-                            format(new Date(field.value), "PPP")
-                          ) : (
-                            <span>Pick a date</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={field.value || undefined}
-                        onSelect={field.onChange}
-                        disabled={(date) =>
-                          date < new Date(new Date().setHours(0, 0, 0, 0))
-                        }
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
+                  <FormControl>
+                    <ReactDatePicker
+                      id="dueDate"
+                      selected={field.value ? new Date(field.value) : null}
+                      onChange={(date: Date | null) => field.onChange(date ? date.toISOString() : null)}
+                      dateFormat="PPP"
+                      placeholderText="Pick a date"
+                      customInput={<Input className="w-full" />}
+                      isClearable
+                      autoComplete="off"
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

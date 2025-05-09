@@ -61,63 +61,51 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [activeTask, setActiveTask] = useState<TaskWithAssignee | null>(null);
 
-  const handleTaskCreated = async (task: TaskWithAssignee) => {
-    console.log("[ProjectBoard] Task created callback received:", task);
+  const handleTaskCreated = async () => {
     try {
-      // Update local state immediately with the new task
-      setTasks((prevTasks: typeof project.tasks) => [...prevTasks, task]);
+      const updatedTasks = await fetchTasks();
+      setTasks(updatedTasks);
       toast.success("Task created successfully");
     } catch (error) {
-      console.error("[ProjectBoard] Failed to update tasks after creation:", error);
       toast.error("Failed to update tasks");
     }
   };
 
   const fetchTasks = async () => {
     try {
-      console.log("[ProjectBoard] Fetching tasks for project:", project.id);
-      const response = await fetch(`/api/projects/${project.id}/tasks`, {
+      const response = await fetch(`/api/projects/${project.id}/tasks?ts=${Date.now()}`, {
         credentials: 'include'
       });
       if (!response.ok) {
         throw new Error(`Failed to fetch tasks: ${response.statusText}`);
       }
       const data = await response.json();
-      console.log("[ProjectBoard] Fetched tasks response:", data);
       return data;
     } catch (error) {
-      console.error("[ProjectBoard] Failed to fetch tasks:", error);
       toast.error("Failed to fetch tasks");
       return [];
     }
   };
 
   const filteredAndSortedTasks = useMemo(() => {
-    console.log("[ProjectBoard] Current tasks state:", tasks);
     let filteredTasks = tasks;
 
     // Apply search filter
     if (searchQuery) {
-      console.log("[ProjectBoard] Applying search filter:", searchQuery);
       filteredTasks = filteredTasks.filter((task: typeof project.tasks[0]) =>
         task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         task.description?.toLowerCase().includes(searchQuery.toLowerCase())
       );
-      console.log("[ProjectBoard] Tasks after search filter:", filteredTasks);
     }
 
     // Apply status filter
     if (statusFilter !== "ALL") {
-      console.log("[ProjectBoard] Applying status filter:", statusFilter);
       filteredTasks = filteredTasks.filter((task: typeof project.tasks[0]) => task.status === statusFilter);
-      console.log("[ProjectBoard] Tasks after status filter:", filteredTasks);
     }
 
     // Apply priority filter
     if (priorityFilter !== "ALL") {
-      console.log("[ProjectBoard] Applying priority filter:", priorityFilter);
       filteredTasks = filteredTasks.filter((task: typeof project.tasks[0]) => task.priority === priorityFilter);
-      console.log("[ProjectBoard] Tasks after priority filter:", filteredTasks);
     }
 
     // Sort tasks
@@ -131,7 +119,6 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
           return 0;
       }
     });
-    console.log("[ProjectBoard] Final sorted tasks:", sortedTasks);
     return sortedTasks;
   }, [tasks, searchQuery, sortBy, statusFilter, priorityFilter, project]);
 
@@ -146,7 +133,6 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
   };
 
   const tasksByStatus = useMemo(() => {
-    console.log("[ProjectBoard] Creating tasksByStatus from filtered tasks:", filteredAndSortedTasks);
     const result = {
       "TODO": [],
       "IN_PROGRESS": [],
@@ -161,7 +147,6 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
       }
     });
     
-    console.log("[ProjectBoard] Final tasksByStatus:", result);
     return result;
   }, [filteredAndSortedTasks, project]);
 
@@ -188,7 +173,6 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
 
     const taskData = active.data.current;
     if (!taskData || taskData.type !== "task") {
-      console.error("[ProjectBoard] Invalid drag data:", taskData);
       return;
     }
 
@@ -196,12 +180,6 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
     const newColumn = over.id as string;
     const currentColumn = taskData.task.status === "OPEN" ? "TODO" : taskData.task.status;
     
-    console.log("[ProjectBoard] Drag end:", {
-      taskId,
-      currentColumn,
-      newColumn
-    });
-
     // Only update if moving to a different column
     if (currentColumn !== newColumn) {
       handleStatusChange(taskId, newColumn);
@@ -216,7 +194,6 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
       // Find the task we're updating
       const taskToUpdate = tasks.find((t: TaskType) => t.id === taskId);
       if (!taskToUpdate) {
-        console.error("[ProjectBoard] Task not found:", taskId);
         return;
       }
 
@@ -225,14 +202,6 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
 
       // Convert column name to API status
       const newStatus = getApiStatus(newColumn);
-
-      console.log("[ProjectBoard] Updating task:", {
-        taskId,
-        oldStatus: taskToUpdate.status,
-        newStatus,
-        oldColumn: getDisplayStatus(taskToUpdate.status),
-        newColumn
-      });
 
       // Update local state immediately
       const updatedTasks = tasks.map((task: TaskType) =>
@@ -252,20 +221,12 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({ message: response.statusText }));
-        console.error("[ProjectBoard] Server response:", {
-          status: response.status,
-          statusText: response.statusText,
-          error: errorData
-        });
         throw new Error(errorData.message || `Failed to update task status: ${response.statusText}`);
       }
 
       const updatedTask = await response.json();
-      console.log("[ProjectBoard] Task updated successfully:", updatedTask);
       toast.success("Task status updated");
     } catch (error) {
-      console.error("[ProjectBoard] Failed to update task status:", error);
-      
       // Restore the previous state if we have it
       if (savedTask) {
         const revertedTasks = tasks.map((task: TaskType) =>
@@ -298,7 +259,6 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
       setTasks(updatedTasks);
       toast.success("Task priority updated");
     } catch (error) {
-      console.error("Failed to update task priority:", error);
       toast.error("Failed to update task priority");
     }
   }
@@ -323,7 +283,6 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
       setTasks(updatedTasks);
       toast.success("Task type updated");
     } catch (error) {
-      console.error("Failed to update task type:", error);
       toast.error("Failed to update task type");
     }
   }
@@ -348,7 +307,6 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
       setTasks(updatedTasks);
       toast.success("Task assignment updated");
     } catch (error) {
-      console.error("Failed to update task assignment:", error);
       toast.error("Failed to update task assignment");
     }
   }
@@ -385,7 +343,6 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
       setTasks(updatedTasks);
       toast.success("Task updated successfully");
     } catch (error) {
-      console.error("Failed to update task:", error);
       toast.error(error instanceof Error ? error.message : "Failed to update task");
     }
   }

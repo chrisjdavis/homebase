@@ -5,9 +5,10 @@ import { getGitHubAppOctokit } from '@/lib/services/github';
 
 export async function GET(
   request: Request,
-  { params }: { params: { projectId: string } }
+  context: unknown
 ) {
   try {
+    const { params } = context as { params: { projectId: string } };
     const session = await getServerSession();
     if (!session?.user) {
       return new NextResponse('Unauthorized', { status: 401 });

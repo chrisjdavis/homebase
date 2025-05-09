@@ -114,7 +114,7 @@ export default async function Page({ params, searchParams }: Props) {
   return (
     <ProjectSettingsClient 
       project={project}
-      githubIntegration={githubIntegration}
+      _githubIntegration={githubIntegration}
       tab={tab}
       action={action}
     />

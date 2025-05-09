@@ -21,15 +21,6 @@ export async function PATCH(request: Request) {
     const avatar = formData.get("avatar") as File | null
     const removeAvatar = formData.get("removeAvatar") === "true"
 
-    console.log('Received form data:', {
-      name,
-      email,
-      hasCurrentPassword: !!currentPassword,
-      hasNewPassword: !!newPassword,
-      hasAvatar: !!avatar,
-      removeAvatar,
-    })
-
     // Get current user
     const user = await prisma.user.findUnique({
       where: { id: session.user.id },
@@ -68,16 +59,12 @@ export async function PATCH(request: Request) {
     // Handle avatar upload or removal
     let imageUpdate = {}
     if (removeAvatar) {
-      console.log('Removing avatar')
       imageUpdate = { image: null }
     } else if (avatar) {
-      console.log('Uploading avatar:', avatar.name, avatar.type, avatar.size)
       try {
         const avatarUrl = await uploadImage(avatar)
-        console.log('Avatar uploaded successfully:', avatarUrl)
         imageUpdate = { image: avatarUrl }
       } catch (error) {
-        console.error('Error uploading avatar:', error)
         return new NextResponse("Failed to upload avatar", { status: 500 })
       }
     }
@@ -93,13 +80,6 @@ export async function PATCH(request: Request) {
       },
     })
 
-    console.log('User updated successfully:', {
-      id: updatedUser.id,
-      name: updatedUser.name,
-      email: updatedUser.email,
-      image: updatedUser.image,
-    })
-
     return NextResponse.json({
       user: {
         id: updatedUser.id,
@@ -110,7 +90,6 @@ export async function PATCH(request: Request) {
       },
     })
   } catch (error) {
-    console.error("[USER_SETTINGS_PATCH]", error)
     return new NextResponse("Internal Error", { status: 500 })
   }
 } 

@@ -29,8 +29,8 @@ export async function POST(
       return NextResponse.json({ error: "User not found" }, { status: 401 });
     }
 
-    const { title, description, priority, status, type, assigneeId } = await req.json();
-    console.log("[TASKS_POST] Request data:", { title, description, priority, status, type, assigneeId });
+    const { title, description, priority, status, type, assigneeId, dueDate } = await req.json();
+    console.log("[TASKS_POST] Request data:", { title, description, priority, status, type, assigneeId, dueDate });
 
     // Validate input
     if (!title || !title.trim()) {
@@ -100,6 +100,7 @@ export async function POST(
       projectId,
       assigneeId,
       creatorId: user.id,
+      dueDate,
     });
 
     const task = await prisma.task.create({
@@ -112,6 +113,7 @@ export async function POST(
         projectId,
         assigneeId,
         creatorId: user.id,
+        dueDate: dueDate ? new Date(dueDate) : undefined,
       },
       include: {
         assignee: {

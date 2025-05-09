@@ -1,18 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 
 async function getProjects() {
-  console.log("Fetching projects...");
   const response = await fetch("/api/projects");
-  console.log("Response status:", response.status);
   
   if (!response.ok) {
-    const error = await response.text();
-    console.error("Error fetching projects:", error);
+    const _error = await response.text();
     throw new Error("Failed to fetch projects");
   }
   
   const data = await response.json();
-  console.log("Projects data:", data);
   return data;
 }
 

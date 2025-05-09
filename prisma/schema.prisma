@@ -276,6 +276,7 @@ enum TaskType {
   BUG
   FEATURE
   IMPROVEMENT
+  STORY
 }
 
 enum TaskStatus {
