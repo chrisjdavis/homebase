@@ -67,17 +67,15 @@ export function CommitsTab({ projectId }: CommitsTabProps) {
   }
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="space-y-4">
       {commits.map((commit) => (
-        <Card key={commit.sha} className="p-4 hover:bg-gray-50 transition-colors">
-          <a
-            href={commit.html_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block"
-          >
-            <div className="flex items-start gap-4">
-              <Avatar className="w-10 h-10">
+        <div
+          key={commit.sha}
+          className="group border border-border bg-card/80 rounded-lg p-5 transition-shadow hover:shadow-lg flex flex-col gap-2"
+        >
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <Avatar className="w-9 h-9">
                 <AvatarImage
                   src={commit.author?.avatar_url}
                   alt={commit.author?.login || commit.commit.author.name}
@@ -87,20 +85,33 @@ export function CommitsTab({ projectId }: CommitsTabProps) {
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm text-gray-900 truncate">
+                <a
+                  href={commit.html_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-primary hover:underline break-words"
+                >
                   {commit.commit.message}
-                </p>
-                <div className="flex items-center gap-2 mt-1 text-sm text-gray-500">
-                  <span>{commit.author?.login || commit.commit.author.name}</span>
-                  <span>•</span>
-                  <span>
-                    {format(new Date(commit.commit.author.date), 'MMM d, yyyy')}
-                  </span>
+                </a>
+                <div className="text-xs text-muted-foreground mt-1 truncate">
+                  <span className="font-mono text-xs text-accent-foreground/80">{commit.sha.slice(0, 7)}</span>
+                  <span className="mx-2">•</span>
+                  {commit.author?.login || commit.commit.author.name}
+                  <span className="mx-2">•</span>
+                  {format(new Date(commit.commit.author.date), 'MMM d, yyyy')}
                 </div>
               </div>
             </div>
-          </a>
-        </Card>
+            <a
+              href={commit.html_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-medium text-blue-500 underline opacity-80 group-hover:opacity-100 ml-2 whitespace-nowrap"
+            >
+              View
+            </a>
+          </div>
+        </div>
       ))}
     </div>
   );

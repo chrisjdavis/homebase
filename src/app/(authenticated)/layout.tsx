@@ -36,14 +36,14 @@ export default async function AuthenticatedLayout({
       {/* Main Content */}
       <div className="flex flex-1 flex-col">
         <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <div className="container flex h-14 items-center justify-end">
+          <div className="container flex h-14 items-center justify-end px-6 sm:px-8">
             <div className="flex items-center">
               <UserAvatar />
             </div>
           </div>
         </header>
         <main className="flex-1 overflow-auto">
-          <div className="container py-6">
+          <div className="container py-6 px-6 sm:px-8">
             {children}
           </div>
         </main>

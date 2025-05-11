@@ -36,12 +36,8 @@ export default async function CommitsPage({ params }: ProjectPageProps) {
       <ProjectHeader project={project} />
       <ProjectNavigation projectId={project.id} />
       
-      <div className="rounded-lg border bg-card">
-        <div className="p-6">
-          <h2 className="text-xl font-semibold mb-4">Commit History</h2>
-          <CommitsTab projectId={project.id} />
-        </div>
-      </div>
+      <h2 className="text-xl font-semibold mb-4">Commit History</h2>
+      <CommitsTab projectId={project.id} />
     </div>
   );
 } 

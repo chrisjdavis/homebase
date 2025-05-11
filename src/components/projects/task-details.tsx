@@ -294,17 +294,36 @@ export function TaskDetails({ task, project }: TaskDetailsProps) {
                 ) : (
                   <div className="space-y-4">
                     {commits.map((commit) => (
-                      <div key={commit.commitSha} className="p-4 bg-white/5 rounded-md">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <a href={commit.url} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-600 hover:underline">
+                      <div
+                        key={commit.commitSha}
+                        className="group border border-border bg-card/80 rounded-lg p-5 transition-shadow hover:shadow-lg flex flex-col gap-2"
+                      >
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="flex-1 min-w-0">
+                            <a
+                              href={commit.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-semibold text-primary hover:underline break-words"
+                            >
                               {commit.message}
                             </a>
-                            <div className="text-xs text-muted-foreground mt-1">
-                              {commit.author} • {new Date(commit.createdAt).toLocaleString()}
+                            <div className="text-xs text-muted-foreground mt-1 truncate">
+                              <span className="font-mono text-xs text-accent-foreground/80">{commit.commitSha.slice(0, 7)}</span>
+                              <span className="mx-2">•</span>
+                              {commit.author}
+                              <span className="mx-2">•</span>
+                              {new Date(commit.createdAt).toLocaleString()}
                             </div>
                           </div>
-                          <a href={commit.url} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-500 underline ml-2">View</a>
+                          <a
+                            href={commit.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs font-medium text-blue-500 underline opacity-80 group-hover:opacity-100 ml-2 whitespace-nowrap"
+                          >
+                            View
+                          </a>
                         </div>
                       </div>
                     ))}
