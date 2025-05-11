@@ -3,7 +3,6 @@
 # .next
 Dockerfile
 .dockerignore
-.env*
 .git
 .gitignore
 *.md
