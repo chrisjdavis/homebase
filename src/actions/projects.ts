@@ -35,6 +35,7 @@ export async function getProjectWithTasks(projectId: string) {
       tasks: {
         select: {
           id: true,
+          shortId: true,
           title: true,
           description: true,
           status: true,

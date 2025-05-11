@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { headers } from 'next/headers';
 import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 
@@ -17,12 +16,10 @@ function verifyGitHubWebhook(payload: string, signature: string, secret: string)
 export async function POST(req: Request) {
   try {
     const payload = await req.text();
-    const headersList = await headers();
-    
-    // Get GitHub event headers
-    const event = headersList.get('x-github-event') || '';
-    const signature = headersList.get('x-hub-signature-256') || '';
-    const deliveryId = headersList.get('x-github-delivery') || '';
+    // Use lowercase header keys for lookup
+    const event = req.headers.get('x-github-event') || req.headers.get('X-GitHub-Event') || '';
+    const signature = req.headers.get('x-hub-signature-256') || req.headers.get('X-Hub-Signature-256') || '';
+    const deliveryId = req.headers.get('x-github-delivery') || req.headers.get('X-GitHub-Delivery') || '';
 
     if (!event || !signature || !deliveryId) {
       return new NextResponse('Missing required headers', { status: 400 });
@@ -67,7 +64,47 @@ export async function POST(req: Request) {
     // Handle different event types
     switch (event) {
       case 'push':
-        // Handle push events
+        // Handle push events: link commits to tasks by shortId
+        const commits = webhookData.commits || [];
+        for (const commit of commits) {
+          const message = commit.message || '';
+          // Match all shortId patterns (e.g., task-1, bug-2, story-3)
+          const shortIdMatches = message.matchAll(/(task|bug|feature|improvement|story)-\d+/gi);
+          for (const match of shortIdMatches) {
+            const shortId = match[0].toLowerCase();
+            // Find the task in this project with this shortId
+            const task = await prisma.task.findFirst({
+              where: {
+                projectId: repository.projectId!,
+                AND: [
+                  { shortId: { equals: shortId } },
+                ],
+              },
+            });
+            if (task) {
+              await prisma.taskCommit.upsert({
+                where: {
+                  taskId_commitSha: {
+                    taskId: task.id,
+                    commitSha: commit.id || commit.sha,
+                  },
+                },
+                update: {
+                  message,
+                  url: commit.url || '',
+                  author: commit.author?.name || commit.author?.username || '',
+                },
+                create: {
+                  taskId: task.id,
+                  commitSha: commit.id || commit.sha,
+                  message,
+                  url: commit.url || '',
+                  author: commit.author?.name || commit.author?.username || '',
+                },
+              });
+            }
+          }
+        }
         break;
       case 'pull_request':
         // Handle PR events

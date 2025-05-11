@@ -23,6 +23,7 @@ interface ProjectBoardProps {
   project: ProjectWithOwner & {
     tasks: {
       id: string;
+      shortId: string;
       title: string;
       description: string | null;
       status: TaskStatus;
@@ -31,6 +32,7 @@ interface ProjectBoardProps {
       projectId: string;
       createdAt: Date;
       updatedAt: Date;
+      dueDate?: Date | null;
       assignee: {
         id: string;
         name: string | null;

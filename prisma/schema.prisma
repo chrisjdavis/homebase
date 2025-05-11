@@ -220,6 +220,7 @@ model AuditLog {
 
 model Task {
   id          String       @id @default(cuid())
+  shortId     String       // User-friendly ID like 'task-1', 'bug-2', etc.
   title       String
   description String?
   status      TaskStatus   @default(OPEN)
@@ -235,6 +236,9 @@ model Task {
   assignee    User?        @relation("TaskAssignee", fields: [assigneeId], references: [id])
   creator     User         @relation("TaskCreator", fields: [creatorId], references: [id])
   comments    Comment[]
+  taskCommits TaskCommit[]
+
+  @@unique([projectId, shortId])
 }
 
 model Comment {
@@ -289,4 +293,19 @@ enum TaskPriority {
   LOW
   MEDIUM
   HIGH
+}
+
+model TaskCommit {
+  id        String   @id @default(cuid())
+  taskId    String
+  commitSha String
+  message   String
+  url       String
+  author    String
+  createdAt DateTime @default(now())
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, commitSha])
+  @@index([taskId])
+  @@index([commitSha])
 }

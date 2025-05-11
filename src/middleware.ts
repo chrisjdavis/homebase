@@ -26,7 +26,8 @@ export async function middleware(req: NextRequest) {
     const isAuth = !!token;
     const isAuthPage = req.nextUrl.pathname.startsWith("/auth");
     const isPublicRoute = req.nextUrl.pathname === "/" || 
-                         req.nextUrl.pathname.startsWith("/api/public");
+                         req.nextUrl.pathname.startsWith("/api/public") ||
+                         req.nextUrl.pathname === "/api/webhooks/github";
 
     // Allow public routes
     if (isPublicRoute) {

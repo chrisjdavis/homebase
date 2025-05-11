@@ -131,4 +131,8 @@ async function getFirstInstallationId(app: App): Promise<number> {
   }
 
   return installations.data[0].id;
+}
+
+export async function getInstallationAccessToken(installationId: number): Promise<string> {
+  return await GitHubService.getInstance().getInstallationToken(installationId);
 } 

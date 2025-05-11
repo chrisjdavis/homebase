@@ -91,7 +91,19 @@ export async function POST(
       console.log("[TASKS_POST] Assignee verified as team member");
     }
 
+    // Generate the next shortId for this type in the project
+    const existingShortIds = await prisma.task.findMany({
+      where: { projectId, type },
+      select: { shortId: true },
+    });
+    const numbers = existingShortIds
+      .map(t => parseInt(t.shortId?.split('-')[1], 10))
+      .filter(n => !isNaN(n));
+    const nextNumber = numbers.length > 0 ? Math.max(...numbers) + 1 : 1;
+    const shortId = `${type.toLowerCase()}-${nextNumber}`;
+
     console.log("[TASKS_POST] Creating task with data:", {
+      shortId,
       title,
       description,
       priority: priority || "MEDIUM",
@@ -105,6 +117,7 @@ export async function POST(
 
     const task = await prisma.task.create({
       data: {
+        shortId,
         title,
         description,
         priority: priority || "MEDIUM",
@@ -191,7 +204,17 @@ export async function GET(
           }
         },
         tasks: {
-          include: {
+          select: {
+            id: true,
+            shortId: true,
+            title: true,
+            description: true,
+            status: true,
+            priority: true,
+            type: true,
+            createdAt: true,
+            updatedAt: true,
+            dueDate: true,
             assignee: {
               select: {
                 id: true,

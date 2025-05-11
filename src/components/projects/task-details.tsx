@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { Edit, MessageSquare } from "lucide-react";
+import { Edit, MessageSquare, Loader2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { TaskEditDialog } from "./task-edit-dialog";
 import { toast } from "sonner";
@@ -28,6 +28,16 @@ interface Comment {
   };
 }
 
+interface TaskCommit {
+  id: string;
+  taskId: string;
+  commitSha: string;
+  message: string;
+  url: string;
+  author: string;
+  createdAt: string;
+}
+
 interface TaskDetailsProps {
   task: Task;
   project: Project;
@@ -42,6 +52,10 @@ export function TaskDetails({ task, project }: TaskDetailsProps) {
   const [markdownHelpOpen, setMarkdownHelpOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [isTextareaFocused, setIsTextareaFocused] = useState(false);
+  const [activeTab, setActiveTab] = useState<'comments' | 'commits'>('comments');
+  const [commits, setCommits] = useState<TaskCommit[]>([]);
+  const [commitsLoading, setCommitsLoading] = useState(false);
+  const [commitsError, setCommitsError] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchComments() {
@@ -53,6 +67,18 @@ export function TaskDetails({ task, project }: TaskDetailsProps) {
     }
     fetchComments();
   }, [project.id, task.id]);
+
+  useEffect(() => {
+    if (activeTab === 'commits') {
+      setCommitsLoading(true);
+      setCommitsError(null);
+      fetch(`/api/projects/${project.id}/tasks/${task.id}/commits`)
+        .then(res => res.ok ? res.json() : Promise.reject('Failed to fetch commits'))
+        .then(data => setCommits(data))
+        .catch(err => setCommitsError(typeof err === 'string' ? err : 'Failed to fetch commits'))
+        .finally(() => setCommitsLoading(false));
+    }
+  }, [activeTab, project.id, task.id]);
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -177,81 +203,133 @@ export function TaskDetails({ task, project }: TaskDetailsProps) {
             <MessageSquare className="h-5 w-5" />
             <h2 className="text-lg font-semibold">Comments</h2>
           </div>
-          <div className="space-y-4">
-            <div className="flex flex-col gap-2">
-              <Textarea
-                ref={textareaRef}
-                placeholder="Add a comment..."
-                value={newComment}
-                onChange={(e) => setNewComment(e.target.value)}
-                onFocus={() => setIsTextareaFocused(true)}
-                onBlur={() => setIsTextareaFocused(false)}
-                style={{ overflow: 'hidden' }}
-              />
-              <div className="flex items-center gap-2 mt-1">
-                {(isTextareaFocused || newComment.trim()) && (
-                  <button
-                    type="button"
-                    className="text-xs text-blue-600 underline cursor-pointer"
-                    onClick={() => setMarkdownHelpOpen(true)}
-                  >
-                    Markdown supported
-                  </button>
+          <div>
+            {/* Tabbed interface for Comments and Commits */}
+            <div className="flex gap-2 mb-4">
+              <button
+                className={`px-4 py-2 font-semibold border-b-2 transition-colors duration-150 ${activeTab === 'comments' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-blue-600'}`}
+                onClick={() => setActiveTab('comments')}
+              >
+                Comments
+              </button>
+              <button
+                className={`px-4 py-2 font-semibold border-b-2 transition-colors duration-150 ${activeTab === 'commits' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-blue-600'}`}
+                onClick={() => setActiveTab('commits')}
+              >
+                Commits
+              </button>
+            </div>
+            {/* Tab content */}
+            {activeTab === 'comments' ? (
+              <div className="space-y-4">
+                <div className="flex flex-col gap-2">
+                  <Textarea
+                    ref={textareaRef}
+                    placeholder="Add a comment..."
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                    onFocus={() => setIsTextareaFocused(true)}
+                    onBlur={() => setIsTextareaFocused(false)}
+                    style={{ overflow: 'hidden' }}
+                  />
+                  <div className="flex items-center gap-2 mt-1">
+                    {(isTextareaFocused || newComment.trim()) && (
+                      <button
+                        type="button"
+                        className="text-xs text-blue-600 underline cursor-pointer"
+                        onClick={() => setMarkdownHelpOpen(true)}
+                      >
+                        Markdown supported
+                      </button>
+                    )}
+                  </div>
+                  {(isTextareaFocused || newComment.trim()) && (
+                    <Button
+                      className="mt-2 mb-8 self-start"
+                      onClick={handleSubmitComment}
+                      disabled={!newComment.trim() || isSubmittingComment}
+                    >
+                      {isSubmittingComment ? "Adding..." : "Add Comment"}
+                    </Button>
+                  )}
+                </div>
+                <div className="space-y-4 mt-5">
+                  {comments.map((comment) => (
+                    <div key={comment.id} className="p-4 bg-white/5 rounded-md">
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <Avatar className="h-6 w-6">
+                            <AvatarImage src={comment.author.image || undefined} />
+                            <AvatarFallback>
+                              {comment.author.name?.[0] || comment.author.email[0]}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="font-medium">
+                            {comment.author.name || comment.author.email}
+                          </span>
+                          <span className="text-sm text-muted-foreground">
+                            {formatDistanceToNow(new Date(comment.createdAt))} ago
+                          </span>
+                        </div>
+                        <div className="prose-comment text-md">
+                          <ReactMarkdown>{comment.content}</ReactMarkdown>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4 mt-5">
+                {commitsLoading ? (
+                  <div className="flex items-center justify-center h-24">
+                    <Loader2 className="w-6 h-6 animate-spin" />
+                  </div>
+                ) : commitsError ? (
+                  <div className="text-red-500 text-center">{commitsError}</div>
+                ) : commits.length === 0 ? (
+                  <div className="p-4 bg-white/5 rounded-md text-muted-foreground text-center">
+                    Commits linked to this task will appear here.
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {commits.map((commit) => (
+                      <div key={commit.commitSha} className="p-4 bg-white/5 rounded-md">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <a href={commit.url} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-600 hover:underline">
+                              {commit.message}
+                            </a>
+                            <div className="text-xs text-muted-foreground mt-1">
+                              {commit.author} • {new Date(commit.createdAt).toLocaleString()}
+                            </div>
+                          </div>
+                          <a href={commit.url} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-500 underline ml-2">View</a>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
-              {(isTextareaFocused || newComment.trim()) && (
-                <Button
-                  className="mt-2 mb-8 self-start"
-                  onClick={handleSubmitComment}
-                  disabled={!newComment.trim() || isSubmittingComment}
-                >
-                  {isSubmittingComment ? "Adding..." : "Add Comment"}
-                </Button>
-              )}
-            </div>
-            <div className="space-y-4 mt-5">
-              {comments.map((comment) => (
-                <div key={comment.id} className="p-4 bg-white/5 rounded-md">
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <Avatar className="h-6 w-6">
-                        <AvatarImage src={comment.author.image || undefined} />
-                        <AvatarFallback>
-                          {comment.author.name?.[0] || comment.author.email[0]}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="font-medium">
-                        {comment.author.name || comment.author.email}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {formatDistanceToNow(new Date(comment.createdAt))} ago
-                      </span>
-                    </div>
-                    <div className="prose-comment text-md">
-                      <ReactMarkdown>{comment.content}</ReactMarkdown>
-                    </div>
+            )}
+            <Dialog open={markdownHelpOpen} onOpenChange={setMarkdownHelpOpen}>
+              {markdownHelpOpen && (
+                <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-90">
+                  <div className="rounded-lg p-6 max-w-md w-full bg-black text-white border border-gray-700 shadow-lg">
+                    <h3 className="text-lg font-semibold mb-2">Markdown Supported</h3>
+                    <ul className="text-sm list-disc pl-5 mb-4">
+                      <li><code>**bold**</code> → <b>bold</b></li>
+                      <li><code>*italic*</code> → <i>italic</i></li>
+                      <li><code>`code`</code> → <code>code</code></li>
+                      <li><code>[link](https://example.com)</code> → <a href="https://example.com" className="underline text-blue-400">link</a></li>
+                      <li><code>- List item</code> → List item</li>
+                    </ul>
+                    <Button onClick={() => setMarkdownHelpOpen(false)} className="mt-2 bg-white text-black hover:bg-gray-200">Close</Button>
                   </div>
                 </div>
-              ))}
-            </div>
+              )}
+            </Dialog>
           </div>
-          <Dialog open={markdownHelpOpen} onOpenChange={setMarkdownHelpOpen}>
-            {markdownHelpOpen && (
-              <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-90">
-                <div className="rounded-lg p-6 max-w-md w-full bg-black text-white border border-gray-700 shadow-lg">
-                  <h3 className="text-lg font-semibold mb-2">Markdown Supported</h3>
-                  <ul className="text-sm list-disc pl-5 mb-4">
-                    <li><code>**bold**</code> → <b>bold</b></li>
-                    <li><code>*italic*</code> → <i>italic</i></li>
-                    <li><code>`code`</code> → <code>code</code></li>
-                    <li><code>[link](https://example.com)</code> → <a href="https://example.com" className="underline text-blue-400">link</a></li>
-                    <li><code>- List item</code> → List item</li>
-                  </ul>
-                  <Button onClick={() => setMarkdownHelpOpen(false)} className="mt-2 bg-white text-black hover:bg-gray-200">Close</Button>
-                </div>
-              </div>
-            )}
-          </Dialog>
         </div>
       </div>
 
@@ -260,24 +338,30 @@ export function TaskDetails({ task, project }: TaskDetailsProps) {
         <Card className="p-6">
           <h2 className="text-lg font-semibold mb-4">Task Details</h2>
           <div className="flex flex-col gap-4">
-            <div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground mr-1">Type:</span>
+              <TaskTypeIcon type={task.type} showTooltip={false} />
+              <span className="capitalize">{task.type.toLowerCase()}</span>
+            </div>
+            {task.shortId && (
+              <div>
+                <span className="text-sm text-muted-foreground">Reference ID:</span>
+                <span className="ml-2">{task.shortId}</span>
+              </div>
+            )}
+            <div className="mt-2">
               <span className="text-sm text-muted-foreground">Status:</span>
               <Badge variant="secondary" className={getStatusColor(task.status) + " ml-2"}>
                 {task.status === "OPEN" ? "TODO" : task.status}
               </Badge>
             </div>
             <div>
-              <span className="text-sm text-muted-foreground">Due Date:</span>
-              <span className="ml-2">{task.dueDate ? new Date(task.dueDate).toLocaleDateString() : "No due date"}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground mr-1">Type:</span>
-              <TaskTypeIcon type={task.type} showTooltip={false} />
-              <span className="capitalize">{task.type.toLowerCase()}</span>
-            </div>
-            <div>
               <span className="text-sm text-muted-foreground">Priority:</span>
               <Badge variant="secondary" className={getPriorityColor(task.priority) + " ml-2"}>{task.priority}</Badge>
+            </div>
+            <div className="mt-2">
+              <span className="text-sm text-muted-foreground">Due Date:</span>
+              <span className="ml-2">{task.dueDate ? new Date(task.dueDate).toLocaleDateString() : "No due date"}</span>
             </div>
           </div>
         </Card>

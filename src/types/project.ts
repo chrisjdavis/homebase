@@ -21,6 +21,7 @@ export interface ProjectMember {
 
 export interface Task {
   id: string;
+  shortId: string;
   title: string;
   description: string | null;
   status: TaskStatus;

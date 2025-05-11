@@ -35,6 +35,7 @@ export interface User {
 
 export interface Task {
   id: string;
+  shortId: string;
   title: string;
   description: string | null;
   status: TaskStatus;

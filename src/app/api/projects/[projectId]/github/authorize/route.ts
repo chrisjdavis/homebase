@@ -27,7 +27,6 @@ export async function GET(
 
     return NextResponse.json({ url: installationUrl });
   } catch (error) {
-    console.error("Error in GitHub authorize:", error);
     return new NextResponse("Internal Server Error", { status: 500 });
   }
 } 

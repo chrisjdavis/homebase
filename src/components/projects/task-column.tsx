@@ -9,6 +9,7 @@ interface TaskColumnProps {
   title: string;
   tasks: {
     id: string;
+    shortId: string;
     title: string;
     description: string | null;
     status: TaskStatus;

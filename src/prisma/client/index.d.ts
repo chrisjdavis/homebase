@@ -88,6 +88,11 @@ export type Comment = $Result.DefaultSelection<Prisma.$CommentPayload>
  * 
  */
 export type TeamInvitation = $Result.DefaultSelection<Prisma.$TeamInvitationPayload>
+/**
+ * Model TaskCommit
+ * 
+ */
+export type TaskCommit = $Result.DefaultSelection<Prisma.$TaskCommitPayload>
 
 /**
  * Enums
@@ -450,6 +455,16 @@ export class PrismaClient<
     * ```
     */
   get teamInvitation(): Prisma.TeamInvitationDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.taskCommit`: Exposes CRUD operations for the **TaskCommit** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more TaskCommits
+    * const taskCommits = await prisma.taskCommit.findMany()
+    * ```
+    */
+  get taskCommit(): Prisma.TaskCommitDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -508,8 +523,8 @@ export namespace Prisma {
   export import Exact = $Public.Exact
 
   /**
-   * Prisma Client JS version: 6.6.0
-   * Query Engine version: f676762280b54cd07c770017ed3711ddde35f37a
+   * Prisma Client JS version: 6.7.0
+   * Query Engine version: 3cff47a7f5d65c3ea74883f1d736e41d68ce91ed
    */
   export type PrismaVersion = {
     client: string
@@ -904,7 +919,8 @@ export namespace Prisma {
     AuditLog: 'AuditLog',
     Task: 'Task',
     Comment: 'Comment',
-    TeamInvitation: 'TeamInvitation'
+    TeamInvitation: 'TeamInvitation',
+    TaskCommit: 'TaskCommit'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -923,7 +939,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "account" | "session" | "user" | "verificationToken" | "project" | "projectMember" | "issue" | "invoice" | "gitHubIntegration" | "gitHubRepository" | "gitHubWebhook" | "auditLog" | "task" | "comment" | "teamInvitation"
+      modelProps: "account" | "session" | "user" | "verificationToken" | "project" | "projectMember" | "issue" | "invoice" | "gitHubIntegration" | "gitHubRepository" | "gitHubWebhook" | "auditLog" | "task" | "comment" | "teamInvitation" | "taskCommit"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2037,6 +2053,80 @@ export namespace Prisma {
           }
         }
       }
+      TaskCommit: {
+        payload: Prisma.$TaskCommitPayload<ExtArgs>
+        fields: Prisma.TaskCommitFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.TaskCommitFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskCommitPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.TaskCommitFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskCommitPayload>
+          }
+          findFirst: {
+            args: Prisma.TaskCommitFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskCommitPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.TaskCommitFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskCommitPayload>
+          }
+          findMany: {
+            args: Prisma.TaskCommitFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskCommitPayload>[]
+          }
+          create: {
+            args: Prisma.TaskCommitCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskCommitPayload>
+          }
+          createMany: {
+            args: Prisma.TaskCommitCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.TaskCommitCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskCommitPayload>[]
+          }
+          delete: {
+            args: Prisma.TaskCommitDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskCommitPayload>
+          }
+          update: {
+            args: Prisma.TaskCommitUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskCommitPayload>
+          }
+          deleteMany: {
+            args: Prisma.TaskCommitDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.TaskCommitUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.TaskCommitUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskCommitPayload>[]
+          }
+          upsert: {
+            args: Prisma.TaskCommitUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TaskCommitPayload>
+          }
+          aggregate: {
+            args: Prisma.TaskCommitAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateTaskCommit>
+          }
+          groupBy: {
+            args: Prisma.TaskCommitGroupByArgs<ExtArgs>
+            result: $Utils.Optional<TaskCommitGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.TaskCommitCountArgs<ExtArgs>
+            result: $Utils.Optional<TaskCommitCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -2136,6 +2226,7 @@ export namespace Prisma {
     task?: TaskOmit
     comment?: CommentOmit
     teamInvitation?: TeamInvitationOmit
+    taskCommit?: TaskCommitOmit
   }
 
   /* Types for Logging */
@@ -2499,10 +2590,12 @@ export namespace Prisma {
 
   export type TaskCountOutputType = {
     comments: number
+    taskCommits: number
   }
 
   export type TaskCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     comments?: boolean | TaskCountOutputTypeCountCommentsArgs
+    taskCommits?: boolean | TaskCountOutputTypeCountTaskCommitsArgs
   }
 
   // Custom InputTypes
@@ -2521,6 +2614,13 @@ export namespace Prisma {
    */
   export type TaskCountOutputTypeCountCommentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CommentWhereInput
+  }
+
+  /**
+   * TaskCountOutputType without action
+   */
+  export type TaskCountOutputTypeCountTaskCommitsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TaskCommitWhereInput
   }
 
 
@@ -16438,6 +16538,7 @@ export namespace Prisma {
 
   export type TaskMinAggregateOutputType = {
     id: string | null
+    shortId: string | null
     title: string | null
     description: string | null
     status: $Enums.TaskStatus | null
@@ -16453,6 +16554,7 @@ export namespace Prisma {
 
   export type TaskMaxAggregateOutputType = {
     id: string | null
+    shortId: string | null
     title: string | null
     description: string | null
     status: $Enums.TaskStatus | null
@@ -16468,6 +16570,7 @@ export namespace Prisma {
 
   export type TaskCountAggregateOutputType = {
     id: number
+    shortId: number
     title: number
     description: number
     status: number
@@ -16485,6 +16588,7 @@ export namespace Prisma {
 
   export type TaskMinAggregateInputType = {
     id?: true
+    shortId?: true
     title?: true
     description?: true
     status?: true
@@ -16500,6 +16604,7 @@ export namespace Prisma {
 
   export type TaskMaxAggregateInputType = {
     id?: true
+    shortId?: true
     title?: true
     description?: true
     status?: true
@@ -16515,6 +16620,7 @@ export namespace Prisma {
 
   export type TaskCountAggregateInputType = {
     id?: true
+    shortId?: true
     title?: true
     description?: true
     status?: true
@@ -16603,6 +16709,7 @@ export namespace Prisma {
 
   export type TaskGroupByOutputType = {
     id: string
+    shortId: string
     title: string
     description: string | null
     status: $Enums.TaskStatus
@@ -16635,6 +16742,7 @@ export namespace Prisma {
 
   export type TaskSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    shortId?: boolean
     title?: boolean
     description?: boolean
     status?: boolean
@@ -16650,11 +16758,13 @@ export namespace Prisma {
     assignee?: boolean | Task$assigneeArgs<ExtArgs>
     creator?: boolean | UserDefaultArgs<ExtArgs>
     comments?: boolean | Task$commentsArgs<ExtArgs>
+    taskCommits?: boolean | Task$taskCommitsArgs<ExtArgs>
     _count?: boolean | TaskCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["task"]>
 
   export type TaskSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    shortId?: boolean
     title?: boolean
     description?: boolean
     status?: boolean
@@ -16673,6 +16783,7 @@ export namespace Prisma {
 
   export type TaskSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    shortId?: boolean
     title?: boolean
     description?: boolean
     status?: boolean
@@ -16691,6 +16802,7 @@ export namespace Prisma {
 
   export type TaskSelectScalar = {
     id?: boolean
+    shortId?: boolean
     title?: boolean
     description?: boolean
     status?: boolean
@@ -16704,12 +16816,13 @@ export namespace Prisma {
     dueDate?: boolean
   }
 
-  export type TaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "description" | "status" | "priority" | "type" | "projectId" | "assigneeId" | "creatorId" | "createdAt" | "updatedAt" | "dueDate", ExtArgs["result"]["task"]>
+  export type TaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "shortId" | "title" | "description" | "status" | "priority" | "type" | "projectId" | "assigneeId" | "creatorId" | "createdAt" | "updatedAt" | "dueDate", ExtArgs["result"]["task"]>
   export type TaskInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     assignee?: boolean | Task$assigneeArgs<ExtArgs>
     creator?: boolean | UserDefaultArgs<ExtArgs>
     comments?: boolean | Task$commentsArgs<ExtArgs>
+    taskCommits?: boolean | Task$taskCommitsArgs<ExtArgs>
     _count?: boolean | TaskCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type TaskIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -16730,9 +16843,11 @@ export namespace Prisma {
       assignee: Prisma.$UserPayload<ExtArgs> | null
       creator: Prisma.$UserPayload<ExtArgs>
       comments: Prisma.$CommentPayload<ExtArgs>[]
+      taskCommits: Prisma.$TaskCommitPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
+      shortId: string
       title: string
       description: string | null
       status: $Enums.TaskStatus
@@ -17142,6 +17257,7 @@ export namespace Prisma {
     assignee<T extends Task$assigneeArgs<ExtArgs> = {}>(args?: Subset<T, Task$assigneeArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     creator<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     comments<T extends Task$commentsArgs<ExtArgs> = {}>(args?: Subset<T, Task$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    taskCommits<T extends Task$taskCommitsArgs<ExtArgs> = {}>(args?: Subset<T, Task$taskCommitsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskCommitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -17172,6 +17288,7 @@ export namespace Prisma {
    */
   interface TaskFieldRefs {
     readonly id: FieldRef<"Task", 'String'>
+    readonly shortId: FieldRef<"Task", 'String'>
     readonly title: FieldRef<"Task", 'String'>
     readonly description: FieldRef<"Task", 'String'>
     readonly status: FieldRef<"Task", 'TaskStatus'>
@@ -17619,6 +17736,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CommentScalarFieldEnum | CommentScalarFieldEnum[]
+  }
+
+  /**
+   * Task.taskCommits
+   */
+  export type Task$taskCommitsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TaskCommit
+     */
+    select?: TaskCommitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TaskCommit
+     */
+    omit?: TaskCommitOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskCommitInclude<ExtArgs> | null
+    where?: TaskCommitWhereInput
+    orderBy?: TaskCommitOrderByWithRelationInput | TaskCommitOrderByWithRelationInput[]
+    cursor?: TaskCommitWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TaskCommitScalarFieldEnum | TaskCommitScalarFieldEnum[]
   }
 
   /**
@@ -19851,6 +19992,1090 @@ export namespace Prisma {
 
 
   /**
+   * Model TaskCommit
+   */
+
+  export type AggregateTaskCommit = {
+    _count: TaskCommitCountAggregateOutputType | null
+    _min: TaskCommitMinAggregateOutputType | null
+    _max: TaskCommitMaxAggregateOutputType | null
+  }
+
+  export type TaskCommitMinAggregateOutputType = {
+    id: string | null
+    taskId: string | null
+    commitSha: string | null
+    message: string | null
+    url: string | null
+    author: string | null
+    createdAt: Date | null
+  }
+
+  export type TaskCommitMaxAggregateOutputType = {
+    id: string | null
+    taskId: string | null
+    commitSha: string | null
+    message: string | null
+    url: string | null
+    author: string | null
+    createdAt: Date | null
+  }
+
+  export type TaskCommitCountAggregateOutputType = {
+    id: number
+    taskId: number
+    commitSha: number
+    message: number
+    url: number
+    author: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type TaskCommitMinAggregateInputType = {
+    id?: true
+    taskId?: true
+    commitSha?: true
+    message?: true
+    url?: true
+    author?: true
+    createdAt?: true
+  }
+
+  export type TaskCommitMaxAggregateInputType = {
+    id?: true
+    taskId?: true
+    commitSha?: true
+    message?: true
+    url?: true
+    author?: true
+    createdAt?: true
+  }
+
+  export type TaskCommitCountAggregateInputType = {
+    id?: true
+    taskId?: true
+    commitSha?: true
+    message?: true
+    url?: true
+    author?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type TaskCommitAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TaskCommit to aggregate.
+     */
+    where?: TaskCommitWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TaskCommits to fetch.
+     */
+    orderBy?: TaskCommitOrderByWithRelationInput | TaskCommitOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: TaskCommitWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TaskCommits from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TaskCommits.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned TaskCommits
+    **/
+    _count?: true | TaskCommitCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: TaskCommitMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: TaskCommitMaxAggregateInputType
+  }
+
+  export type GetTaskCommitAggregateType<T extends TaskCommitAggregateArgs> = {
+        [P in keyof T & keyof AggregateTaskCommit]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateTaskCommit[P]>
+      : GetScalarType<T[P], AggregateTaskCommit[P]>
+  }
+
+
+
+
+  export type TaskCommitGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TaskCommitWhereInput
+    orderBy?: TaskCommitOrderByWithAggregationInput | TaskCommitOrderByWithAggregationInput[]
+    by: TaskCommitScalarFieldEnum[] | TaskCommitScalarFieldEnum
+    having?: TaskCommitScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: TaskCommitCountAggregateInputType | true
+    _min?: TaskCommitMinAggregateInputType
+    _max?: TaskCommitMaxAggregateInputType
+  }
+
+  export type TaskCommitGroupByOutputType = {
+    id: string
+    taskId: string
+    commitSha: string
+    message: string
+    url: string
+    author: string
+    createdAt: Date
+    _count: TaskCommitCountAggregateOutputType | null
+    _min: TaskCommitMinAggregateOutputType | null
+    _max: TaskCommitMaxAggregateOutputType | null
+  }
+
+  type GetTaskCommitGroupByPayload<T extends TaskCommitGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<TaskCommitGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof TaskCommitGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], TaskCommitGroupByOutputType[P]>
+            : GetScalarType<T[P], TaskCommitGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type TaskCommitSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    commitSha?: boolean
+    message?: boolean
+    url?: boolean
+    author?: boolean
+    createdAt?: boolean
+    task?: boolean | TaskDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["taskCommit"]>
+
+  export type TaskCommitSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    commitSha?: boolean
+    message?: boolean
+    url?: boolean
+    author?: boolean
+    createdAt?: boolean
+    task?: boolean | TaskDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["taskCommit"]>
+
+  export type TaskCommitSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    commitSha?: boolean
+    message?: boolean
+    url?: boolean
+    author?: boolean
+    createdAt?: boolean
+    task?: boolean | TaskDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["taskCommit"]>
+
+  export type TaskCommitSelectScalar = {
+    id?: boolean
+    taskId?: boolean
+    commitSha?: boolean
+    message?: boolean
+    url?: boolean
+    author?: boolean
+    createdAt?: boolean
+  }
+
+  export type TaskCommitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "taskId" | "commitSha" | "message" | "url" | "author" | "createdAt", ExtArgs["result"]["taskCommit"]>
+  export type TaskCommitInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    task?: boolean | TaskDefaultArgs<ExtArgs>
+  }
+  export type TaskCommitIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    task?: boolean | TaskDefaultArgs<ExtArgs>
+  }
+  export type TaskCommitIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    task?: boolean | TaskDefaultArgs<ExtArgs>
+  }
+
+  export type $TaskCommitPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "TaskCommit"
+    objects: {
+      task: Prisma.$TaskPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      taskId: string
+      commitSha: string
+      message: string
+      url: string
+      author: string
+      createdAt: Date
+    }, ExtArgs["result"]["taskCommit"]>
+    composites: {}
+  }
+
+  type TaskCommitGetPayload<S extends boolean | null | undefined | TaskCommitDefaultArgs> = $Result.GetResult<Prisma.$TaskCommitPayload, S>
+
+  type TaskCommitCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<TaskCommitFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: TaskCommitCountAggregateInputType | true
+    }
+
+  export interface TaskCommitDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['TaskCommit'], meta: { name: 'TaskCommit' } }
+    /**
+     * Find zero or one TaskCommit that matches the filter.
+     * @param {TaskCommitFindUniqueArgs} args - Arguments to find a TaskCommit
+     * @example
+     * // Get one TaskCommit
+     * const taskCommit = await prisma.taskCommit.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends TaskCommitFindUniqueArgs>(args: SelectSubset<T, TaskCommitFindUniqueArgs<ExtArgs>>): Prisma__TaskCommitClient<$Result.GetResult<Prisma.$TaskCommitPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one TaskCommit that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {TaskCommitFindUniqueOrThrowArgs} args - Arguments to find a TaskCommit
+     * @example
+     * // Get one TaskCommit
+     * const taskCommit = await prisma.taskCommit.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends TaskCommitFindUniqueOrThrowArgs>(args: SelectSubset<T, TaskCommitFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TaskCommitClient<$Result.GetResult<Prisma.$TaskCommitPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TaskCommit that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TaskCommitFindFirstArgs} args - Arguments to find a TaskCommit
+     * @example
+     * // Get one TaskCommit
+     * const taskCommit = await prisma.taskCommit.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends TaskCommitFindFirstArgs>(args?: SelectSubset<T, TaskCommitFindFirstArgs<ExtArgs>>): Prisma__TaskCommitClient<$Result.GetResult<Prisma.$TaskCommitPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TaskCommit that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TaskCommitFindFirstOrThrowArgs} args - Arguments to find a TaskCommit
+     * @example
+     * // Get one TaskCommit
+     * const taskCommit = await prisma.taskCommit.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends TaskCommitFindFirstOrThrowArgs>(args?: SelectSubset<T, TaskCommitFindFirstOrThrowArgs<ExtArgs>>): Prisma__TaskCommitClient<$Result.GetResult<Prisma.$TaskCommitPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more TaskCommits that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TaskCommitFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all TaskCommits
+     * const taskCommits = await prisma.taskCommit.findMany()
+     * 
+     * // Get first 10 TaskCommits
+     * const taskCommits = await prisma.taskCommit.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const taskCommitWithIdOnly = await prisma.taskCommit.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends TaskCommitFindManyArgs>(args?: SelectSubset<T, TaskCommitFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskCommitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a TaskCommit.
+     * @param {TaskCommitCreateArgs} args - Arguments to create a TaskCommit.
+     * @example
+     * // Create one TaskCommit
+     * const TaskCommit = await prisma.taskCommit.create({
+     *   data: {
+     *     // ... data to create a TaskCommit
+     *   }
+     * })
+     * 
+     */
+    create<T extends TaskCommitCreateArgs>(args: SelectSubset<T, TaskCommitCreateArgs<ExtArgs>>): Prisma__TaskCommitClient<$Result.GetResult<Prisma.$TaskCommitPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many TaskCommits.
+     * @param {TaskCommitCreateManyArgs} args - Arguments to create many TaskCommits.
+     * @example
+     * // Create many TaskCommits
+     * const taskCommit = await prisma.taskCommit.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends TaskCommitCreateManyArgs>(args?: SelectSubset<T, TaskCommitCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many TaskCommits and returns the data saved in the database.
+     * @param {TaskCommitCreateManyAndReturnArgs} args - Arguments to create many TaskCommits.
+     * @example
+     * // Create many TaskCommits
+     * const taskCommit = await prisma.taskCommit.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many TaskCommits and only return the `id`
+     * const taskCommitWithIdOnly = await prisma.taskCommit.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends TaskCommitCreateManyAndReturnArgs>(args?: SelectSubset<T, TaskCommitCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskCommitPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a TaskCommit.
+     * @param {TaskCommitDeleteArgs} args - Arguments to delete one TaskCommit.
+     * @example
+     * // Delete one TaskCommit
+     * const TaskCommit = await prisma.taskCommit.delete({
+     *   where: {
+     *     // ... filter to delete one TaskCommit
+     *   }
+     * })
+     * 
+     */
+    delete<T extends TaskCommitDeleteArgs>(args: SelectSubset<T, TaskCommitDeleteArgs<ExtArgs>>): Prisma__TaskCommitClient<$Result.GetResult<Prisma.$TaskCommitPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one TaskCommit.
+     * @param {TaskCommitUpdateArgs} args - Arguments to update one TaskCommit.
+     * @example
+     * // Update one TaskCommit
+     * const taskCommit = await prisma.taskCommit.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends TaskCommitUpdateArgs>(args: SelectSubset<T, TaskCommitUpdateArgs<ExtArgs>>): Prisma__TaskCommitClient<$Result.GetResult<Prisma.$TaskCommitPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more TaskCommits.
+     * @param {TaskCommitDeleteManyArgs} args - Arguments to filter TaskCommits to delete.
+     * @example
+     * // Delete a few TaskCommits
+     * const { count } = await prisma.taskCommit.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends TaskCommitDeleteManyArgs>(args?: SelectSubset<T, TaskCommitDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TaskCommits.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TaskCommitUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many TaskCommits
+     * const taskCommit = await prisma.taskCommit.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends TaskCommitUpdateManyArgs>(args: SelectSubset<T, TaskCommitUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TaskCommits and returns the data updated in the database.
+     * @param {TaskCommitUpdateManyAndReturnArgs} args - Arguments to update many TaskCommits.
+     * @example
+     * // Update many TaskCommits
+     * const taskCommit = await prisma.taskCommit.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more TaskCommits and only return the `id`
+     * const taskCommitWithIdOnly = await prisma.taskCommit.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends TaskCommitUpdateManyAndReturnArgs>(args: SelectSubset<T, TaskCommitUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskCommitPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one TaskCommit.
+     * @param {TaskCommitUpsertArgs} args - Arguments to update or create a TaskCommit.
+     * @example
+     * // Update or create a TaskCommit
+     * const taskCommit = await prisma.taskCommit.upsert({
+     *   create: {
+     *     // ... data to create a TaskCommit
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the TaskCommit we want to update
+     *   }
+     * })
+     */
+    upsert<T extends TaskCommitUpsertArgs>(args: SelectSubset<T, TaskCommitUpsertArgs<ExtArgs>>): Prisma__TaskCommitClient<$Result.GetResult<Prisma.$TaskCommitPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of TaskCommits.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TaskCommitCountArgs} args - Arguments to filter TaskCommits to count.
+     * @example
+     * // Count the number of TaskCommits
+     * const count = await prisma.taskCommit.count({
+     *   where: {
+     *     // ... the filter for the TaskCommits we want to count
+     *   }
+     * })
+    **/
+    count<T extends TaskCommitCountArgs>(
+      args?: Subset<T, TaskCommitCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], TaskCommitCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a TaskCommit.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TaskCommitAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends TaskCommitAggregateArgs>(args: Subset<T, TaskCommitAggregateArgs>): Prisma.PrismaPromise<GetTaskCommitAggregateType<T>>
+
+    /**
+     * Group by TaskCommit.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TaskCommitGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends TaskCommitGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: TaskCommitGroupByArgs['orderBy'] }
+        : { orderBy?: TaskCommitGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, TaskCommitGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTaskCommitGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the TaskCommit model
+   */
+  readonly fields: TaskCommitFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for TaskCommit.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__TaskCommitClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    task<T extends TaskDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TaskDefaultArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the TaskCommit model
+   */
+  interface TaskCommitFieldRefs {
+    readonly id: FieldRef<"TaskCommit", 'String'>
+    readonly taskId: FieldRef<"TaskCommit", 'String'>
+    readonly commitSha: FieldRef<"TaskCommit", 'String'>
+    readonly message: FieldRef<"TaskCommit", 'String'>
+    readonly url: FieldRef<"TaskCommit", 'String'>
+    readonly author: FieldRef<"TaskCommit", 'String'>
+    readonly createdAt: FieldRef<"TaskCommit", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * TaskCommit findUnique
+   */
+  export type TaskCommitFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TaskCommit
+     */
+    select?: TaskCommitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TaskCommit
+     */
+    omit?: TaskCommitOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskCommitInclude<ExtArgs> | null
+    /**
+     * Filter, which TaskCommit to fetch.
+     */
+    where: TaskCommitWhereUniqueInput
+  }
+
+  /**
+   * TaskCommit findUniqueOrThrow
+   */
+  export type TaskCommitFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TaskCommit
+     */
+    select?: TaskCommitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TaskCommit
+     */
+    omit?: TaskCommitOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskCommitInclude<ExtArgs> | null
+    /**
+     * Filter, which TaskCommit to fetch.
+     */
+    where: TaskCommitWhereUniqueInput
+  }
+
+  /**
+   * TaskCommit findFirst
+   */
+  export type TaskCommitFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TaskCommit
+     */
+    select?: TaskCommitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TaskCommit
+     */
+    omit?: TaskCommitOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskCommitInclude<ExtArgs> | null
+    /**
+     * Filter, which TaskCommit to fetch.
+     */
+    where?: TaskCommitWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TaskCommits to fetch.
+     */
+    orderBy?: TaskCommitOrderByWithRelationInput | TaskCommitOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TaskCommits.
+     */
+    cursor?: TaskCommitWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TaskCommits from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TaskCommits.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TaskCommits.
+     */
+    distinct?: TaskCommitScalarFieldEnum | TaskCommitScalarFieldEnum[]
+  }
+
+  /**
+   * TaskCommit findFirstOrThrow
+   */
+  export type TaskCommitFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TaskCommit
+     */
+    select?: TaskCommitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TaskCommit
+     */
+    omit?: TaskCommitOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskCommitInclude<ExtArgs> | null
+    /**
+     * Filter, which TaskCommit to fetch.
+     */
+    where?: TaskCommitWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TaskCommits to fetch.
+     */
+    orderBy?: TaskCommitOrderByWithRelationInput | TaskCommitOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TaskCommits.
+     */
+    cursor?: TaskCommitWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TaskCommits from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TaskCommits.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TaskCommits.
+     */
+    distinct?: TaskCommitScalarFieldEnum | TaskCommitScalarFieldEnum[]
+  }
+
+  /**
+   * TaskCommit findMany
+   */
+  export type TaskCommitFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TaskCommit
+     */
+    select?: TaskCommitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TaskCommit
+     */
+    omit?: TaskCommitOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskCommitInclude<ExtArgs> | null
+    /**
+     * Filter, which TaskCommits to fetch.
+     */
+    where?: TaskCommitWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TaskCommits to fetch.
+     */
+    orderBy?: TaskCommitOrderByWithRelationInput | TaskCommitOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing TaskCommits.
+     */
+    cursor?: TaskCommitWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TaskCommits from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TaskCommits.
+     */
+    skip?: number
+    distinct?: TaskCommitScalarFieldEnum | TaskCommitScalarFieldEnum[]
+  }
+
+  /**
+   * TaskCommit create
+   */
+  export type TaskCommitCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TaskCommit
+     */
+    select?: TaskCommitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TaskCommit
+     */
+    omit?: TaskCommitOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskCommitInclude<ExtArgs> | null
+    /**
+     * The data needed to create a TaskCommit.
+     */
+    data: XOR<TaskCommitCreateInput, TaskCommitUncheckedCreateInput>
+  }
+
+  /**
+   * TaskCommit createMany
+   */
+  export type TaskCommitCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many TaskCommits.
+     */
+    data: TaskCommitCreateManyInput | TaskCommitCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * TaskCommit createManyAndReturn
+   */
+  export type TaskCommitCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TaskCommit
+     */
+    select?: TaskCommitSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TaskCommit
+     */
+    omit?: TaskCommitOmit<ExtArgs> | null
+    /**
+     * The data used to create many TaskCommits.
+     */
+    data: TaskCommitCreateManyInput | TaskCommitCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskCommitIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * TaskCommit update
+   */
+  export type TaskCommitUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TaskCommit
+     */
+    select?: TaskCommitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TaskCommit
+     */
+    omit?: TaskCommitOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskCommitInclude<ExtArgs> | null
+    /**
+     * The data needed to update a TaskCommit.
+     */
+    data: XOR<TaskCommitUpdateInput, TaskCommitUncheckedUpdateInput>
+    /**
+     * Choose, which TaskCommit to update.
+     */
+    where: TaskCommitWhereUniqueInput
+  }
+
+  /**
+   * TaskCommit updateMany
+   */
+  export type TaskCommitUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update TaskCommits.
+     */
+    data: XOR<TaskCommitUpdateManyMutationInput, TaskCommitUncheckedUpdateManyInput>
+    /**
+     * Filter which TaskCommits to update
+     */
+    where?: TaskCommitWhereInput
+    /**
+     * Limit how many TaskCommits to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * TaskCommit updateManyAndReturn
+   */
+  export type TaskCommitUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TaskCommit
+     */
+    select?: TaskCommitSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TaskCommit
+     */
+    omit?: TaskCommitOmit<ExtArgs> | null
+    /**
+     * The data used to update TaskCommits.
+     */
+    data: XOR<TaskCommitUpdateManyMutationInput, TaskCommitUncheckedUpdateManyInput>
+    /**
+     * Filter which TaskCommits to update
+     */
+    where?: TaskCommitWhereInput
+    /**
+     * Limit how many TaskCommits to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskCommitIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * TaskCommit upsert
+   */
+  export type TaskCommitUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TaskCommit
+     */
+    select?: TaskCommitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TaskCommit
+     */
+    omit?: TaskCommitOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskCommitInclude<ExtArgs> | null
+    /**
+     * The filter to search for the TaskCommit to update in case it exists.
+     */
+    where: TaskCommitWhereUniqueInput
+    /**
+     * In case the TaskCommit found by the `where` argument doesn't exist, create a new TaskCommit with this data.
+     */
+    create: XOR<TaskCommitCreateInput, TaskCommitUncheckedCreateInput>
+    /**
+     * In case the TaskCommit was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<TaskCommitUpdateInput, TaskCommitUncheckedUpdateInput>
+  }
+
+  /**
+   * TaskCommit delete
+   */
+  export type TaskCommitDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TaskCommit
+     */
+    select?: TaskCommitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TaskCommit
+     */
+    omit?: TaskCommitOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskCommitInclude<ExtArgs> | null
+    /**
+     * Filter which TaskCommit to delete.
+     */
+    where: TaskCommitWhereUniqueInput
+  }
+
+  /**
+   * TaskCommit deleteMany
+   */
+  export type TaskCommitDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TaskCommits to delete
+     */
+    where?: TaskCommitWhereInput
+    /**
+     * Limit how many TaskCommits to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * TaskCommit without action
+   */
+  export type TaskCommitDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TaskCommit
+     */
+    select?: TaskCommitSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TaskCommit
+     */
+    omit?: TaskCommitOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskCommitInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -20038,6 +21263,7 @@ export namespace Prisma {
 
   export const TaskScalarFieldEnum: {
     id: 'id',
+    shortId: 'shortId',
     title: 'title',
     description: 'description',
     status: 'status',
@@ -20080,6 +21306,19 @@ export namespace Prisma {
   };
 
   export type TeamInvitationScalarFieldEnum = (typeof TeamInvitationScalarFieldEnum)[keyof typeof TeamInvitationScalarFieldEnum]
+
+
+  export const TaskCommitScalarFieldEnum: {
+    id: 'id',
+    taskId: 'taskId',
+    commitSha: 'commitSha',
+    message: 'message',
+    url: 'url',
+    author: 'author',
+    createdAt: 'createdAt'
+  };
+
+  export type TaskCommitScalarFieldEnum = (typeof TaskCommitScalarFieldEnum)[keyof typeof TaskCommitScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -21247,6 +22486,7 @@ export namespace Prisma {
     OR?: TaskWhereInput[]
     NOT?: TaskWhereInput | TaskWhereInput[]
     id?: StringFilter<"Task"> | string
+    shortId?: StringFilter<"Task"> | string
     title?: StringFilter<"Task"> | string
     description?: StringNullableFilter<"Task"> | string | null
     status?: EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
@@ -21262,10 +22502,12 @@ export namespace Prisma {
     assignee?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     creator?: XOR<UserScalarRelationFilter, UserWhereInput>
     comments?: CommentListRelationFilter
+    taskCommits?: TaskCommitListRelationFilter
   }
 
   export type TaskOrderByWithRelationInput = {
     id?: SortOrder
+    shortId?: SortOrder
     title?: SortOrder
     description?: SortOrderInput | SortOrder
     status?: SortOrder
@@ -21281,13 +22523,16 @@ export namespace Prisma {
     assignee?: UserOrderByWithRelationInput
     creator?: UserOrderByWithRelationInput
     comments?: CommentOrderByRelationAggregateInput
+    taskCommits?: TaskCommitOrderByRelationAggregateInput
   }
 
   export type TaskWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    projectId_shortId?: TaskProjectIdShortIdCompoundUniqueInput
     AND?: TaskWhereInput | TaskWhereInput[]
     OR?: TaskWhereInput[]
     NOT?: TaskWhereInput | TaskWhereInput[]
+    shortId?: StringFilter<"Task"> | string
     title?: StringFilter<"Task"> | string
     description?: StringNullableFilter<"Task"> | string | null
     status?: EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
@@ -21303,10 +22548,12 @@ export namespace Prisma {
     assignee?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     creator?: XOR<UserScalarRelationFilter, UserWhereInput>
     comments?: CommentListRelationFilter
-  }, "id">
+    taskCommits?: TaskCommitListRelationFilter
+  }, "id" | "projectId_shortId">
 
   export type TaskOrderByWithAggregationInput = {
     id?: SortOrder
+    shortId?: SortOrder
     title?: SortOrder
     description?: SortOrderInput | SortOrder
     status?: SortOrder
@@ -21328,6 +22575,7 @@ export namespace Prisma {
     OR?: TaskScalarWhereWithAggregatesInput[]
     NOT?: TaskScalarWhereWithAggregatesInput | TaskScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Task"> | string
+    shortId?: StringWithAggregatesFilter<"Task"> | string
     title?: StringWithAggregatesFilter<"Task"> | string
     description?: StringNullableWithAggregatesFilter<"Task"> | string | null
     status?: EnumTaskStatusWithAggregatesFilter<"Task"> | $Enums.TaskStatus
@@ -21486,6 +22734,72 @@ export namespace Prisma {
     expiresAt?: DateTimeWithAggregatesFilter<"TeamInvitation"> | Date | string
     createdAt?: DateTimeWithAggregatesFilter<"TeamInvitation"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"TeamInvitation"> | Date | string
+  }
+
+  export type TaskCommitWhereInput = {
+    AND?: TaskCommitWhereInput | TaskCommitWhereInput[]
+    OR?: TaskCommitWhereInput[]
+    NOT?: TaskCommitWhereInput | TaskCommitWhereInput[]
+    id?: StringFilter<"TaskCommit"> | string
+    taskId?: StringFilter<"TaskCommit"> | string
+    commitSha?: StringFilter<"TaskCommit"> | string
+    message?: StringFilter<"TaskCommit"> | string
+    url?: StringFilter<"TaskCommit"> | string
+    author?: StringFilter<"TaskCommit"> | string
+    createdAt?: DateTimeFilter<"TaskCommit"> | Date | string
+    task?: XOR<TaskScalarRelationFilter, TaskWhereInput>
+  }
+
+  export type TaskCommitOrderByWithRelationInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    commitSha?: SortOrder
+    message?: SortOrder
+    url?: SortOrder
+    author?: SortOrder
+    createdAt?: SortOrder
+    task?: TaskOrderByWithRelationInput
+  }
+
+  export type TaskCommitWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    taskId_commitSha?: TaskCommitTaskIdCommitShaCompoundUniqueInput
+    AND?: TaskCommitWhereInput | TaskCommitWhereInput[]
+    OR?: TaskCommitWhereInput[]
+    NOT?: TaskCommitWhereInput | TaskCommitWhereInput[]
+    taskId?: StringFilter<"TaskCommit"> | string
+    commitSha?: StringFilter<"TaskCommit"> | string
+    message?: StringFilter<"TaskCommit"> | string
+    url?: StringFilter<"TaskCommit"> | string
+    author?: StringFilter<"TaskCommit"> | string
+    createdAt?: DateTimeFilter<"TaskCommit"> | Date | string
+    task?: XOR<TaskScalarRelationFilter, TaskWhereInput>
+  }, "id" | "taskId_commitSha">
+
+  export type TaskCommitOrderByWithAggregationInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    commitSha?: SortOrder
+    message?: SortOrder
+    url?: SortOrder
+    author?: SortOrder
+    createdAt?: SortOrder
+    _count?: TaskCommitCountOrderByAggregateInput
+    _max?: TaskCommitMaxOrderByAggregateInput
+    _min?: TaskCommitMinOrderByAggregateInput
+  }
+
+  export type TaskCommitScalarWhereWithAggregatesInput = {
+    AND?: TaskCommitScalarWhereWithAggregatesInput | TaskCommitScalarWhereWithAggregatesInput[]
+    OR?: TaskCommitScalarWhereWithAggregatesInput[]
+    NOT?: TaskCommitScalarWhereWithAggregatesInput | TaskCommitScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"TaskCommit"> | string
+    taskId?: StringWithAggregatesFilter<"TaskCommit"> | string
+    commitSha?: StringWithAggregatesFilter<"TaskCommit"> | string
+    message?: StringWithAggregatesFilter<"TaskCommit"> | string
+    url?: StringWithAggregatesFilter<"TaskCommit"> | string
+    author?: StringWithAggregatesFilter<"TaskCommit"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"TaskCommit"> | Date | string
   }
 
   export type AccountCreateInput = {
@@ -22511,6 +23825,7 @@ export namespace Prisma {
 
   export type TaskCreateInput = {
     id?: string
+    shortId: string
     title: string
     description?: string | null
     status?: $Enums.TaskStatus
@@ -22523,10 +23838,12 @@ export namespace Prisma {
     assignee?: UserCreateNestedOneWithoutAssignedTasksInput
     creator: UserCreateNestedOneWithoutCreatedTasksInput
     comments?: CommentCreateNestedManyWithoutTaskInput
+    taskCommits?: TaskCommitCreateNestedManyWithoutTaskInput
   }
 
   export type TaskUncheckedCreateInput = {
     id?: string
+    shortId: string
     title: string
     description?: string | null
     status?: $Enums.TaskStatus
@@ -22539,10 +23856,12 @@ export namespace Prisma {
     updatedAt?: Date | string
     dueDate?: Date | string | null
     comments?: CommentUncheckedCreateNestedManyWithoutTaskInput
+    taskCommits?: TaskCommitUncheckedCreateNestedManyWithoutTaskInput
   }
 
   export type TaskUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -22555,10 +23874,12 @@ export namespace Prisma {
     assignee?: UserUpdateOneWithoutAssignedTasksNestedInput
     creator?: UserUpdateOneRequiredWithoutCreatedTasksNestedInput
     comments?: CommentUpdateManyWithoutTaskNestedInput
+    taskCommits?: TaskCommitUpdateManyWithoutTaskNestedInput
   }
 
   export type TaskUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -22571,10 +23892,12 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comments?: CommentUncheckedUpdateManyWithoutTaskNestedInput
+    taskCommits?: TaskCommitUncheckedUpdateManyWithoutTaskNestedInput
   }
 
   export type TaskCreateManyInput = {
     id?: string
+    shortId: string
     title: string
     description?: string | null
     status?: $Enums.TaskStatus
@@ -22590,6 +23913,7 @@ export namespace Prisma {
 
   export type TaskUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -22602,6 +23926,7 @@ export namespace Prisma {
 
   export type TaskUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -22763,6 +24088,75 @@ export namespace Prisma {
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TaskCommitCreateInput = {
+    id?: string
+    commitSha: string
+    message: string
+    url: string
+    author: string
+    createdAt?: Date | string
+    task: TaskCreateNestedOneWithoutTaskCommitsInput
+  }
+
+  export type TaskCommitUncheckedCreateInput = {
+    id?: string
+    taskId: string
+    commitSha: string
+    message: string
+    url: string
+    author: string
+    createdAt?: Date | string
+  }
+
+  export type TaskCommitUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    commitSha?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    author?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    task?: TaskUpdateOneRequiredWithoutTaskCommitsNestedInput
+  }
+
+  export type TaskCommitUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: StringFieldUpdateOperationsInput | string
+    commitSha?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    author?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TaskCommitCreateManyInput = {
+    id?: string
+    taskId: string
+    commitSha: string
+    message: string
+    url: string
+    author: string
+    createdAt?: Date | string
+  }
+
+  export type TaskCommitUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    commitSha?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    author?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TaskCommitUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: StringFieldUpdateOperationsInput | string
+    commitSha?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    author?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type StringFilter<$PrismaModel = never> = {
@@ -23785,8 +25179,24 @@ export namespace Prisma {
     not?: NestedEnumTaskTypeFilter<$PrismaModel> | $Enums.TaskType
   }
 
+  export type TaskCommitListRelationFilter = {
+    every?: TaskCommitWhereInput
+    some?: TaskCommitWhereInput
+    none?: TaskCommitWhereInput
+  }
+
+  export type TaskCommitOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type TaskProjectIdShortIdCompoundUniqueInput = {
+    projectId: string
+    shortId: string
+  }
+
   export type TaskCountOrderByAggregateInput = {
     id?: SortOrder
+    shortId?: SortOrder
     title?: SortOrder
     description?: SortOrder
     status?: SortOrder
@@ -23802,6 +25212,7 @@ export namespace Prisma {
 
   export type TaskMaxOrderByAggregateInput = {
     id?: SortOrder
+    shortId?: SortOrder
     title?: SortOrder
     description?: SortOrder
     status?: SortOrder
@@ -23817,6 +25228,7 @@ export namespace Prisma {
 
   export type TaskMinOrderByAggregateInput = {
     id?: SortOrder
+    shortId?: SortOrder
     title?: SortOrder
     description?: SortOrder
     status?: SortOrder
@@ -23934,6 +25346,41 @@ export namespace Prisma {
     expiresAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type TaskCommitTaskIdCommitShaCompoundUniqueInput = {
+    taskId: string
+    commitSha: string
+  }
+
+  export type TaskCommitCountOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    commitSha?: SortOrder
+    message?: SortOrder
+    url?: SortOrder
+    author?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type TaskCommitMaxOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    commitSha?: SortOrder
+    message?: SortOrder
+    url?: SortOrder
+    author?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type TaskCommitMinOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    commitSha?: SortOrder
+    message?: SortOrder
+    url?: SortOrder
+    author?: SortOrder
+    createdAt?: SortOrder
   }
 
   export type UserCreateNestedOneWithoutAccountsInput = {
@@ -25107,11 +26554,25 @@ export namespace Prisma {
     connect?: CommentWhereUniqueInput | CommentWhereUniqueInput[]
   }
 
+  export type TaskCommitCreateNestedManyWithoutTaskInput = {
+    create?: XOR<TaskCommitCreateWithoutTaskInput, TaskCommitUncheckedCreateWithoutTaskInput> | TaskCommitCreateWithoutTaskInput[] | TaskCommitUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: TaskCommitCreateOrConnectWithoutTaskInput | TaskCommitCreateOrConnectWithoutTaskInput[]
+    createMany?: TaskCommitCreateManyTaskInputEnvelope
+    connect?: TaskCommitWhereUniqueInput | TaskCommitWhereUniqueInput[]
+  }
+
   export type CommentUncheckedCreateNestedManyWithoutTaskInput = {
     create?: XOR<CommentCreateWithoutTaskInput, CommentUncheckedCreateWithoutTaskInput> | CommentCreateWithoutTaskInput[] | CommentUncheckedCreateWithoutTaskInput[]
     connectOrCreate?: CommentCreateOrConnectWithoutTaskInput | CommentCreateOrConnectWithoutTaskInput[]
     createMany?: CommentCreateManyTaskInputEnvelope
     connect?: CommentWhereUniqueInput | CommentWhereUniqueInput[]
+  }
+
+  export type TaskCommitUncheckedCreateNestedManyWithoutTaskInput = {
+    create?: XOR<TaskCommitCreateWithoutTaskInput, TaskCommitUncheckedCreateWithoutTaskInput> | TaskCommitCreateWithoutTaskInput[] | TaskCommitUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: TaskCommitCreateOrConnectWithoutTaskInput | TaskCommitCreateOrConnectWithoutTaskInput[]
+    createMany?: TaskCommitCreateManyTaskInputEnvelope
+    connect?: TaskCommitWhereUniqueInput | TaskCommitWhereUniqueInput[]
   }
 
   export type EnumTaskStatusFieldUpdateOperationsInput = {
@@ -25166,6 +26627,20 @@ export namespace Prisma {
     deleteMany?: CommentScalarWhereInput | CommentScalarWhereInput[]
   }
 
+  export type TaskCommitUpdateManyWithoutTaskNestedInput = {
+    create?: XOR<TaskCommitCreateWithoutTaskInput, TaskCommitUncheckedCreateWithoutTaskInput> | TaskCommitCreateWithoutTaskInput[] | TaskCommitUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: TaskCommitCreateOrConnectWithoutTaskInput | TaskCommitCreateOrConnectWithoutTaskInput[]
+    upsert?: TaskCommitUpsertWithWhereUniqueWithoutTaskInput | TaskCommitUpsertWithWhereUniqueWithoutTaskInput[]
+    createMany?: TaskCommitCreateManyTaskInputEnvelope
+    set?: TaskCommitWhereUniqueInput | TaskCommitWhereUniqueInput[]
+    disconnect?: TaskCommitWhereUniqueInput | TaskCommitWhereUniqueInput[]
+    delete?: TaskCommitWhereUniqueInput | TaskCommitWhereUniqueInput[]
+    connect?: TaskCommitWhereUniqueInput | TaskCommitWhereUniqueInput[]
+    update?: TaskCommitUpdateWithWhereUniqueWithoutTaskInput | TaskCommitUpdateWithWhereUniqueWithoutTaskInput[]
+    updateMany?: TaskCommitUpdateManyWithWhereWithoutTaskInput | TaskCommitUpdateManyWithWhereWithoutTaskInput[]
+    deleteMany?: TaskCommitScalarWhereInput | TaskCommitScalarWhereInput[]
+  }
+
   export type CommentUncheckedUpdateManyWithoutTaskNestedInput = {
     create?: XOR<CommentCreateWithoutTaskInput, CommentUncheckedCreateWithoutTaskInput> | CommentCreateWithoutTaskInput[] | CommentUncheckedCreateWithoutTaskInput[]
     connectOrCreate?: CommentCreateOrConnectWithoutTaskInput | CommentCreateOrConnectWithoutTaskInput[]
@@ -25178,6 +26653,20 @@ export namespace Prisma {
     update?: CommentUpdateWithWhereUniqueWithoutTaskInput | CommentUpdateWithWhereUniqueWithoutTaskInput[]
     updateMany?: CommentUpdateManyWithWhereWithoutTaskInput | CommentUpdateManyWithWhereWithoutTaskInput[]
     deleteMany?: CommentScalarWhereInput | CommentScalarWhereInput[]
+  }
+
+  export type TaskCommitUncheckedUpdateManyWithoutTaskNestedInput = {
+    create?: XOR<TaskCommitCreateWithoutTaskInput, TaskCommitUncheckedCreateWithoutTaskInput> | TaskCommitCreateWithoutTaskInput[] | TaskCommitUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: TaskCommitCreateOrConnectWithoutTaskInput | TaskCommitCreateOrConnectWithoutTaskInput[]
+    upsert?: TaskCommitUpsertWithWhereUniqueWithoutTaskInput | TaskCommitUpsertWithWhereUniqueWithoutTaskInput[]
+    createMany?: TaskCommitCreateManyTaskInputEnvelope
+    set?: TaskCommitWhereUniqueInput | TaskCommitWhereUniqueInput[]
+    disconnect?: TaskCommitWhereUniqueInput | TaskCommitWhereUniqueInput[]
+    delete?: TaskCommitWhereUniqueInput | TaskCommitWhereUniqueInput[]
+    connect?: TaskCommitWhereUniqueInput | TaskCommitWhereUniqueInput[]
+    update?: TaskCommitUpdateWithWhereUniqueWithoutTaskInput | TaskCommitUpdateWithWhereUniqueWithoutTaskInput[]
+    updateMany?: TaskCommitUpdateManyWithWhereWithoutTaskInput | TaskCommitUpdateManyWithWhereWithoutTaskInput[]
+    deleteMany?: TaskCommitScalarWhereInput | TaskCommitScalarWhereInput[]
   }
 
   export type TaskCreateNestedOneWithoutCommentsInput = {
@@ -25234,6 +26723,20 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutSentInvitationsInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSentInvitationsInput, UserUpdateWithoutSentInvitationsInput>, UserUncheckedUpdateWithoutSentInvitationsInput>
+  }
+
+  export type TaskCreateNestedOneWithoutTaskCommitsInput = {
+    create?: XOR<TaskCreateWithoutTaskCommitsInput, TaskUncheckedCreateWithoutTaskCommitsInput>
+    connectOrCreate?: TaskCreateOrConnectWithoutTaskCommitsInput
+    connect?: TaskWhereUniqueInput
+  }
+
+  export type TaskUpdateOneRequiredWithoutTaskCommitsNestedInput = {
+    create?: XOR<TaskCreateWithoutTaskCommitsInput, TaskUncheckedCreateWithoutTaskCommitsInput>
+    connectOrCreate?: TaskCreateOrConnectWithoutTaskCommitsInput
+    upsert?: TaskUpsertWithoutTaskCommitsInput
+    connect?: TaskWhereUniqueInput
+    update?: XOR<XOR<TaskUpdateToOneWithWhereWithoutTaskCommitsInput, TaskUpdateWithoutTaskCommitsInput>, TaskUncheckedUpdateWithoutTaskCommitsInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -26014,6 +27517,7 @@ export namespace Prisma {
 
   export type TaskCreateWithoutAssigneeInput = {
     id?: string
+    shortId: string
     title: string
     description?: string | null
     status?: $Enums.TaskStatus
@@ -26025,10 +27529,12 @@ export namespace Prisma {
     project: ProjectCreateNestedOneWithoutTasksInput
     creator: UserCreateNestedOneWithoutCreatedTasksInput
     comments?: CommentCreateNestedManyWithoutTaskInput
+    taskCommits?: TaskCommitCreateNestedManyWithoutTaskInput
   }
 
   export type TaskUncheckedCreateWithoutAssigneeInput = {
     id?: string
+    shortId: string
     title: string
     description?: string | null
     status?: $Enums.TaskStatus
@@ -26040,6 +27546,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     dueDate?: Date | string | null
     comments?: CommentUncheckedCreateNestedManyWithoutTaskInput
+    taskCommits?: TaskCommitUncheckedCreateNestedManyWithoutTaskInput
   }
 
   export type TaskCreateOrConnectWithoutAssigneeInput = {
@@ -26054,6 +27561,7 @@ export namespace Prisma {
 
   export type TaskCreateWithoutCreatorInput = {
     id?: string
+    shortId: string
     title: string
     description?: string | null
     status?: $Enums.TaskStatus
@@ -26065,10 +27573,12 @@ export namespace Prisma {
     project: ProjectCreateNestedOneWithoutTasksInput
     assignee?: UserCreateNestedOneWithoutAssignedTasksInput
     comments?: CommentCreateNestedManyWithoutTaskInput
+    taskCommits?: TaskCommitCreateNestedManyWithoutTaskInput
   }
 
   export type TaskUncheckedCreateWithoutCreatorInput = {
     id?: string
+    shortId: string
     title: string
     description?: string | null
     status?: $Enums.TaskStatus
@@ -26080,6 +27590,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     dueDate?: Date | string | null
     comments?: CommentUncheckedCreateNestedManyWithoutTaskInput
+    taskCommits?: TaskCommitUncheckedCreateNestedManyWithoutTaskInput
   }
 
   export type TaskCreateOrConnectWithoutCreatorInput = {
@@ -26422,6 +27933,7 @@ export namespace Prisma {
     OR?: TaskScalarWhereInput[]
     NOT?: TaskScalarWhereInput | TaskScalarWhereInput[]
     id?: StringFilter<"Task"> | string
+    shortId?: StringFilter<"Task"> | string
     title?: StringFilter<"Task"> | string
     description?: StringNullableFilter<"Task"> | string | null
     status?: EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
@@ -26705,6 +28217,7 @@ export namespace Prisma {
 
   export type TaskCreateWithoutProjectInput = {
     id?: string
+    shortId: string
     title: string
     description?: string | null
     status?: $Enums.TaskStatus
@@ -26716,10 +28229,12 @@ export namespace Prisma {
     assignee?: UserCreateNestedOneWithoutAssignedTasksInput
     creator: UserCreateNestedOneWithoutCreatedTasksInput
     comments?: CommentCreateNestedManyWithoutTaskInput
+    taskCommits?: TaskCommitCreateNestedManyWithoutTaskInput
   }
 
   export type TaskUncheckedCreateWithoutProjectInput = {
     id?: string
+    shortId: string
     title: string
     description?: string | null
     status?: $Enums.TaskStatus
@@ -26731,6 +28246,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     dueDate?: Date | string | null
     comments?: CommentUncheckedCreateNestedManyWithoutTaskInput
+    taskCommits?: TaskCommitUncheckedCreateNestedManyWithoutTaskInput
   }
 
   export type TaskCreateOrConnectWithoutProjectInput = {
@@ -28523,6 +30039,34 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type TaskCommitCreateWithoutTaskInput = {
+    id?: string
+    commitSha: string
+    message: string
+    url: string
+    author: string
+    createdAt?: Date | string
+  }
+
+  export type TaskCommitUncheckedCreateWithoutTaskInput = {
+    id?: string
+    commitSha: string
+    message: string
+    url: string
+    author: string
+    createdAt?: Date | string
+  }
+
+  export type TaskCommitCreateOrConnectWithoutTaskInput = {
+    where: TaskCommitWhereUniqueInput
+    create: XOR<TaskCommitCreateWithoutTaskInput, TaskCommitUncheckedCreateWithoutTaskInput>
+  }
+
+  export type TaskCommitCreateManyTaskInputEnvelope = {
+    data: TaskCommitCreateManyTaskInput | TaskCommitCreateManyTaskInput[]
+    skipDuplicates?: boolean
+  }
+
   export type ProjectUpsertWithoutTasksInput = {
     update: XOR<ProjectUpdateWithoutTasksInput, ProjectUncheckedUpdateWithoutTasksInput>
     create: XOR<ProjectCreateWithoutTasksInput, ProjectUncheckedCreateWithoutTasksInput>
@@ -28706,8 +30250,38 @@ export namespace Prisma {
     data: XOR<CommentUpdateManyMutationInput, CommentUncheckedUpdateManyWithoutTaskInput>
   }
 
+  export type TaskCommitUpsertWithWhereUniqueWithoutTaskInput = {
+    where: TaskCommitWhereUniqueInput
+    update: XOR<TaskCommitUpdateWithoutTaskInput, TaskCommitUncheckedUpdateWithoutTaskInput>
+    create: XOR<TaskCommitCreateWithoutTaskInput, TaskCommitUncheckedCreateWithoutTaskInput>
+  }
+
+  export type TaskCommitUpdateWithWhereUniqueWithoutTaskInput = {
+    where: TaskCommitWhereUniqueInput
+    data: XOR<TaskCommitUpdateWithoutTaskInput, TaskCommitUncheckedUpdateWithoutTaskInput>
+  }
+
+  export type TaskCommitUpdateManyWithWhereWithoutTaskInput = {
+    where: TaskCommitScalarWhereInput
+    data: XOR<TaskCommitUpdateManyMutationInput, TaskCommitUncheckedUpdateManyWithoutTaskInput>
+  }
+
+  export type TaskCommitScalarWhereInput = {
+    AND?: TaskCommitScalarWhereInput | TaskCommitScalarWhereInput[]
+    OR?: TaskCommitScalarWhereInput[]
+    NOT?: TaskCommitScalarWhereInput | TaskCommitScalarWhereInput[]
+    id?: StringFilter<"TaskCommit"> | string
+    taskId?: StringFilter<"TaskCommit"> | string
+    commitSha?: StringFilter<"TaskCommit"> | string
+    message?: StringFilter<"TaskCommit"> | string
+    url?: StringFilter<"TaskCommit"> | string
+    author?: StringFilter<"TaskCommit"> | string
+    createdAt?: DateTimeFilter<"TaskCommit"> | Date | string
+  }
+
   export type TaskCreateWithoutCommentsInput = {
     id?: string
+    shortId: string
     title: string
     description?: string | null
     status?: $Enums.TaskStatus
@@ -28719,10 +30293,12 @@ export namespace Prisma {
     project: ProjectCreateNestedOneWithoutTasksInput
     assignee?: UserCreateNestedOneWithoutAssignedTasksInput
     creator: UserCreateNestedOneWithoutCreatedTasksInput
+    taskCommits?: TaskCommitCreateNestedManyWithoutTaskInput
   }
 
   export type TaskUncheckedCreateWithoutCommentsInput = {
     id?: string
+    shortId: string
     title: string
     description?: string | null
     status?: $Enums.TaskStatus
@@ -28734,6 +30310,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     dueDate?: Date | string | null
+    taskCommits?: TaskCommitUncheckedCreateNestedManyWithoutTaskInput
   }
 
   export type TaskCreateOrConnectWithoutCommentsInput = {
@@ -28809,6 +30386,7 @@ export namespace Prisma {
 
   export type TaskUpdateWithoutCommentsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -28820,10 +30398,12 @@ export namespace Prisma {
     project?: ProjectUpdateOneRequiredWithoutTasksNestedInput
     assignee?: UserUpdateOneWithoutAssignedTasksNestedInput
     creator?: UserUpdateOneRequiredWithoutCreatedTasksNestedInput
+    taskCommits?: TaskCommitUpdateManyWithoutTaskNestedInput
   }
 
   export type TaskUncheckedUpdateWithoutCommentsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -28835,6 +30415,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    taskCommits?: TaskCommitUncheckedUpdateManyWithoutTaskNestedInput
   }
 
   export type UserUpsertWithoutCommentsInput = {
@@ -29098,6 +30679,90 @@ export namespace Prisma {
     comments?: CommentUncheckedUpdateManyWithoutUserNestedInput
   }
 
+  export type TaskCreateWithoutTaskCommitsInput = {
+    id?: string
+    shortId: string
+    title: string
+    description?: string | null
+    status?: $Enums.TaskStatus
+    priority?: $Enums.TaskPriority
+    type?: $Enums.TaskType
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    dueDate?: Date | string | null
+    project: ProjectCreateNestedOneWithoutTasksInput
+    assignee?: UserCreateNestedOneWithoutAssignedTasksInput
+    creator: UserCreateNestedOneWithoutCreatedTasksInput
+    comments?: CommentCreateNestedManyWithoutTaskInput
+  }
+
+  export type TaskUncheckedCreateWithoutTaskCommitsInput = {
+    id?: string
+    shortId: string
+    title: string
+    description?: string | null
+    status?: $Enums.TaskStatus
+    priority?: $Enums.TaskPriority
+    type?: $Enums.TaskType
+    projectId: string
+    assigneeId?: string | null
+    creatorId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    dueDate?: Date | string | null
+    comments?: CommentUncheckedCreateNestedManyWithoutTaskInput
+  }
+
+  export type TaskCreateOrConnectWithoutTaskCommitsInput = {
+    where: TaskWhereUniqueInput
+    create: XOR<TaskCreateWithoutTaskCommitsInput, TaskUncheckedCreateWithoutTaskCommitsInput>
+  }
+
+  export type TaskUpsertWithoutTaskCommitsInput = {
+    update: XOR<TaskUpdateWithoutTaskCommitsInput, TaskUncheckedUpdateWithoutTaskCommitsInput>
+    create: XOR<TaskCreateWithoutTaskCommitsInput, TaskUncheckedCreateWithoutTaskCommitsInput>
+    where?: TaskWhereInput
+  }
+
+  export type TaskUpdateToOneWithWhereWithoutTaskCommitsInput = {
+    where?: TaskWhereInput
+    data: XOR<TaskUpdateWithoutTaskCommitsInput, TaskUncheckedUpdateWithoutTaskCommitsInput>
+  }
+
+  export type TaskUpdateWithoutTaskCommitsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+    priority?: EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
+    type?: EnumTaskTypeFieldUpdateOperationsInput | $Enums.TaskType
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    project?: ProjectUpdateOneRequiredWithoutTasksNestedInput
+    assignee?: UserUpdateOneWithoutAssignedTasksNestedInput
+    creator?: UserUpdateOneRequiredWithoutCreatedTasksNestedInput
+    comments?: CommentUpdateManyWithoutTaskNestedInput
+  }
+
+  export type TaskUncheckedUpdateWithoutTaskCommitsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+    priority?: EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
+    type?: EnumTaskTypeFieldUpdateOperationsInput | $Enums.TaskType
+    projectId?: StringFieldUpdateOperationsInput | string
+    assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
+    creatorId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comments?: CommentUncheckedUpdateManyWithoutTaskNestedInput
+  }
+
   export type AccountCreateManyUserInput = {
     id?: string
     type: string
@@ -29155,6 +30820,7 @@ export namespace Prisma {
 
   export type TaskCreateManyAssigneeInput = {
     id?: string
+    shortId: string
     title: string
     description?: string | null
     status?: $Enums.TaskStatus
@@ -29169,6 +30835,7 @@ export namespace Prisma {
 
   export type TaskCreateManyCreatorInput = {
     id?: string
+    shortId: string
     title: string
     description?: string | null
     status?: $Enums.TaskStatus
@@ -29403,6 +31070,7 @@ export namespace Prisma {
 
   export type TaskUpdateWithoutAssigneeInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -29414,10 +31082,12 @@ export namespace Prisma {
     project?: ProjectUpdateOneRequiredWithoutTasksNestedInput
     creator?: UserUpdateOneRequiredWithoutCreatedTasksNestedInput
     comments?: CommentUpdateManyWithoutTaskNestedInput
+    taskCommits?: TaskCommitUpdateManyWithoutTaskNestedInput
   }
 
   export type TaskUncheckedUpdateWithoutAssigneeInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -29429,10 +31099,12 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comments?: CommentUncheckedUpdateManyWithoutTaskNestedInput
+    taskCommits?: TaskCommitUncheckedUpdateManyWithoutTaskNestedInput
   }
 
   export type TaskUncheckedUpdateManyWithoutAssigneeInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -29447,6 +31119,7 @@ export namespace Prisma {
 
   export type TaskUpdateWithoutCreatorInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -29458,10 +31131,12 @@ export namespace Prisma {
     project?: ProjectUpdateOneRequiredWithoutTasksNestedInput
     assignee?: UserUpdateOneWithoutAssignedTasksNestedInput
     comments?: CommentUpdateManyWithoutTaskNestedInput
+    taskCommits?: TaskCommitUpdateManyWithoutTaskNestedInput
   }
 
   export type TaskUncheckedUpdateWithoutCreatorInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -29473,10 +31148,12 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comments?: CommentUncheckedUpdateManyWithoutTaskNestedInput
+    taskCommits?: TaskCommitUncheckedUpdateManyWithoutTaskNestedInput
   }
 
   export type TaskUncheckedUpdateManyWithoutCreatorInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -29681,6 +31358,7 @@ export namespace Prisma {
 
   export type TaskCreateManyProjectInput = {
     id?: string
+    shortId: string
     title: string
     description?: string | null
     status?: $Enums.TaskStatus
@@ -29793,6 +31471,7 @@ export namespace Prisma {
 
   export type TaskUpdateWithoutProjectInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -29804,10 +31483,12 @@ export namespace Prisma {
     assignee?: UserUpdateOneWithoutAssignedTasksNestedInput
     creator?: UserUpdateOneRequiredWithoutCreatedTasksNestedInput
     comments?: CommentUpdateManyWithoutTaskNestedInput
+    taskCommits?: TaskCommitUpdateManyWithoutTaskNestedInput
   }
 
   export type TaskUncheckedUpdateWithoutProjectInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -29819,10 +31500,12 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comments?: CommentUncheckedUpdateManyWithoutTaskNestedInput
+    taskCommits?: TaskCommitUncheckedUpdateManyWithoutTaskNestedInput
   }
 
   export type TaskUncheckedUpdateManyWithoutProjectInput = {
     id?: StringFieldUpdateOperationsInput | string
+    shortId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
@@ -30068,6 +31751,15 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type TaskCommitCreateManyTaskInput = {
+    id?: string
+    commitSha: string
+    message: string
+    url: string
+    author: string
+    createdAt?: Date | string
+  }
+
   export type CommentUpdateWithoutTaskInput = {
     id?: StringFieldUpdateOperationsInput | string
     content?: StringFieldUpdateOperationsInput | string
@@ -30090,6 +31782,33 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TaskCommitUpdateWithoutTaskInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    commitSha?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    author?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TaskCommitUncheckedUpdateWithoutTaskInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    commitSha?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    author?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TaskCommitUncheckedUpdateManyWithoutTaskInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    commitSha?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    author?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 

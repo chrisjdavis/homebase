@@ -22,15 +22,9 @@ export async function GET(
       return NextResponse.json({ isConnected: false, integration: null });
     }
 
-    console.log('GitHub integration check:', {
-      requestedProjectId: projectId,
-      foundIntegration: integration,
-    });
-
     return NextResponse.json({ isConnected: true, integration });
   } catch (error) {
-    console.error('Error fetching GitHub integration:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return new NextResponse("Internal Server Error", { status: 500 });
   }
 }
 
@@ -60,7 +54,6 @@ export async function DELETE(
 
     return new NextResponse(null, { status: 204 });
   } catch (error) {
-    console.error("Error in GitHub integration deletion:", error);
     return new NextResponse("Internal Server Error", { status: 500 });
   }
 } 

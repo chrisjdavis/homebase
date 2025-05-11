@@ -83,7 +83,7 @@ export const authOptions: NextAuthOptions = {
             role: user.role,
             image: user.image,
           };
-        } catch (error) {
+        } catch (_error) {
           return null;
         }
       },
@@ -169,7 +169,7 @@ export const authOptions: NextAuthOptions = {
           }
 
           return true;
-        } catch (error) {
+        } catch (_error) {
           return false;
         }
       }
@@ -178,7 +178,7 @@ export const authOptions: NextAuthOptions = {
     },
   },
   events: {
-    async signOut({ token }) {
+    async signOut({ token: _token }) {
       // Clear any custom session data if needed
     },
     async session({ session: _session, token: _token }) {
@@ -189,13 +189,13 @@ export const authOptions: NextAuthOptions = {
     },
   },
   logger: {
-    error(code, metadata) {
+    error(_code, _metadata) {
       // console.error(code, metadata);
     },
-    warn(code) {
+    warn(_code) {
       // console.warn(code);
     },
-    debug(code, metadata) {
+    debug(_code, _metadata) {
       // console.debug(code, metadata);
     },
   },
