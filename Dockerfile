@@ -1,6 +1,7 @@
 # ---- Build Stage ----
 FROM node:20-alpine AS builder
 
+# Multi-stage build for Next.js production
 ARG NEXTAUTH_SECRET
 ENV NEXTAUTH_SECRET=$NEXTAUTH_SECRET
 
@@ -23,7 +24,7 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
-# Copy only necessary files
+# Only install production dependencies (already copied from builder)
 COPY --from=builder /app/package.json ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/.next ./.next

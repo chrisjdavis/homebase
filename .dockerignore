@@ -1,5 +1,6 @@
-node_modules
-.next
+# node_modules and .next are built inside Docker, do not ignore for Docker context
+# node_modules
+# .next
 Dockerfile
 .dockerignore
 .env*

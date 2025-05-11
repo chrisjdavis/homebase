@@ -192,6 +192,8 @@
 ## Phase 6: Deployment & Maintenance
 ### Deployment
 - [x] Production environment setup
+  - [x] Docker Compose and Nginx reverse proxy for production (2024-05-10)
+  - [x] See README for updated deployment steps
 - [x] CI/CD pipeline
 - [x] Monitoring setup
 - [x] Backup system
@@ -203,6 +205,9 @@
 - [x] Performance monitoring
 - [x] Security updates
 - [x] User feedback system
+
+### Additional Changes
+- [x] Remove deprecated npm dependencies and switch to bcryptjs (2024-06-10)
 
 ---
 *Last Updated: 2024-06-10*

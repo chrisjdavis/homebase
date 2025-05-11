@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { prisma } from "@/lib/prisma"
-import { hash, compare } from "bcrypt"
+import { hash, compare } from "bcryptjs"
 import { uploadImage } from "@/lib/uploadImage"
 import { authOptions } from "@/lib/auth"
 
