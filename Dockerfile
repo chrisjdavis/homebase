@@ -7,6 +7,8 @@ ENV NEXTAUTH_SECRET=$NEXTAUTH_SECRET
 
 WORKDIR /app
 
+COPY .env .env
+
 # Install dependencies
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -21,6 +23,8 @@ RUN npm run build
 FROM node:20-alpine AS runner
 
 WORKDIR /app
+
+COPY .env .env
 
 ENV NODE_ENV=production
 
