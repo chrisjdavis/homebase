@@ -1,6 +1,9 @@
 # ---- Build Stage ----
 FROM node:20-alpine AS builder
 
+ARG NEXTAUTH_SECRET
+ENV NEXTAUTH_SECRET=$NEXTAUTH_SECRET
+
 WORKDIR /app
 
 # Install dependencies
