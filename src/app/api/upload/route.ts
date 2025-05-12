@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/auth.config";
-import { writeFile } from "fs/promises";
-import { join } from "path";
+import { uploadImage } from "@/lib/uploadImage";
 
 export async function POST(req: Request) {
   try {
@@ -19,20 +18,8 @@ export async function POST(req: Request) {
       return new NextResponse("No file provided", { status: 400 });
     }
 
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-
-    // Create a unique filename
-    const timestamp = Date.now();
-    const filename = `${timestamp}-${file.name}`;
-    const uploadDir = join(process.cwd(), "public", "uploads", session.user.id);
-    const filepath = join(uploadDir, filename);
-
-    // Ensure the upload directory exists
-    await writeFile(filepath, buffer);
-
-    // Return the public URL
-    const url = `/uploads/${session.user.id}/${filename}`;
+    // Use the new uploadImage logic
+    const url = await uploadImage(file);
 
     return NextResponse.json({ url });
   } catch (error) {

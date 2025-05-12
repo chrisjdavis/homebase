@@ -195,6 +195,7 @@
   - [x] Docker Compose and Nginx reverse proxy for production (2024-05-10)
   - [x] Dockerfile and docker-compose.yml present for app deployment (2024-05-10)
   - [x] See README for updated deployment steps
+  - [x] Production image upload to DigitalOcean Spaces (2024-05-10)
 - [x] CI/CD pipeline
 - [x] Monitoring setup
 - [x] Backup system
