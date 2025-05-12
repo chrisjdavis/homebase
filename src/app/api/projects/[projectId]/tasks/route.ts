@@ -99,7 +99,7 @@ export async function POST(
     const numbers = existingShortIds
       .filter((t: { shortId: string | null }) => !!t.shortId)
       .map((t: { shortId: string | null }) => parseInt(t.shortId!.split('-')[1], 10))
-      .filter(n => !isNaN(n));
+      .filter((n: number) => !isNaN(n));
     const nextNumber = numbers.length > 0 ? Math.max(...numbers) + 1 : 1;
     const shortId = `${type.toLowerCase()}-${nextNumber}`;
 
