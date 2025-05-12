@@ -111,7 +111,7 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
     }
 
     // Sort tasks
-    const sortedTasks = [...filteredTasks].sort((a, b) => {
+    const sortedTasks = [...filteredTasks].sort((a: typeof project.tasks[0], b: typeof project.tasks[0]) => {
       switch (sortBy) {
         case "priority":
           return getPriorityWeight(b.priority) - getPriorityWeight(a.priority);
@@ -464,7 +464,7 @@ export function ProjectBoard({ project }: ProjectBoardProps) {
           collisionDetection={closestCenter}
         >
           <div className="grid grid-cols-3 gap-4">
-            {Object.entries(tasksByStatus).map(([status, columnTasks]) => (
+            {Object.entries(tasksByStatus).map(([status, columnTasks]: [string, typeof project.tasks[0][]]) => (
               <TaskColumn
                 key={status}
                 id={status}

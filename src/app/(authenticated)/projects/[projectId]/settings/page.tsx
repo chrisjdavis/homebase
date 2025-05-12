@@ -60,7 +60,7 @@ async function getProject(projectId: string, userId: string) {
   // Transform GitHub repos to match the expected format
   const transformedProject = {
     ...project,
-    githubRepos: project.githubRepos.map(repo => ({
+    githubRepos: project.githubRepos.map((repo: import("@/types").GitHubRepo) => ({
       id: repo.id,
       name: repo.name,
       fullName: repo.fullName,

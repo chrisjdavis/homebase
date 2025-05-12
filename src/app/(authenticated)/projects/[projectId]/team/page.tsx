@@ -70,12 +70,10 @@ export default async function TeamPage({ params }: TeamPageProps) {
   if (!project) return notFound();
 
   // Check if user is a member of the project
-  const isMember = project.members.some(
-    (member) => member.user.id === session.user.id
-  );
+  const isMember = project.members.some((member: import("@/types").ProjectMember) => member.user.id === session.user.id);
   if (!isMember) return notFound();
 
-  const teamMembers = project.members.map((member) => ({
+  const teamMembers = project.members.map((member: import("@/types").ProjectMember) => ({
     id: member.user.id,
     name: member.user.name,
     email: member.user.email,
