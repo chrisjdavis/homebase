@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { ProjectMemberStatus, Prisma } from '@prisma/client';
-import type { ProjectRole } from '@/types';
+import { Prisma } from '@prisma/client';
+import type { ProjectRole, ProjectMemberStatus } from '@/types';
 import { z } from "zod";
 import { APIError, ValidationError, NotFoundError, ForbiddenError, InternalError } from "@/lib/errors";
 
@@ -24,6 +24,7 @@ const addMemberSchema = z.object({
   userId: z.string(),
   projectId: z.string(),
   role: z.enum(['OWNER', 'ADMIN', 'MEMBER', 'VIEWER']).default('MEMBER'),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'PENDING', 'BLOCKED']).default('ACTIVE'),
   permissions: z.object({
     canInviteMembers: z.boolean().default(false),
     canRemoveMembers: z.boolean().default(false),
@@ -36,7 +37,7 @@ const addMemberSchema = z.object({
 
 const updateMemberSchema = z.object({
   role: z.enum(['OWNER', 'ADMIN', 'MEMBER', 'VIEWER']).optional(),
-  status: z.nativeEnum(ProjectMemberStatus).optional(),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'PENDING', 'BLOCKED']).optional(),
   permissions: z.object({
     canInviteMembers: z.boolean().optional(),
     canRemoveMembers: z.boolean().optional(),
@@ -104,7 +105,7 @@ export class ProjectMemberService {
           projectId: validatedInput.projectId,
           userId: validatedInput.userId,
           role: validatedInput.role,
-          status: ProjectMemberStatus.ACTIVE,
+          status: validatedInput.status,
           createdBy: actorId,
           ...validatedInput.permissions,
         },
