@@ -67,7 +67,7 @@ export async function GET(
     }
 
     // Transform tasks into activity items
-    const taskActivities = tasks.map(task => ({
+    const taskActivities = tasks.map((task: typeof tasks[0]) => ({
       id: `task-${task.id}`,
       // @ts-expect-error: TaskStatus includes 'COMPLETED'
       type: task.status === 'COMPLETED' ? 'task_completed' as const : 
