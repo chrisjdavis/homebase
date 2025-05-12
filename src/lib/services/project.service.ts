@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { ProjectRole, ProjectMemberStatus, Prisma } from "@prisma/client";
+import type { ProjectRole, ProjectMemberStatus } from "@/types";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { APIError, ValidationError, NotFoundError, ForbiddenError, InternalError } from "@/lib/errors";
 
@@ -67,7 +68,7 @@ const projectInclude = {
     },
     members: {
       where: {
-        status: ProjectMemberStatus.ACTIVE,
+        status: "ACTIVE",
       },
       include: {
         user: {
@@ -132,7 +133,7 @@ export class ProjectService {
     },
     members: {
       where: {
-        status: ProjectMemberStatus.ACTIVE,
+        status: "ACTIVE",
       },
       include: {
         user: {
@@ -183,8 +184,8 @@ export class ProjectService {
           members: {
             create: {
               userId: validatedInput.ownerId,
-              role: ProjectRole.OWNER as ProjectRole,
-              status: ProjectMemberStatus.ACTIVE as ProjectMemberStatus,
+              role: "OWNER" as ProjectRole,
+              status: "ACTIVE" as ProjectMemberStatus,
               canInviteMembers: true,
               canRemoveMembers: true,
               canUpdateProject: true,
@@ -223,7 +224,7 @@ export class ProjectService {
 
       const isOwner = project.ownerId === userId;
       const isAdmin = project.members.some(
-        (member: { userId: string; role: ProjectRole }) => member.userId === userId && member.role === ProjectRole.ADMIN
+        (member: { userId: string; role: ProjectRole }) => member.userId === userId && member.role === "ADMIN"
       );
 
       if (!isOwner && !isAdmin) {
@@ -267,7 +268,7 @@ export class ProjectService {
               members: {
                 some: {
                   userId: userId,
-                  status: ProjectMemberStatus.ACTIVE as ProjectMemberStatus,
+                  status: "ACTIVE" as ProjectMemberStatus,
                 },
               },
             },
