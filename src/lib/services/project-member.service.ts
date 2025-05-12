@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { ProjectRole, ProjectMemberStatus, Prisma } from "@/prisma/client";
+import { ProjectRole, ProjectMemberStatus, Prisma } from '@prisma/client';
 import { z } from "zod";
 import { APIError, ValidationError, NotFoundError, ForbiddenError, InternalError } from "@/lib/errors";
 
