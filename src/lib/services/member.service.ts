@@ -182,7 +182,7 @@ export class MemberService {
 
       const isOwner = project.ownerId === userId;
       const isAdmin = project.members.some(
-        (member) => member.userId === userId && member.role === 'ADMIN'
+        (member: { userId: string; role: ProjectRole; id: string }) => member.userId === userId && member.role === 'ADMIN'
       );
 
       if (!isOwner && !isAdmin) {
@@ -243,7 +243,7 @@ export class MemberService {
 
       const isOwner = project.ownerId === userId;
       const isAdmin = project.members.some(
-        (member) => member.userId === userId && member.role === 'ADMIN'
+        (member: { userId: string; role: ProjectRole; id: string }) => member.userId === userId && member.role === 'ADMIN'
       );
 
       if (!isOwner && !isAdmin) {
@@ -255,7 +255,7 @@ export class MemberService {
 
       // Don't allow removing the owner
       const memberToRemove = project.members.find(
-        (member) => member.id === memberId
+        (member: { userId: string; role: ProjectRole; id: string }) => member.id === memberId
       );
       if (memberToRemove?.userId === project.ownerId) {
         throw new TRPCError({
