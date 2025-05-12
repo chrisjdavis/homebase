@@ -235,7 +235,7 @@ export async function GET(
     }
 
     // Transform the response to include project data with each task
-    const tasksWithProject = project.tasks.map(task => ({
+    const tasksWithProject = project.tasks.map((task: typeof project.tasks[0]) => ({
       ...task,
       project: {
         id: project.id,
