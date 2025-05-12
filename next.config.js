@@ -12,6 +12,7 @@ const nextConfig = {
       },
     ],
   },
+  output: 'standalone',
   // Allow serving files from /public/uploads
   async rewrites() {
     return [

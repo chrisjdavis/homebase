@@ -1,41 +1,31 @@
-# ---- Build Stage ----
-FROM node:20-alpine AS builder
-
-# Multi-stage build for Next.js production
-ARG NEXTAUTH_SECRET
-ENV NEXTAUTH_SECRET=$NEXTAUTH_SECRET
-
+# Stage 1: Install dependencies
+FROM node:20-alpine AS deps
 WORKDIR /app
-
-COPY .env .env
-
-# Install dependencies
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json* ./
 RUN npm ci
 
-# Copy the rest of the code
+# Stage 2: Build the app
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-
-# Generate Prisma client (after copying code and installing deps)
+RUN npm run build
+# Generate Prisma client
 RUN npx prisma generate
 
-# Build the Next.js app
-RUN npm run build
-
-# ---- Production Stage ----
+# Stage 3: Production image
 FROM node:20-alpine AS runner
-
 WORKDIR /app
 
-COPY .env .env
-
 ENV NODE_ENV=production
+ENV PORT=3000
+ENV NEXT_TELEMETRY_DISABLED=1
 
-# Only install production dependencies (already copied from builder)
-COPY --from=builder /app/package.json ./
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/.next ./.next
+# Copy only necessary files for production
 COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/prisma ./prisma
 
 EXPOSE 3000
