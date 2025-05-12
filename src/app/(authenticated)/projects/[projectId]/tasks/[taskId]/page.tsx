@@ -19,7 +19,7 @@ export default async function TaskPage({ params }: TaskPageProps) {
     notFound();
   }
 
-  const task = project.tasks.find(t => t.id === taskId);
+  const task = project.tasks.find((t: import("@/types").Task) => t.id === taskId);
 
   if (!task) {
     notFound();
