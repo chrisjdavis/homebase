@@ -89,7 +89,7 @@ export async function getProjectWithTasks(projectId: string) {
   }
 
   // Check if user is authorized to view this project
-  const isTeamMember = project.members.some((member: import("@/types/project").ProjectMember) => member.user.id === user.id);
+  const isTeamMember = project.members.some((member: import("@/types").ProjectMember) => member.user.id === user.id);
   const isOwner = project.ownerId === user.id;
 
   if (!isTeamMember && !isOwner) {
