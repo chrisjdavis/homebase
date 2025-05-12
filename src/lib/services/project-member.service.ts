@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { ProjectRole, ProjectMemberStatus, Prisma } from '@prisma/client';
+import { ProjectMemberStatus, Prisma } from '@prisma/client';
+import type { ProjectRole } from '@/types';
 import { z } from "zod";
 import { APIError, ValidationError, NotFoundError, ForbiddenError, InternalError } from "@/lib/errors";
 
@@ -22,7 +23,7 @@ type ProjectMemberWithRelations = Prisma.ProjectMemberGetPayload<{
 const addMemberSchema = z.object({
   userId: z.string(),
   projectId: z.string(),
-  role: z.nativeEnum(ProjectRole).default(ProjectRole.MEMBER),
+  role: z.enum(['OWNER', 'ADMIN', 'MEMBER', 'VIEWER']).default('MEMBER'),
   permissions: z.object({
     canInviteMembers: z.boolean().default(false),
     canRemoveMembers: z.boolean().default(false),
@@ -34,7 +35,7 @@ const addMemberSchema = z.object({
 });
 
 const updateMemberSchema = z.object({
-  role: z.nativeEnum(ProjectRole).optional(),
+  role: z.enum(['OWNER', 'ADMIN', 'MEMBER', 'VIEWER']).optional(),
   status: z.nativeEnum(ProjectMemberStatus).optional(),
   permissions: z.object({
     canInviteMembers: z.boolean().optional(),
@@ -79,7 +80,7 @@ export class ProjectMemberService {
       if (!actorMember || 
           (!actorMember.canInviteMembers && 
            project.ownerId !== actorId && 
-           actorMember.role !== ProjectRole.ADMIN)) {
+           actorMember.role !== 'ADMIN')) {
         throw new ForbiddenError("You don't have permission to add members");
       }
 
@@ -163,7 +164,7 @@ export class ProjectMemberService {
       if (!actorMember || 
           (!actorMember.canManageRoles && 
            memberToUpdate.project.ownerId !== actorId && 
-           actorMember.role !== ProjectRole.ADMIN)) {
+           actorMember.role !== 'ADMIN')) {
         throw new ForbiddenError("You don't have permission to update member roles");
       }
 
@@ -233,7 +234,7 @@ export class ProjectMemberService {
       if (!actorMember || 
           (!actorMember.canRemoveMembers && 
            memberToRemove.project.ownerId !== actorId && 
-           actorMember.role !== ProjectRole.ADMIN)) {
+           actorMember.role !== 'ADMIN')) {
         throw new ForbiddenError("You don't have permission to remove members");
       }
 
