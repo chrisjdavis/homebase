@@ -33,6 +33,7 @@ COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/prisma ./prisma
 COPY .env ./
+COPY github-app-key.pub ./
 
 EXPOSE 3000
 CMD ["node", "server.js"] 
