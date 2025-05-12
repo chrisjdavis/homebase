@@ -42,9 +42,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   const now = new Date();
   const overdueTasks = project.tasks.filter(
-    (task) => task.dueDate && new Date(task.dueDate) < now && task.status !== "DONE"
+    (task: Task) => task.dueDate && new Date(task.dueDate) < now && task.status !== "DONE"
   );
-  const dueSoonTasks = project.tasks.filter((task) => {
+  const dueSoonTasks = project.tasks.filter((task: Task) => {
     if (!task.dueDate || task.status === "DONE") return false;
     const due = new Date(task.dueDate);
     const diff = due.getTime() - now.getTime();
