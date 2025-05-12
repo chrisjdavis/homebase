@@ -45,7 +45,7 @@ export async function PATCH(
 
     const isProjectMember =
       project.ownerId === session.user.id ||
-      project.members.some((member) => member.userId === session.user.id);
+      project.members.some((member: { userId: string }) => member.userId === session.user.id);
 
     if (!isProjectMember) {
       return new NextResponse("Unauthorized", { status: 401 });
