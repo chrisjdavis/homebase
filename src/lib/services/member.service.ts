@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { ProjectRole } from '@prisma/client';
+import type { ProjectRole } from '@/types';
 import type { ProjectMember } from '@/types';
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
@@ -7,13 +7,13 @@ import { TRPCError } from "@trpc/server";
 // Validation schemas
 const inviteMemberSchema = z.object({
   email: z.string().email(),
-  role: z.nativeEnum(ProjectRole),
+  role: z.enum(['OWNER', 'ADMIN', 'MEMBER', 'VIEWER']),
   projectId: z.string(),
   inviterId: z.string(),
 });
 
 const updateMemberRoleSchema = z.object({
-  role: z.nativeEnum(ProjectRole),
+  role: z.enum(['OWNER', 'ADMIN', 'MEMBER', 'VIEWER']),
 });
 
 // Types
@@ -182,7 +182,7 @@ export class MemberService {
 
       const isOwner = project.ownerId === userId;
       const isAdmin = project.members.some(
-        (member) => member.userId === userId && member.role === ProjectRole.ADMIN
+        (member) => member.userId === userId && member.role === 'ADMIN'
       );
 
       if (!isOwner && !isAdmin) {
@@ -243,7 +243,7 @@ export class MemberService {
 
       const isOwner = project.ownerId === userId;
       const isAdmin = project.members.some(
-        (member) => member.userId === userId && member.role === ProjectRole.ADMIN
+        (member) => member.userId === userId && member.role === 'ADMIN'
       );
 
       if (!isOwner && !isAdmin) {
