@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { ProjectMember, User, ProjectRole } from '@prisma/client';
+import { User, ProjectRole } from '@prisma/client';
+import type { ProjectMember } from '@/types';
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 
@@ -135,6 +136,7 @@ export class MemberService {
           role: invitation.role,
         },
       });
+      const user = await prisma.user.findUnique({ where: { id: userId } });
 
       // Update invitation status
       await prisma.teamInvitation.update({
@@ -142,7 +144,7 @@ export class MemberService {
         data: { status: "ACCEPTED" },
       });
 
-      return member;
+      return { ...member, user } as ProjectMember;
     } catch (error) {
       if (error instanceof TRPCError) throw error;
       throw new TRPCError({
@@ -190,7 +192,7 @@ export class MemberService {
         });
       }
 
-      return await prisma.projectMember.update({
+      const updatedMember = await prisma.projectMember.update({
         where: {
           id: memberId,
         },
@@ -198,6 +200,8 @@ export class MemberService {
           role: validatedInput.role,
         },
       });
+      const user = await prisma.user.findUnique({ where: { id: updatedMember.userId } });
+      return { ...updatedMember, user } as ProjectMember;
     } catch (error) {
       if (error instanceof z.ZodError) {
         throw new TRPCError({
