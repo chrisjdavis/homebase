@@ -6,6 +6,36 @@ import { APIError, ValidationError, NotFoundError, ForbiddenError, InternalError
 
 // Types
 type ProjectMemberWithRelations = ProjectMember & { user: ProjectMember['user']; project: Project };
+type ProjectMemberPrismaResult = {
+  id: string;
+  userId: string;
+  projectId: string;
+  role: ProjectRole;
+  status: ProjectMemberStatus;
+  updatedAt: Date;
+  canInviteMembers: boolean;
+  canRemoveMembers: boolean;
+  canUpdateProject: boolean;
+  canDeleteProject: boolean;
+  canManageTasks: boolean;
+  canManageRoles: boolean;
+  user: {
+    id: string;
+    name: string | null;
+    email: string;
+    image: string | null;
+  };
+  project: {
+    id: string;
+    name: string;
+    description: string | null;
+    status: string;
+    ownerId: string;
+    createdAt: Date;
+    updatedAt: Date;
+    avatarUrl: string | null;
+  };
+};
 
 // Validation schemas
 const addMemberSchema = z.object({
@@ -300,7 +330,7 @@ export class ProjectMemberService {
         ],
       });
       // Patch the project property to match the Project type
-      const patchedMembers = members.map(member => ({
+      const patchedMembers = members.map((member: ProjectMemberPrismaResult) => ({
         ...member,
         project: {
           ...member.project,
@@ -308,7 +338,7 @@ export class ProjectMemberService {
           members: [],
           tasks: [],
         },
-      }));
+      })) as ProjectMemberWithRelations[];
       return patchedMembers;
     } catch (error) {
       if (error instanceof APIError) throw error;
