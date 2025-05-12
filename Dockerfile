@@ -16,6 +16,9 @@ RUN npm ci
 # Copy the rest of the code
 COPY . .
 
+# Generate Prisma client (after copying code and installing deps)
+RUN npx prisma generate
+
 # Build the Next.js app
 RUN npm run build
 
