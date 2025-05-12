@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { prisma } from '@/lib/prisma';
 import { getGitHubAppOctokit } from '@/lib/services/github';
-
-type TaskStatus = 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+import type { TaskStatus } from '@/types';
 
 interface GitHubCommit {
   sha: string;
@@ -69,22 +68,18 @@ export async function GET(
     // Transform tasks into activity items
     const taskActivities = tasks.map((task: typeof tasks[0]) => ({
       id: `task-${task.id}`,
-      // @ts-expect-error: TaskStatus includes 'COMPLETED'
-      type: task.status === 'COMPLETED' ? 'task_completed' as const : 
+      type: task.status === 'DONE' ? 'task_completed' as const : 
             task.updatedAt.getTime() === task.createdAt.getTime() ? 'task_created' as const : 'task_updated' as const,
-      // @ts-expect-error: TaskStatus includes 'COMPLETED'
-      title: task.status === 'COMPLETED' ? `Completed task: ${task.title}` :
+      title: task.status === 'DONE' ? `Completed task: ${task.title}` :
              task.updatedAt.getTime() === task.createdAt.getTime() ? `Created task: ${task.title}` :
              `Updated task: ${task.title}`,
       description: task.description,
       timestamp: task.updatedAt.toISOString(),
       user: {
-        // @ts-expect-error: TaskStatus includes 'COMPLETED'
-        name: task.status === 'COMPLETED' ? task.assignee?.name || 'Unknown' :
+        name: task.status === 'DONE' ? task.assignee?.name || 'Unknown' :
               task.updatedAt.getTime() === task.createdAt.getTime() ? task.creator.name :
               task.assignee?.name || task.creator.name,
-        // @ts-expect-error: TaskStatus includes 'COMPLETED'
-        avatarUrl: task.status === 'COMPLETED' ? task.assignee?.image || undefined :
+        avatarUrl: task.status === 'DONE' ? task.assignee?.image || undefined :
                    task.updatedAt.getTime() === task.createdAt.getTime() ? task.creator.image || undefined :
                    task.assignee?.image || task.creator.image || undefined,
       },
