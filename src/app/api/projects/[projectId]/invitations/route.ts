@@ -41,7 +41,7 @@ export async function POST(
 
     // Check if user is already a team member
     const existingMember = project.members.find(
-      (member) => member.user.email === email
+      (member: import("@/types").ProjectMember) => member.user.email === email
     );
     if (existingMember) {
       return new NextResponse("User is already a team member", { status: 400 });
