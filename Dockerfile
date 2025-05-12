@@ -18,8 +18,8 @@ WORKDIR /app
 COPY --from=builder /app ./
 COPY --from=builder /app/prisma ./prisma
 COPY .env ./
-RUN npm install ts-node typescript
-RUN npx prisma db seed
+RUN npm install tsx typescript
+RUN npx tsx prisma/seed.ts
 
 # Production image, copy only necessary files
 FROM node:20-alpine AS runner
