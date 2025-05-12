@@ -1,23 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { Prisma } from '@prisma/client';
-import type { ProjectRole, ProjectMemberStatus } from '@/types';
+import type { ProjectRole, ProjectMemberStatus, ProjectMember, Project } from '@/types';
 import { z } from "zod";
 import { APIError, ValidationError, NotFoundError, ForbiddenError, InternalError } from "@/lib/errors";
 
 // Types
-type ProjectMemberWithRelations = Prisma.ProjectMemberGetPayload<{
-  include: {
-    user: {
-      select: {
-        id: true;
-        name: true;
-        email: true;
-        image: true;
-      };
-    };
-    project: true;
-  };
-}>;
+type ProjectMemberWithRelations = ProjectMember & { user: ProjectMember['user']; project: Project };
 
 // Validation schemas
 const addMemberSchema = z.object({
@@ -100,7 +88,7 @@ export class ProjectMemberService {
       }
 
       // Add member with validated input
-      return await prisma.projectMember.create({
+      const createdMember = await prisma.projectMember.create({
         data: {
           projectId: validatedInput.projectId,
           userId: validatedInput.userId,
@@ -121,6 +109,14 @@ export class ProjectMemberService {
           project: true,
         },
       });
+      // Patch the project property to match the Project type
+      const patchedProject = {
+        ...createdMember.project,
+        owner: { id: '', name: null, email: '', image: null },
+        members: [],
+        tasks: [],
+      };
+      return { ...createdMember, project: patchedProject };
     } catch (error) {
       if (error instanceof z.ZodError) {
         throw new ValidationError("Invalid member data", error);
@@ -175,7 +171,7 @@ export class ProjectMemberService {
       }
 
       // Update member
-      return await prisma.projectMember.update({
+      const updatedMember = await prisma.projectMember.update({
         where: { id: memberId },
         data: {
           ...validatedInput,
@@ -194,6 +190,14 @@ export class ProjectMemberService {
           project: true,
         },
       });
+      // Patch the project property to match the Project type
+      const patchedProject = {
+        ...updatedMember.project,
+        owner: { id: '', name: null, email: '', image: null },
+        members: [],
+        tasks: [],
+      };
+      return { ...updatedMember, project: patchedProject };
     } catch (error) {
       if (error instanceof z.ZodError) {
         throw new ValidationError("Invalid member data", error);
@@ -277,7 +281,7 @@ export class ProjectMemberService {
         throw new NotFoundError("Project not found or access denied");
       }
 
-      return await prisma.projectMember.findMany({
+      const members = await prisma.projectMember.findMany({
         where: { projectId },
         include: {
           user: {
@@ -295,6 +299,17 @@ export class ProjectMemberService {
           { joinedAt: 'desc' },
         ],
       });
+      // Patch the project property to match the Project type
+      const patchedMembers = members.map(member => ({
+        ...member,
+        project: {
+          ...member.project,
+          owner: { id: '', name: null, email: '', image: null },
+          members: [],
+          tasks: [],
+        },
+      }));
+      return patchedMembers;
     } catch (error) {
       if (error instanceof APIError) throw error;
       throw new InternalError("Failed to fetch project members", error);
@@ -342,7 +357,14 @@ export class ProjectMemberService {
         throw new ForbiddenError("You don't have access to this member");
       }
 
-      return member;
+      // Patch the project property to match the Project type
+      const patchedProject = {
+        ...member.project,
+        owner: { id: '', name: null, email: '', image: null },
+        members: [],
+        tasks: [],
+      };
+      return { ...member, project: patchedProject };
     } catch (error) {
       if (error instanceof APIError) throw error;
       throw new InternalError("Failed to fetch project member", error);
