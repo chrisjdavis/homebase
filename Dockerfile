@@ -12,6 +12,15 @@ COPY . .
 COPY prisma ./prisma
 RUN npm run build
 
+# Seed the database
+FROM node:20-alpine AS seed
+WORKDIR /app
+COPY --from=builder /app ./
+COPY --from=builder /app/prisma ./prisma
+COPY .env ./
+RUN npm install ts-node typescript
+RUN npx prisma db seed
+
 # Production image, copy only necessary files
 FROM node:20-alpine AS runner
 WORKDIR /app
