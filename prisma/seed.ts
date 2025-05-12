@@ -4,13 +4,21 @@ import bcrypt from 'bcryptjs'
 const prisma = new PrismaClient()
 
 async function main() {
-  const hashedPassword = await bcrypt.hash('admin123', 10)
+  const adminEmail = process.env.ADMIN_EMAIL
+  const adminPassword = process.env.ADMIN_PASSWORD
+
+  if (!adminEmail || !adminPassword) {
+    console.error('ERROR: ADMIN_EMAIL and ADMIN_PASSWORD environment variables must be set.')
+    process.exit(1)
+  }
+
+  const hashedPassword = await bcrypt.hash(adminPassword, 10)
   
   const adminUser = await prisma.user.upsert({
-    where: { email: 'admin@example.com' },
+    where: { email: adminEmail },
     update: {},
     create: {
-      email: 'admin@example.com',
+      email: adminEmail,
       name: 'Admin User',
       password: hashedPassword,
       role: 'ADMIN',
