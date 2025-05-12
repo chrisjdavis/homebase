@@ -71,7 +71,7 @@ export async function GET(req: NextRequest, context: unknown) {
       include: { user: true },
     });
     // Map user to author for frontend compatibility
-    const result = comments.map(comment => ({
+    const result = comments.map((comment: typeof comments[0]) => ({
       ...comment,
       author: comment.user,
     }));
