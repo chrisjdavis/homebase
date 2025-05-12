@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { User, ProjectRole } from '@prisma/client';
+import { ProjectRole } from '@prisma/client';
 import type { ProjectMember } from '@/types';
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
