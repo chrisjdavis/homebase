@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { ProjectRole, ProjectMemberStatus } from "@/types";
+import type { Project, ProjectRole, ProjectMemberStatus } from "@/types";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { APIError, ValidationError, NotFoundError, ForbiddenError, InternalError } from "@/lib/errors";
@@ -54,7 +54,7 @@ type ProjectInclude = {
   };
 };
 
-type ProjectWithRelations = Prisma.ProjectGetPayload<typeof projectInclude>;
+type ProjectWithRelations = Project;
 
 const projectInclude = {
   include: {
