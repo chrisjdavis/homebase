@@ -3,7 +3,6 @@ import { TeamManagement } from "@/components/projects/team-management";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { ProjectRole } from '@prisma/client';
 import { ProjectHeader } from "@/components/projects/project-header";
 import { ProjectNavigation } from "@/components/projects/project-navigation";
 
