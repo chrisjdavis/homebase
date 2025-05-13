@@ -43,9 +43,10 @@ export function UserAvatar() {
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>My Account</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push("/profile")}>
-          Profile
-        </DropdownMenuItem>
+        {(session.user.role === "ADMIN" || session.user.role === "OWNER") && (
+          <DropdownMenuItem onClick={() => router.push("/admin")}>Admin</DropdownMenuItem>
+        )}
+        <DropdownMenuItem onClick={() => router.push("/profile")}>Profile</DropdownMenuItem>
         <DropdownMenuItem onClick={() => signOut({ callbackUrl: "/" })}>
           Log out
         </DropdownMenuItem>

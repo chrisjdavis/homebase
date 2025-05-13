@@ -57,6 +57,7 @@ model User {
   sessions           Session[]
   comments           Comment[]
   sentInvitations    TeamInvitation[]    @relation("Inviter")
+  appInvitations     AppInvitation[]     @relation("AppInviter")
 }
 
 model VerificationToken {
@@ -266,6 +267,20 @@ model TeamInvitation {
   inviter     User       @relation("Inviter", fields: [inviterId], references: [id])
 
   @@unique([email, projectId])
+}
+
+model AppInvitation {
+  id        String   @id @default(cuid())
+  email     String
+  inviterId String
+  status    String   @default("PENDING") // PENDING, ACCEPTED, REJECTED, EXPIRED
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  inviter   User     @relation("AppInviter", fields: [inviterId], references: [id])
+
+  @@unique([email, status])
 }
 
 enum Role {

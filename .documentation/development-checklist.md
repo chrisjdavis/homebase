@@ -211,6 +211,21 @@
 ### Additional Changes
 - [x] Remove deprecated npm dependencies and switch to bcryptjs (2024-06-10)
 
+## Phase 7: Admin Area & App-Level Invitations
+### Admin Area Setup
+- [ ] Create admin area route and layout (2024-06-10)
+- [ ] Implement admin-only access control (2024-06-10)
+- [ ] Add navigation for admin features (2024-06-10)
+
+### App-Level Invitation System
+- [ ] Design invitation data model (2024-06-10)
+- [ ] Create API endpoints for managing invitations (2024-06-10)
+- [ ] Integrate Mailgun for sending invitation emails (2024-06-10)
+- [ ] Build admin UI for inviting users (2024-06-10)
+- [ ] Implement registration flow for invitees (2024-06-10)
+- [ ] Handle invite token validation and expiration (2024-06-10)
+- [ ] Document invitation system and admin area (2024-06-10)
+
 ---
 *Last Updated: 2024-06-10*
 *Status: In Progress - Phase 3 (Starting GitHub Integration)*
