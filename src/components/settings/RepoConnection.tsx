@@ -107,12 +107,10 @@ export function RepoConnection({ projectId, repositories }: RepoConnectionProps)
 
   const handleOpenWebhookModal = (repo: GitHubRepo) => {
     setWebhookModalRepo(repo);
-    setWebhookUrl("");
   };
 
   const handleCloseWebhookModal = () => {
     setWebhookModalRepo(null);
-    setWebhookUrl("");
   };
 
   const handleCreateWebhook = async () => {
@@ -122,7 +120,7 @@ export function RepoConnection({ projectId, repositories }: RepoConnectionProps)
       const response = await fetch(`/api/projects/${projectId}/github/repositories/${webhookModalRepo.id}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ webhookUrl }),
+        body: JSON.stringify({}), // No webhookUrl needed
       });
       const data = await response.json();
       if (!response.ok) {
@@ -256,16 +254,10 @@ export function RepoConnection({ projectId, repositories }: RepoConnectionProps)
               <DialogTitle>Create Webhook for {webhookModalRepo?.fullName}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
-              <Input
-                type="url"
-                placeholder="Webhook URL (e.g. https://your-tunnel.trycloudflare.com/api/webhooks/github)"
-                value={webhookUrl}
-                onChange={e => setWebhookUrl(e.target.value)}
-                required
-              />
+              <p>The webhook URL will be set automatically based on your environment.</p>
             </div>
             <DialogFooter>
-              <Button onClick={handleCreateWebhook} disabled={!webhookUrl || isSubmitting}>
+              <Button onClick={handleCreateWebhook} disabled={isSubmitting}>
                 {isSubmitting ? "Creating..." : "Create Webhook"}
               </Button>
               <Button variant="ghost" onClick={handleCloseWebhookModal} disabled={isSubmitting}>

@@ -34,3 +34,14 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Webhook URL Configuration
+
+Webhooks are now configured automatically based on your environment. Add the following to your `.env` file:
+
+```
+WEBHOOK_URL_PROD=https://chrisjdavis.org
+WEBHOOK_URL_DEV=http://localhost:3000
+```
+
+The system will use the correct domain based on `NODE_ENV` and append `/api/webhooks/github` when creating webhooks. Manual input of webhook URLs is no longer required.

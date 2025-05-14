@@ -87,7 +87,7 @@
   - [x] Repository access validation
   - [x] Basic repository integration
   - [ ] Branch management
-  - [ ] Webhook configuration
+  - [x] Webhook configuration <!-- completed 2024-06-10: URLs now set automatically based on environment variables -->
 - [ ] Issue synchronization
   - [ ] Two-way issue sync
   - [ ] Issue status mapping

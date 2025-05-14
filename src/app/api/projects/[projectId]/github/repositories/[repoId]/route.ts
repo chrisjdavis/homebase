@@ -95,12 +95,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Webhook already configured for this repository in this project." }, { status: 400 });
     }
 
-    // Parse body for webhook URL
-    const body = await request.json();
-    const { webhookUrl } = body;
-    if (!webhookUrl) {
-      return NextResponse.json({ error: "Missing webhookUrl" }, { status: 400 });
+    // Determine the correct domain from environment
+    const nodeEnv = process.env.NODE_ENV;
+    let webhookDomain = '';
+    if (nodeEnv === 'production') {
+      webhookDomain = process.env.WEBHOOK_URL_PROD || '';
+    } else {
+      webhookDomain = process.env.WEBHOOK_URL_DEV || '';
     }
+    if (!webhookDomain) {
+      return NextResponse.json({ error: "Webhook domain not configured in environment" }, { status: 500 });
+    }
+    const webhookUrl = `${webhookDomain.replace(/\/$/, '')}/api/webhooks/github`;
 
     // Get installation access token
     const installationId = repo.integration.installationId;
