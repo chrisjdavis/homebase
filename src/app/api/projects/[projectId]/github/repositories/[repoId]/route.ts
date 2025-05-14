@@ -90,6 +90,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Repository not found or not integrated" }, { status: 404 });
     }
 
+    // Check if a webhook is already configured for this repo/project
+    if (repo.webhookId && repo.webhookSecret) {
+      return NextResponse.json({ error: "Webhook already configured for this repository in this project." }, { status: 400 });
+    }
+
     // Parse body for webhook URL
     const body = await request.json();
     const { webhookUrl } = body;

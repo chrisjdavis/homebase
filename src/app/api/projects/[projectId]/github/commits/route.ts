@@ -5,10 +5,10 @@ import { getGitHubAppOctokit } from '@/lib/services/github';
 
 export async function GET(
   request: Request,
-  context: unknown
+  context: { params: Promise<{ projectId: string }> }
 ) {
   try {
-    const { params } = context as { params: { projectId: string } };
+    const { projectId } = await context.params;
     const session = await getServerSession();
     if (!session?.user) {
       return new NextResponse('Unauthorized', { status: 401 });
@@ -16,7 +16,7 @@ export async function GET(
 
     // Get the GitHub integration and repository information
     const integration = await prisma.gitHubIntegration.findFirst({
-      where: { projectId: params.projectId },
+      where: { projectId },
     });
 
     if (!integration) {
@@ -25,7 +25,7 @@ export async function GET(
 
     // Get the repository information
     const repository = await prisma.gitHubRepository.findFirst({
-      where: { projectId: params.projectId },
+      where: { projectId },
     });
 
     if (!repository) {
