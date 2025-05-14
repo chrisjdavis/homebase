@@ -16,17 +16,24 @@ export async function GET(
     }
 
     // Ensure projectId is available
-    const { params } = context as { params: { projectId: string } };
-    const projectId = params?.projectId;
+    const { params } = context as { params: Promise<{ projectId: string }> };
+    const { projectId } = await params;
     if (!projectId) {
       return new NextResponse("Project ID is required", { status: 400 });
     }
 
     const githubService = GitHubService.getInstance();
-    const installationUrl = await githubService.getInstallationUrl(projectId);
+    let installationUrl;
+    try {
+      installationUrl = await githubService.getInstallationUrl(projectId);
+    } catch (err) {
+      console.error("Error in getInstallationUrl:", err);
+      return new NextResponse("Failed to generate installation URL", { status: 500 });
+    }
 
     return NextResponse.json({ url: installationUrl });
   } catch (error) {
+    console.error("Error in authorize route:", error);
     return new NextResponse("Internal Server Error", { status: 500 });
   }
 } 
