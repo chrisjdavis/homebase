@@ -16,6 +16,7 @@ RUN npx prisma generate --schema=prisma/schema.prisma
 RUN ls -l node_modules/@prisma/client/index.d.ts
 
 RUN npx tsc
+RUN npx next build
 
 EXPOSE 3000
-CMD ["node", "server.js"] 
+CMD ["npx", "next", "start"] 
