@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { formatDistanceToNow } from "date-fns"
 import type { DashboardActivity, DashboardStats } from "@/types"
 import { useQuery } from "@tanstack/react-query"
+import { useState } from "react"
 
 async function getDashboardStats() {
   const response = await fetch("/api/dashboard/stats")
@@ -17,6 +18,7 @@ interface DashboardClientProps {
   initialStats: DashboardStats
   user: {
     name: string | null
+    role?: string | null
   }
 }
 
@@ -27,6 +29,9 @@ export function DashboardClient({ initialStats, user }: DashboardClientProps) {
     initialData: initialStats,
     refetchInterval: 30000, // Refetch every 30 seconds
   })
+
+  const [loading, setLoading] = useState(false)
+  const [result, setResult] = useState<string | null>(null)
 
   return (
     <div className="space-y-6">

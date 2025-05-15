@@ -1,5 +1,5 @@
-const { PrismaClient } = require('@prisma/client')
-const { hash } = require('bcryptjs')
+import { PrismaClient } from '@prisma/client'
+import { hash } from 'bcryptjs'
 
 const prisma = new PrismaClient()
 
@@ -15,13 +15,10 @@ async function main() {
       role: 'ADMIN',
     },
   })
-
-  console.log('Admin user created:', admin)
 }
 
 main()
-  .catch((e) => {
-    console.error(e)
+  .catch(() => {
     process.exit(1)
   })
   .finally(async () => {

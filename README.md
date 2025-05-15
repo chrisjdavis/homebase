@@ -45,3 +45,34 @@ WEBHOOK_URL_DEV=http://localhost:3000
 ```
 
 The system will use the correct domain based on `NODE_ENV` and append `/api/webhooks/github` when creating webhooks. Manual input of webhook URLs is no longer required.
+
+## Daily Rollup Scheduler (Docker Cron)
+
+This project uses a dedicated Docker cron container to automatically generate daily rollups for each project at the time set by the project owner.
+
+- The cron container runs the `scripts/dailyRollup.ts` script every minute.
+- The script checks all projects and generates rollups for those scheduled at the current UTC time.
+- Output and errors are logged to `/app/rollup-cron.log` inside the cron container.
+
+### How it works
+- The cron job is defined in the `crontab` file and mounted into the container by Docker Compose.
+- The cron container uses the same environment as the main app (via `.env`).
+- The service is defined in `docker-compose.yml` as `homebase-cron`.
+
+### Checking logs
+To view the output of the rollup jobs:
+
+```bash
+docker-compose exec cron tail -f /app/rollup-cron.log
+```
+
+### Customizing the schedule
+- Edit the `crontab` file to change the schedule or add more jobs.
+- The default is every minute: `* * * * * ...`
+
+### Manual run
+You can manually trigger the rollup script with:
+
+```bash
+docker-compose exec cron /opt/bitnami/node/bin/ts-node /app/scripts/dailyRollup.ts
+```

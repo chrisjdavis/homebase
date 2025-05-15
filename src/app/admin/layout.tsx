@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { authConfig } from "@/auth.config"
 import Link from "next/link"
 import AdminNav from "../../components/admin-nav"
+import { UserAvatar } from "@/components/user-avatar"
 
 export default async function AdminLayout({
   children,
@@ -37,8 +38,12 @@ export default async function AdminLayout({
       {/* Main Content */}
       <div className="flex flex-1 flex-col md:ml-64">
         <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <div className="container flex h-14 items-center px-6 sm:px-8">
+          <div className="container flex h-14 items-center px-6 sm:px-8 justify-between">
             <span className="font-bold">Admin</span>
+            <div className="flex items-center gap-4">
+              <Link href="/dashboard" className="text-blue-600 hover:underline text-sm font-medium">Back to App</Link>
+              <UserAvatar />
+            </div>
           </div>
         </header>
         <main className="flex-1 overflow-auto">

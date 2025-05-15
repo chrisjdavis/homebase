@@ -9,4 +9,17 @@ services:
       - .env
     ports:
       - "3000:3000"
-    restart: always 
+    restart: always
+  cron:
+    image: bitnami/cron:latest
+    container_name: homebase-cron
+    volumes:
+      - ./scripts:/app/scripts
+      - ./crontab:/etc/cron.d/crontab
+      - ./.env:/app/.env
+    working_dir: /app
+    environment:
+      - NODE_ENV=production
+    command: ["/bin/bash", "-c", "crontab /etc/cron.d/crontab && tail -f /dev/null"]
+    depends_on:
+      - app 

@@ -13,5 +13,5 @@ export default async function DashboardPage() {
 
   const stats = await getDashboardStats(session.user.id)
 
-  return <DashboardClient initialStats={stats} user={session.user} />
+  return <DashboardClient initialStats={stats} user={{ ...session.user, role: session.user.role }} />
 } 

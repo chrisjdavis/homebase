@@ -8,7 +8,6 @@ async function main() {
   const adminPassword = process.env.ADMIN_PASSWORD
 
   if (!adminEmail || !adminPassword) {
-    console.error('ERROR: ADMIN_EMAIL and ADMIN_PASSWORD environment variables must be set.')
     process.exit(1)
   }
 
@@ -24,8 +23,6 @@ async function main() {
       role: 'ADMIN',
     },
   })
-
-  console.log('Admin user created:', adminUser)
 }
 
 main()

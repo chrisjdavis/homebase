@@ -59,25 +59,34 @@ export function ProjectNavigation({ projectId, activeTab }: ProjectNavigationPro
       href: `/projects/${projectId}/board`,
       icon: Kanban,
     },
-    {
-      label: "Documents",
-      href: `/projects/${projectId}/documents`,
-      icon: FileText,
-    },
-    {
-      label: "Calendar",
-      href: `/projects/${projectId}/calendar`,
-      icon: Calendar,
-    },
-    {
-      label: "Messages",
-      href: `/projects/${projectId}/messages`,
-      icon: MessageSquare,
-    },
   ];
 
   const navItems = [
-    ...baseNavItems,
+    {
+      label: "Overview",
+      href: `/projects/${projectId}`,
+      icon: LayoutDashboard,
+    },
+    {
+      label: "Project Pulse",
+      href: `/projects/${projectId}/rollups`,
+      icon: FileText,
+    },
+    {
+      label: "Team",
+      href: `/projects/${projectId}/team`,
+      icon: Users,
+    },
+    {
+      label: "List",
+      href: `/projects/${projectId}/list`,
+      icon: ListTodo,
+    },
+    {
+      label: "Board",
+      href: `/projects/${projectId}/board`,
+      icon: Kanban,
+    },
     ...(hasGitHub
       ? [
           {

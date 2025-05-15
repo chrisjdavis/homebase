@@ -1,0 +1,2 @@
+# Run the daily rollup script every minute
+* * * * * cd /app && node dist/scripts/dailyRollup.js >> /app/rollup-cron.log 2>&1 

@@ -103,4 +103,13 @@ export interface IssueWithAssignee extends Task {
 
 export interface TaskWithAssignee extends Task {
   assignee: User | null;
+}
+
+export interface ProjectWithRollups extends ProjectWithOwner {
+  dailyRollups: Array<{
+    id: string;
+    generatedAt: Date;
+    summary: string;
+    creator: User | null;
+  }>;
 } 

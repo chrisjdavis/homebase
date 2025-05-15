@@ -56,6 +56,7 @@ export function TaskDetails({ task, project }: TaskDetailsProps) {
   const [commits, setCommits] = useState<TaskCommit[]>([]);
   const [commitsLoading, setCommitsLoading] = useState(false);
   const [commitsError, setCommitsError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     async function fetchComments() {
@@ -363,9 +364,21 @@ export function TaskDetails({ task, project }: TaskDetailsProps) {
               <span className="capitalize">{task.type.toLowerCase()}</span>
             </div>
             {task.shortId && (
-              <div>
+              <div className="flex items-center gap-2">
                 <span className="text-sm text-muted-foreground">Reference ID:</span>
-                <span className="ml-2">{task.shortId}</span>
+                <span className="ml-2 font-mono">{task.shortId}</span>
+                <button
+                  type="button"
+                  className="text-sm text-blue-600 font-semibold ml-1"
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(task.shortId);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 1200);
+                  }}
+                  aria-label="Copy Reference ID"
+                >
+                  {copied ? 'Copied!' : 'Copy'}
+                </button>
               </div>
             )}
             <div className="mt-2">

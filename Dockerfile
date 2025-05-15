@@ -35,5 +35,15 @@ COPY --from=builder /app/prisma ./prisma
 COPY .env ./
 COPY github-app-key.pem ./
 
+# Install dependencies
+COPY package*.json ./
+RUN npm install
+
+# Copy source code
+COPY . .
+
+# Build TypeScript to JavaScript
+RUN npx tsc
+
 EXPOSE 3000
 CMD ["node", "server.js"] 
