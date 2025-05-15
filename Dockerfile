@@ -19,4 +19,5 @@ RUN npx tsc
 RUN npx next build
 
 EXPOSE 3000
+ENTRYPOINT []
 CMD ["npx", "next", "start"] 
