@@ -9,6 +9,8 @@ import { TaskPriority, TaskStatus, TaskType } from "@/types";
 import { cn } from "@/lib/utils";
 import { DataTable } from "@/components/ui/data-table";
 import { TaskTypeIcon } from "@/components/projects/health/TaskTypeIcon";
+import { Input } from "@/components/ui/input";
+import type { ReactNode } from "react";
 
 interface Task {
   id: string;
@@ -24,9 +26,10 @@ interface Task {
 interface ProjectTasksTableProps {
   tasks: Task[];
   projectId: string;
+  customHeader?: (searchInput: ReactNode) => ReactNode;
 }
 
-export function ProjectTasksTable({ tasks, projectId }: ProjectTasksTableProps) {
+export function ProjectTasksTable({ tasks, projectId, customHeader }: ProjectTasksTableProps) {
   const columns: ColumnDef<Task>[] = [
     {
       accessorKey: "title",
@@ -112,6 +115,7 @@ export function ProjectTasksTable({ tasks, projectId }: ProjectTasksTableProps) 
       emptyMessage="No tasks yet"
       searchPlaceholder="Search tasks..."
       searchColumn="title"
+      customHeader={customHeader}
     />
   );
 } 

@@ -14,6 +14,7 @@ import { StatusBadgeCard } from "@/components/projects/health/StatusBadgeCard";
 import { CodeHealthCard } from "@/components/projects/health/CodeHealthCard";
 import { OverdueTasksCard } from "@/components/projects/health/OverdueTasksCard";
 import { DueSoonTasksCard } from "@/components/projects/health/DueSoonTasksCard";
+import { ProjectTasksSection } from "@/components/projects/ProjectTasksSection";
 
 interface SimpleTask {
   id: string;
@@ -75,7 +76,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   teamMembers={project.members.map((member: ProjectMember) => member.user)}
                 />
               </div>
-              <ProjectTasksTable tasks={project.tasks} projectId={project.id} />
+              <ProjectTasksSection tasks={project.tasks} projectId={project.id} />
             </div>
           </div>
         </div>

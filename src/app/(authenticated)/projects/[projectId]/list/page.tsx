@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { ProjectTasksTable } from "@/components/projects/project-tasks-table";
+import { ProjectTasksSection } from "@/components/projects/ProjectTasksSection";
 import { ProjectHeader } from "@/components/projects/project-header";
 import { ProjectNavigation } from "@/components/projects/project-navigation";
+import { CreateTaskDialog } from "@/components/projects/create-task-dialog";
 
 interface ProjectListPageProps {
   params: Promise<{
@@ -62,7 +63,18 @@ export default async function ProjectListPage({ params }: ProjectListPageProps) 
     <div className="space-y-6">
       <ProjectHeader project={project} />
       <ProjectNavigation projectId={projectId} />
-      <ProjectTasksTable tasks={project.tasks} projectId={projectId} />
+      <div className="rounded-lg border bg-card">
+        <div className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-semibold">Tasks</h2>
+            <CreateTaskDialog
+              projectId={projectId}
+              teamMembers={project.members.map((member) => member.user)}
+            />
+          </div>
+          <ProjectTasksSection tasks={project.tasks} projectId={projectId} />
+        </div>
+      </div>
     </div>
   );
 } 
