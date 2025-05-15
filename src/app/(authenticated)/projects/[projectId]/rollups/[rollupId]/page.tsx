@@ -34,7 +34,7 @@ export default async function RollupDetailPage({ params }: PageProps) {
   // Calculate completion percentage
   let completionPercent = 0;
   if (project && project.tasks.length > 0) {
-    const doneCount = project.tasks.filter((t) => t.status === 'DONE').length;
+    const doneCount = project.tasks.filter((t: { status: string }) => t.status === 'DONE').length;
     completionPercent = Math.round((doneCount / project.tasks.length) * 100);
   }
 

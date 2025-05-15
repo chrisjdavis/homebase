@@ -10,10 +10,10 @@ export async function getProjectWithTasks(projectId: string) {
     redirect("/auth/signin");
   }
 
-  // Get the user's full profile to ensure we have the ID
+  // Get the user's full profile to ensure we have the ID and lastLogin
   const user = await prisma.user.findUnique({
     where: { email: session.user.email },
-    select: { id: true }
+    select: { id: true, lastLogin: true }
   });
 
   if (!user) {
@@ -23,7 +23,17 @@ export async function getProjectWithTasks(projectId: string) {
   // Fetch project with members, tasks, and team members
   const project = await prisma.project.findUnique({
     where: { id: projectId },
-    include: {
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      status: true,
+      ownerId: true,
+      createdAt: true,
+      updatedAt: true,
+      avatarUrl: true,
+      rollupTime: true,
+      pulseEnabled: true,
       owner: {
         select: {
           id: true,
@@ -96,5 +106,5 @@ export async function getProjectWithTasks(projectId: string) {
     redirect("/projects");
   }
 
-  return project;
+  return { project, lastLogin: user?.lastLogin };
 } 

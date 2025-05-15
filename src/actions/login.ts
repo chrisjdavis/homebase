@@ -4,6 +4,7 @@ import { LoginSchema } from "@/schemas";
 import { getUserByEmail } from "@/data/user";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import { prisma } from "@/lib/prisma";
 
 export const login = async (values: z.infer<typeof LoginSchema>) => {
   const validatedFields = LoginSchema.safeParse(values);
@@ -26,6 +27,12 @@ export const login = async (values: z.infer<typeof LoginSchema>) => {
     if (!passwordsMatch) {
       return { error: "Invalid credentials!" };
     }
+
+    // Update lastLogin timestamp
+    await prisma.user.update({
+      where: { email },
+      data: { lastLogin: new Date() },
+    });
 
     return { success: "Logged in successfully!" };
   } catch (error) {

@@ -13,11 +13,13 @@ interface TaskPageProps {
 
 export default async function TaskPage({ params }: TaskPageProps) {
   const { projectId, taskId } = await params;
-  const project = await getProjectWithTasks(projectId);
+  const result = await getProjectWithTasks(projectId);
 
-  if (!project) {
+  if (!result) {
     notFound();
   }
+
+  const { project } = result;
 
   const task = project.tasks.find((t: import("@/types").Task) => t.id === taskId);
 

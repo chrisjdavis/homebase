@@ -39,11 +39,11 @@ COPY github-app-key.pem ./
 COPY package*.json ./
 RUN npm install
 
+# Copy source code (including prisma/schema.prisma)
+COPY . .
+
 # Generate Prisma client (ensures types are available for tsc)
 RUN npx prisma generate
-
-# Copy source code
-COPY . .
 
 # Build TypeScript to JavaScript
 RUN npx tsc

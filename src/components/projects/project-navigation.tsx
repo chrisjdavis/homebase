@@ -15,9 +15,11 @@ interface NavItem {
 interface ProjectNavigationProps {
   projectId: string;
   activeTab?: string;
+  rollupTime?: string | null;
+  lastLogin?: Date | string | null;
 }
 
-export function ProjectNavigation({ projectId, activeTab }: ProjectNavigationProps) {
+export function ProjectNavigation({ projectId, activeTab, rollupTime, lastLogin }: ProjectNavigationProps) {
   const pathname = usePathname();
   const [hasGitHub, setHasGitHub] = useState(false);
 
@@ -73,11 +75,6 @@ export function ProjectNavigation({ projectId, activeTab }: ProjectNavigationPro
       icon: FileText,
     },
     {
-      label: "Team",
-      href: `/projects/${projectId}/team`,
-      icon: Users,
-    },
-    {
       label: "List",
       href: `/projects/${projectId}/list`,
       icon: ListTodo,
@@ -97,6 +94,11 @@ export function ProjectNavigation({ projectId, activeTab }: ProjectNavigationPro
         ]
       : []),
     {
+      label: "Team",
+      href: `/projects/${projectId}/team`,
+      icon: Users,
+    },
+    {
       label: "Settings",
       href: `/projects/${projectId}/settings`,
       icon: Settings,
@@ -109,6 +111,13 @@ export function ProjectNavigation({ projectId, activeTab }: ProjectNavigationPro
         const isActive = activeTab
           ? item.label.toLowerCase() === activeTab.toLowerCase()
           : pathname === item.href;
+        const isPulse = item.label === "Project Pulse";
+        let showPulseIndicator = false;
+        if (isPulse && rollupTime && lastLogin) {
+          const rollupDate = new Date(rollupTime);
+          const lastLoginDate = new Date(lastLogin);
+          showPulseIndicator = rollupDate > lastLoginDate;
+        }
         return (
           <Link
             key={item.href}
@@ -120,8 +129,13 @@ export function ProjectNavigation({ projectId, activeTab }: ProjectNavigationPro
                 : "text-muted-foreground"
             )}
           >
-            <item.icon className="h-4 w-4" />
-            {item.label}
+            <span className="relative flex items-center">
+              <item.icon className="h-4 w-4" />
+              {item.label}
+              {showPulseIndicator && (
+                <span className="absolute -top-1 -right-3 w-2 h-2 bg-green-500 rounded-full" />
+              )}
+            </span>
           </Link>
         );
       })}

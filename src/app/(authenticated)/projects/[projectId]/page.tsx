@@ -35,11 +35,11 @@ interface ProjectPageProps {
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { projectId } = await params;
-  const project = await getProjectWithTasks(projectId);
-
-  if (!project) {
+  const result = await getProjectWithTasks(projectId);
+  if (!result || !result.project) {
     notFound();
   }
+  const { project, lastLogin } = result;
 
   const now = new Date();
   const overdueTasks = project.tasks.filter(
@@ -55,7 +55,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   return (
     <div className="space-y-6">
       <ProjectHeader project={project} />
-      <ProjectNavigation projectId={project.id} />
+      <ProjectNavigation projectId={project.id} rollupTime={project.rollupTime} lastLogin={lastLogin} />
       
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
         <StatusBadgeCard overdueTasks={overdueTasks.length} />

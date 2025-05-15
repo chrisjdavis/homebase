@@ -16,11 +16,13 @@ interface ProjectPageProps {
 export default async function CommitsPage({ params }: ProjectPageProps) {
   const { projectId } = await params;
   
-  const project = await getProjectWithTasks(projectId);
+  const result = await getProjectWithTasks(projectId);
 
-  if (!project) {
+  if (!result) {
     notFound();
   }
+
+  const { project } = result;
 
   // Check if GitHub is connected by fetching the integration details
   const githubIntegration = await prisma.gitHubIntegration.findFirst({

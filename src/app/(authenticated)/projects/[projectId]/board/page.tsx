@@ -8,11 +8,13 @@ interface PageProps {
 
 export default async function BoardPage({ params }: PageProps) {
   const { projectId } = await params;
-  const project = await getProjectWithTasks(projectId);
+  const result = await getProjectWithTasks(projectId);
 
-  if (!project) {
+  if (!result) {
     notFound();
   }
+
+  const { project } = result;
 
   return <ProjectBoard project={project} />;
 } 
