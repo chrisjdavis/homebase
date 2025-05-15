@@ -102,6 +102,7 @@ model Project {
   githubIntegration GitHubIntegration?
   dailyRollups  DailyRollup[]
   rollupTime    String? // Time of day for daily rollup in HH:mm format, set by project owner
+  pulseEnabled  Boolean @default(true) // Enable/disable daily rollup (Project Pulse)
 
   @@index([ownerId])
   @@index([status])

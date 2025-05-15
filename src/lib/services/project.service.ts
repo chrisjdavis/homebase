@@ -114,7 +114,9 @@ const createProjectSchema = z.object({
 const updateProjectSchema = z.object({
   name: z.string().min(1).max(100).optional(),
   description: z.string().max(500).optional(),
-  status: z.enum(["active", "archived"]).optional(),
+  status: z.enum(["active", "archived", "completed"]).optional(),
+  pulseEnabled: z.boolean().optional(),
+  rollupTime: z.string().optional().nullable(),
 });
 
 // Types
@@ -176,7 +178,7 @@ export class ProjectService {
       const validatedInput = createProjectSchema.parse(input);
       
       // Create project with owner as first member
-      return await prisma.project.create({
+      return (await prisma.project.create({
         data: {
           name: validatedInput.name,
           description: validatedInput.description,
@@ -196,7 +198,7 @@ export class ProjectService {
           },
         },
         include: this.defaultInclude,
-      });
+      })) as unknown as ProjectWithRelations;
     } catch (error) {
       if (error instanceof z.ZodError) {
         throw new ValidationError("Invalid project data", error);
@@ -231,11 +233,18 @@ export class ProjectService {
         throw new ForbiddenError("You don't have permission to update this project");
       }
 
-      return await prisma.project.update({
+      // Defensive: ensure pulseEnabled is always set if present in input
+      const updateData = { ...validatedInput };
+      if (Object.prototype.hasOwnProperty.call(input, 'pulseEnabled')) {
+        updateData.pulseEnabled = input.pulseEnabled;
+      }
+      console.log('Updating project with:', updateData);
+
+      return (await prisma.project.update({
         where: { id: projectId },
-        data: validatedInput,
+        data: updateData,
         include: this.defaultInclude,
-      });
+      })) as unknown as ProjectWithRelations;
     } catch (error) {
       if (error instanceof z.ZodError) {
         throw new ValidationError("Invalid project data", error);
@@ -249,10 +258,10 @@ export class ProjectService {
    * Gets a project with its members
    */
   static async getProjectWithMembers(projectId: string): Promise<ProjectWithRelations | null> {
-    return await prisma.project.findUnique({
+    return (await prisma.project.findUnique({
       where: { id: projectId },
       include: this.defaultInclude,
-    });
+    })) as unknown as ProjectWithRelations | null;
   }
 
   /**
@@ -277,7 +286,7 @@ export class ProjectService {
         ...projectInclude,
       });
 
-      return projects;
+      return projects as unknown as ProjectWithRelations[];
     } catch (error) {
       throw new InternalError("Failed to fetch user projects", error);
     }

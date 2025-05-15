@@ -91,6 +91,8 @@ export interface Project {
   members: ProjectMember[];
   tasks: Task[];
   githubRepos?: GitHubRepo[];
+  rollupTime?: string | null;
+  pulseEnabled: boolean;
 }
 
 export interface ProjectWithOwner extends Project {

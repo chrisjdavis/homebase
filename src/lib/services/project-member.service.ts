@@ -34,8 +34,23 @@ type ProjectMemberPrismaResult = {
     createdAt: Date;
     updatedAt: Date;
     avatarUrl: string | null;
+    pulseEnabled: boolean;
+    rollupTime: Date | null;
   };
 };
+
+interface ProjectWithPulseAndRollup {
+  id: string;
+  name: string;
+  description: string | null;
+  status: string;
+  ownerId: string;
+  createdAt: Date;
+  updatedAt: Date;
+  avatarUrl: string | null;
+  pulseEnabled?: boolean;
+  rollupTime?: Date | string | null;
+}
 
 // Validation schemas
 const addMemberSchema = z.object({
@@ -68,6 +83,10 @@ const updateMemberSchema = z.object({
 
 export type AddMemberInput = z.infer<typeof addMemberSchema>;
 export type UpdateMemberInput = z.infer<typeof updateMemberSchema>;
+
+function isDate(val: unknown): val is Date {
+  return val instanceof Date || (typeof val === 'object' && val !== null && Object.prototype.toString.call(val) === '[object Date]');
+}
 
 export class ProjectMemberService {
   /**
@@ -140,11 +159,27 @@ export class ProjectMemberService {
         },
       });
       // Patch the project property to match the Project type
+      let createdRollupTime: string | null = null;
+      const createdRawRollupTime = (createdMember.project as ProjectWithPulseAndRollup).rollupTime;
+      if (typeof createdRawRollupTime === 'string') {
+        createdRollupTime = createdRawRollupTime;
+      } else if (createdRawRollupTime instanceof Date) {
+        createdRollupTime = createdRawRollupTime.toISOString();
+      }
       const patchedProject = {
-        ...createdMember.project,
+        id: createdMember.project.id,
+        name: createdMember.project.name,
+        description: createdMember.project.description,
+        status: createdMember.project.status,
+        ownerId: createdMember.project.ownerId,
+        createdAt: createdMember.project.createdAt,
+        updatedAt: createdMember.project.updatedAt,
+        avatarUrl: createdMember.project.avatarUrl,
         owner: { id: '', name: null, email: '', image: null },
         members: [],
         tasks: [],
+        pulseEnabled: (createdMember.project as ProjectWithPulseAndRollup).pulseEnabled ?? true,
+        rollupTime: createdRollupTime,
       };
       return { ...createdMember, project: patchedProject };
     } catch (error) {
@@ -221,11 +256,27 @@ export class ProjectMemberService {
         },
       });
       // Patch the project property to match the Project type
+      let updatedRollupTime: string | null = null;
+      const updatedRawRollupTime = (updatedMember.project as ProjectWithPulseAndRollup).rollupTime;
+      if (typeof updatedRawRollupTime === 'string') {
+        updatedRollupTime = updatedRawRollupTime;
+      } else if (updatedRawRollupTime instanceof Date) {
+        updatedRollupTime = updatedRawRollupTime.toISOString();
+      }
       const patchedProject = {
-        ...updatedMember.project,
+        id: updatedMember.project.id,
+        name: updatedMember.project.name,
+        description: updatedMember.project.description,
+        status: updatedMember.project.status,
+        ownerId: updatedMember.project.ownerId,
+        createdAt: updatedMember.project.createdAt,
+        updatedAt: updatedMember.project.updatedAt,
+        avatarUrl: updatedMember.project.avatarUrl,
         owner: { id: '', name: null, email: '', image: null },
         members: [],
         tasks: [],
+        pulseEnabled: (updatedMember.project as ProjectWithPulseAndRollup).pulseEnabled ?? true,
+        rollupTime: updatedRollupTime,
       };
       return { ...updatedMember, project: patchedProject };
     } catch (error) {
@@ -330,15 +381,33 @@ export class ProjectMemberService {
         ],
       });
       // Patch the project property to match the Project type
-      const patchedMembers = members.map((member: ProjectMemberPrismaResult) => ({
-        ...member,
-        project: {
-          ...member.project,
-          owner: { id: '', name: null, email: '', image: null },
-          members: [],
-          tasks: [],
-        },
-      })) as ProjectMemberWithRelations[];
+      const patchedMembers = members.map((member) => {
+        const project = member.project as ProjectWithPulseAndRollup;
+        let rollupTime: string | null = null;
+        if (typeof project.rollupTime === 'string') {
+          rollupTime = project.rollupTime;
+        } else if (project.rollupTime instanceof Date) {
+          rollupTime = project.rollupTime.toISOString();
+        }
+        return {
+          ...member,
+          project: {
+            id: project.id,
+            name: project.name,
+            description: project.description,
+            status: project.status,
+            ownerId: project.ownerId,
+            createdAt: project.createdAt,
+            updatedAt: project.updatedAt,
+            avatarUrl: project.avatarUrl,
+            owner: { id: '', name: null, email: '', image: null },
+            members: [],
+            tasks: [],
+            pulseEnabled: project.pulseEnabled ?? true,
+            rollupTime,
+          },
+        };
+      }) as ProjectMemberWithRelations[];
       return patchedMembers;
     } catch (error) {
       if (error instanceof APIError) throw error;
@@ -388,11 +457,27 @@ export class ProjectMemberService {
       }
 
       // Patch the project property to match the Project type
+      let memberRollupTime: string | null = null;
+      const memberRawRollupTime = (member.project as ProjectWithPulseAndRollup).rollupTime;
+      if (typeof memberRawRollupTime === 'string') {
+        memberRollupTime = memberRawRollupTime;
+      } else if (memberRawRollupTime instanceof Date) {
+        memberRollupTime = memberRawRollupTime.toISOString();
+      }
       const patchedProject = {
-        ...member.project,
+        id: member.project.id,
+        name: member.project.name,
+        description: member.project.description,
+        status: member.project.status,
+        ownerId: member.project.ownerId,
+        createdAt: member.project.createdAt,
+        updatedAt: member.project.updatedAt,
+        avatarUrl: member.project.avatarUrl,
         owner: { id: '', name: null, email: '', image: null },
         members: [],
         tasks: [],
+        pulseEnabled: (member.project as ProjectWithPulseAndRollup).pulseEnabled ?? true,
+        rollupTime: memberRollupTime,
       };
       return { ...member, project: patchedProject };
     } catch (error) {

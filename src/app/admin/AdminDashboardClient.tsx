@@ -21,7 +21,7 @@ function SeedRollupsButton() {
         const data = await res.json()
         setSuccess(`Seeded ${data.totalCreated} rollups successfully`)
       }
-    } catch (e) {
+    } catch {
       setError("Failed to seed rollups")
     } finally {
       setLoading(false)

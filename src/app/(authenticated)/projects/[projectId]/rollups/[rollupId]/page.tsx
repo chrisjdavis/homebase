@@ -26,6 +26,25 @@ export default async function RollupDetailPage({ params }: PageProps) {
     return <div className="p-6">Rollup not found.</div>;
   }
 
+  const project = await prisma.project.findUnique({
+    where: { id: rollup.projectId },
+    include: { tasks: true },
+  });
+
+  // Calculate completion percentage
+  let completionPercent = 0;
+  if (project && project.tasks.length > 0) {
+    const doneCount = project.tasks.filter((t) => t.status === 'DONE').length;
+    completionPercent = Math.round((doneCount / project.tasks.length) * 100);
+  }
+
+  // Parse commit count from summary (matches the markdown format)
+  let commitCount = 0;
+  const commitHeaderMatch = rollup.summary?.match(/## Commits \((\d+)\)/);
+  if (commitHeaderMatch) {
+    commitCount = parseInt(commitHeaderMatch[1], 10);
+  }
+
   // Parse the markdown summary into sections for custom rendering
   // We'll use regex to split the summary into sections
   const summary = rollup.summary || '';
@@ -45,6 +64,17 @@ export default async function RollupDetailPage({ params }: PageProps) {
           <CardTitle>Project Pulse for {new Date(rollup.generatedAt).toLocaleDateString()}</CardTitle>
           <div className="text-sm text-muted-foreground mt-1">
             Created by: {rollup.creator?.name || 'System'}
+          </div>
+          {/* Metrics Grid */}
+          <div className="grid grid-cols-2 gap-4 mt-4">
+            <div className="flex flex-col items-start">
+              <span className="text-xs text-muted-foreground">Project Complete</span>
+              <span className="text-lg font-semibold">{completionPercent}%</span>
+            </div>
+            <div className="flex flex-col items-start">
+              <span className="text-xs text-muted-foreground">Total Commits for that day</span>
+              <span className="text-lg font-semibold">{commitCount}</span>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-8">
