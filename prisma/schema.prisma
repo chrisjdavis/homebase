@@ -104,6 +104,7 @@ model Project {
   dailyRollups  DailyRollup[]
   rollupTime    String? // Time of day for daily rollup in HH:mm format, set by project owner
   pulseEnabled  Boolean @default(true) // Enable/disable daily rollup (Project Pulse)
+  auditLogs     AuditLog[]
 
   @@index([ownerId])
   @@index([status])
@@ -218,9 +219,11 @@ model AuditLog {
   entityType String
   entityId   String
   userId     String
+  projectId  String?
   metadata   Json?
   createdAt  DateTime @default(now())
   user       User     @relation(fields: [userId], references: [id])
+  project    Project? @relation(fields: [projectId], references: [id])
 }
 
 model Task {

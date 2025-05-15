@@ -16,6 +16,16 @@ export interface DashboardStats {
   completedTasks: number;
   upcomingDeadlines: number;
   recentActivity: DashboardActivity[];
+  /** Total commits across all user projects this week */
+  totalCommitsThisWeek: number;
+  /** Unique team members across all user projects */
+  activeTeamMembers: number;
+  /** For each project: { projectId, projectName, hasTodayRollup: boolean, pulseTime: string | null } */
+  projectPulses: Array<{ projectId: string; projectName: string; hasTodayRollup: boolean; pulseTime: string | null }>;
+  /** Number of projects with GitHub integration */
+  connectedGitHubRepos: number;
+  /** Number of outstanding team invitations */
+  pendingInvitations: number;
 }
 
 export const taskStatuses = ["OPEN", "IN_PROGRESS", "DONE"] as const;
