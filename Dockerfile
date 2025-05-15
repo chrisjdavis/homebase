@@ -43,10 +43,10 @@ RUN npm install
 COPY . .
 
 # Generate Prisma client (ensures types are available for tsc)
-RUN npx prisma generate
+RUN npx prisma generate --schema=prisma/schema.prisma
 
-# Diagnostic: List generated Prisma client types to verify they exist
-RUN ls -l node_modules/@prisma/client && ls -l node_modules/.prisma/client
+# Diagnostic: Ensure index.d.ts exists
+RUN ls -l node_modules/@prisma/client/index.d.ts
 
 # Build TypeScript to JavaScript
 RUN npx tsc
