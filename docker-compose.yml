@@ -11,7 +11,7 @@ services:
       - "3000:3000"
     restart: always
   cron:
-    image: crazymax/cron:latest
+    image: alpine:latest
     container_name: homebase-cron
     volumes:
       - ./scripts:/app/scripts
@@ -20,6 +20,12 @@ services:
     working_dir: /app
     environment:
       - NODE_ENV=production
-    command: ["crond", "-f", "-L", "/dev/stdout"]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache busybox-suid && \
+        chmod 0644 /etc/cron.d/crontab && \
+        crontab /etc/cron.d/crontab && \
+        crond -f -L /dev/stdout
     depends_on:
       - app 
