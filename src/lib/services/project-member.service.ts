@@ -381,8 +381,10 @@ export class ProjectMemberService {
         ],
       });
       // Patch the project property to match the Project type
-      const patchedMembers = members.map((member) => {
-        const project = member.project as ProjectWithPulseAndRollup;
+      // Use 'unknown' for linter compliance, then cast after patching.
+      const patchedMembers = members.map((member: unknown) => {
+        const m = member as ProjectMemberWithRelations;
+        const project = m.project as ProjectWithPulseAndRollup;
         let rollupTime: string | null = null;
         if (typeof project.rollupTime === 'string') {
           rollupTime = project.rollupTime;
@@ -390,7 +392,7 @@ export class ProjectMemberService {
           rollupTime = project.rollupTime.toISOString();
         }
         return {
-          ...member,
+          ...m,
           project: {
             id: project.id,
             name: project.name,
@@ -406,7 +408,7 @@ export class ProjectMemberService {
             pulseEnabled: project.pulseEnabled ?? true,
             rollupTime,
           },
-        };
+        } as ProjectMemberWithRelations;
       }) as ProjectMemberWithRelations[];
       return patchedMembers;
     } catch (error) {

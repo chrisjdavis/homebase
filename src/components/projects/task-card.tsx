@@ -104,6 +104,22 @@ export function TaskCard({
           >
             {task.priority}
           </Badge>
+          <Badge
+            variant="outline"
+            className={cn(
+              task.status === "OPEN" && "bg-gray-200 text-gray-700",
+              task.status === "IN_PROGRESS" && "bg-blue-200 text-blue-700",
+              task.status === "DONE" && "bg-green-200 text-green-700"
+            )}
+          >
+            {task.status === "OPEN"
+              ? "To Do"
+              : task.status === "IN_PROGRESS"
+              ? "In Progress"
+              : task.status === "DONE"
+              ? "Done"
+              : task.status}
+          </Badge>
         </div>
       </CardContent>
     </Card>

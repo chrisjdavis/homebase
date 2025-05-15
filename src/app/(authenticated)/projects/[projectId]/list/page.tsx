@@ -69,7 +69,7 @@ export default async function ProjectListPage({ params }: ProjectListPageProps) 
             <h2 className="text-xl font-semibold">Tasks</h2>
             <CreateTaskDialog
               projectId={projectId}
-              teamMembers={project.members.map((member) => member.user)}
+              teamMembers={project.members.map((member: { user: { id: string; name: string | null; email: string; image: string | null } }) => member.user)}
             />
           </div>
           <ProjectTasksSection tasks={project.tasks} projectId={projectId} />

@@ -39,6 +39,9 @@ COPY github-app-key.pem ./
 COPY package*.json ./
 RUN npm install
 
+# Generate Prisma client (ensures types are available for tsc)
+RUN npx prisma generate
+
 # Copy source code
 COPY . .
 

@@ -25,7 +25,7 @@ export async function generateDailyRollup(projectId: string, userId: string, dat
   });
 
   // Fetch commits for the day (across all project tasks)
-  const taskIds = (await prisma.task.findMany({ where: { projectId }, select: { id: true } })).map(t => t.id);
+  const taskIds = (await prisma.task.findMany({ where: { projectId }, select: { id: true } })).map((t: { id: string }) => t.id);
   const commits = await prisma.taskCommit.findMany({
     where: {
       taskId: { in: taskIds },
@@ -47,21 +47,21 @@ export async function generateDailyRollup(projectId: string, userId: string, dat
   let summary = `# Project Pulse for ${date.toISOString().slice(0, 10)}\n`;
   summary += `\n## Completed Tasks (${completedTasks.length})\n`;
   if (completedTasks.length) {
-    summary += completedTasks.map(t => `- [${t.shortId}] ${t.title}${t.assignee?.name ? ` (by ${t.assignee.name})` : ''}`).join('\n') + '\n';
+    summary += completedTasks.map((t: { shortId: string; title: string; assignee?: { name?: string | null } | null }) => `- [${t.shortId}] ${t.title}${t.assignee?.name ? ` (by ${t.assignee.name})` : ''}`).join('\n') + '\n';
   } else {
     summary += 'No tasks completed today.\n';
   }
 
   summary += `\n## Commits (${commits.length})\n`;
   if (commits.length) {
-    summary += commits.map(c => `- ${c.message} (${c.author})${c.url ? ` [view](${c.url})` : ''}`).join('\n') + '\n';
+    summary += commits.map((c: { message: string; url?: string | null; author?: string | null }) => `- ${c.message} (${c.author})${c.url ? ` [view](${c.url})` : ''}`).join('\n') + '\n';
   } else {
     summary += 'No commits today.\n';
   }
 
   summary += `\n## Comments (${comments.length})\n`;
   if (comments.length) {
-    summary += comments.map(c => `- ${c.content} (by ${c.user?.name || 'Unknown'})`).join('\n') + '\n';
+    summary += comments.map((c: { content: string; user?: { name?: string | null } | null }) => `- ${c.content} (by ${c.user?.name || 'Unknown'})`).join('\n') + '\n';
   } else {
     summary += 'No comments today.\n';
   }

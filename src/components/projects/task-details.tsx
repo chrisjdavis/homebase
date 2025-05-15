@@ -138,13 +138,13 @@ export function TaskDetails({ task, project }: TaskDetailsProps) {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "OPEN":
-        return "bg-blue-500";
+        return "bg-gray-200 text-gray-700";
       case "IN_PROGRESS":
-        return "bg-yellow-500";
+        return "bg-blue-200 text-blue-700";
       case "DONE":
-        return "bg-green-500";
+        return "bg-green-200 text-green-700";
       default:
-        return "bg-gray-500";
+        return "bg-gray-200 text-gray-700";
     }
   };
 
@@ -384,7 +384,13 @@ export function TaskDetails({ task, project }: TaskDetailsProps) {
             <div className="mt-2">
               <span className="text-sm text-muted-foreground">Status:</span>
               <Badge variant="secondary" className={getStatusColor(task.status) + " ml-2"}>
-                {task.status === "OPEN" ? "TODO" : task.status}
+                {task.status === "OPEN"
+                  ? "To Do"
+                  : task.status === "IN_PROGRESS"
+                  ? "In Progress"
+                  : task.status === "DONE"
+                  ? "Done"
+                  : task.status}
               </Badge>
             </div>
             <div>

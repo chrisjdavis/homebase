@@ -82,7 +82,7 @@ export default async function RollupDetailPage({ params }: PageProps) {
             <h2 className="text-lg font-semibold mb-2">Completed Tasks</h2>
             {completedTasks.length ? (
               <ul className="space-y-2">
-                {completedTasks.map((task, i) => (
+                {completedTasks.map((task: string, i: number) => (
                   <li key={i} className="flex items-center gap-2 bg-muted/40 rounded px-3 py-2">
                     <span className="text-green-600">✔</span>
                     <span>{task.replace(/^- /, "")}</span>
@@ -97,7 +97,7 @@ export default async function RollupDetailPage({ params }: PageProps) {
             <h2 className="text-lg font-semibold mb-2">Commits</h2>
             {commits.length ? (
               <ul className="space-y-2">
-                {commits.map((commit, i) => {
+                {commits.map((commit: string, i: number) => {
                   // Try to extract [view](url) and author
                   const match = commit.match(/\[view\]\((.*?)\)/);
                   const url = match ? match[1] : null;
@@ -130,7 +130,7 @@ export default async function RollupDetailPage({ params }: PageProps) {
             <h2 className="text-lg font-semibold mb-2">Comments</h2>
             {comments.length ? (
               <ul className="space-y-2">
-                {comments.map((comment, i) => {
+                {comments.map((comment: string, i: number) => {
                   // Try to extract author
                   const match = comment.match(/\(by (.*)\)$/);
                   const author = match ? match[1] : null;
