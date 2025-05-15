@@ -86,23 +86,23 @@
   - [x] Repository listing and selection
   - [x] Repository access validation
   - [x] Basic repository integration
-  - [ ] Branch management
+  - [ ] Branch management *(not started)*
   - [x] Webhook configuration <!-- completed 2024-06-10: URLs now set automatically based on environment variables -->
-- [ ] Issue synchronization
-  - [ ] Two-way issue sync
-  - [ ] Issue status mapping
-  - [ ] Label synchronization
-  - [ ] Milestone integration
-- [ ] Pull request integration
-  - [ ] PR creation from tasks
-  - [ ] PR status tracking
-  - [ ] PR review integration
-  - [ ] PR merge status
+- [~] Issue synchronization *(UI present, backend not implemented)*
+  - [ ] Two-way issue sync *(not started)*
+  - [ ] Issue status mapping *(not started)*
+  - [ ] Label synchronization *(not started)*
+  - [ ] Milestone integration *(not started)*
+- [~] Pull request integration *(UI present, backend not implemented)*
+  - [ ] PR creation from tasks *(not started)*
+  - [ ] PR status tracking *(not started)*
+  - [ ] PR review integration *(not started)*
+  - [ ] PR merge status *(not started)*
 - [x] Commit tracking
   - [x] Commit history display
-  - [ ] Commit linking to tasks
-  - [ ] Branch status indicators
-  - [ ] Deploy status integration
+  - [ ] Commit linking to tasks *(not started)*
+  - [ ] Branch status indicators *(not started)*
+  - [ ] Deploy status integration *(not started)*
 
 ### Stripe Integration
 - [x] Stripe account connection
@@ -118,15 +118,15 @@
   - [x] Environment configuration
 - [x] Email template system
 - [x] Transactional email setup
-- [ ] Notification preferences
+- [~] Notification preferences *(UI only, backend not implemented)*
 - [x] Email verification system
 
 ### Notification System
 - [x] In-app notification center
 - [x] Email notification system
-- [ ] Notification preferences
+- [~] Notification preferences *(UI only, backend not implemented)*
 - [x] Real-time updates
-- [ ] Notification history
+- [ ] Notification history *(not started)*
 
 ## Phase 4: Business Features
 ### Invoicing System
@@ -138,10 +138,14 @@
 
 ### EOD Summaries
 - [ ] Automated summary generation
-- [ ] Summary customization
-- [ ] Summary distribution
-- [ ] Summary history
-- [ ] Summary templates
+  - [ ] Rollups are created automatically at the time selected by the project owner
+  - [ ] Rollups are saved in a DB table
+  - [ ] Rollups are linked from a tab in the project tabbed navigation
+  - [ ] Rollups are displayed in a data table in the UI
+- [ ] Summary customization *(not started)*
+- [ ] Summary distribution *(not started)*
+- [ ] Summary history *(not started)*
+- [ ] Summary templates *(not started)*
 
 ### Dashboard
 - [x] Basic dashboard layout
@@ -151,13 +155,18 @@
 - [x] Activity feed
 - [x] Customizable widgets
 - [x] Performance metrics
+- [ ] AI-powered daily task suggestions for users
+  - [ ] Suggests tasks a user should tackle for the day
+  - [ ] Considers done, in progress, and to do tasks
+  - [ ] Lays out what should be completed and in what order
+  - [ ] Suggestions are generated and shown on the main project overview
 
 ### Reporting
 - [x] Project progress reports
 - [x] Financial reports
 - [x] Team performance reports
-- [ ] Custom report builder
-- [ ] Report scheduling
+- [ ] Custom report builder *(not started)*
+- [ ] Report scheduling *(not started)*
 
 ## Phase 5: Polish & Optimization
 ### UI/UX Refinements
@@ -178,8 +187,8 @@
 ### Testing
 - [x] Unit testing setup
 - [x] Integration testing
-- [ ] End-to-end testing
-- [ ] Performance testing
+- [ ] End-to-end testing *(not started)*
+- [ ] Performance testing *(not started)*
 - [x] Security testing
 
 ### Documentation
@@ -213,21 +222,21 @@
 
 ## Phase 7: Admin Area & App-Level Invitations
 ### Admin Area Setup
-- [ ] Create admin area route and layout (2024-06-10)
-- [ ] Implement admin-only access control (2024-06-10)
-- [ ] Add navigation for admin features (2024-06-10)
+- [x] Create admin area route and layout
+- [x] Implement admin-only access control
+- [x] Add navigation for admin features
 
 ### App-Level Invitation System
-- [ ] Design invitation data model (2024-06-10)
-- [ ] Create API endpoints for managing invitations (2024-06-10)
-- [ ] Integrate Mailgun for sending invitation emails (2024-06-10)
-- [ ] Build admin UI for inviting users (2024-06-10)
-- [ ] Implement registration flow for invitees (2024-06-10)
-- [ ] Handle invite token validation and expiration (2024-06-10)
-- [ ] Document invitation system and admin area (2024-06-10)
+- [x] Design invitation data model
+- [x] Create API endpoints for managing invitations
+- [x] Integrate Mailgun for sending invitation emails
+- [x] Build admin UI for inviting users
+- [x] Implement registration flow for invitees
+- [x] Handle invite token validation and expiration
+- [x] Document invitation system and admin area
 
 ---
-*Last Updated: 2024-06-10*
-*Status: In Progress - Phase 3 (Starting GitHub Integration)*
+*Last Updated: 2024-06-11*
+*Status: In Progress - Phase 4 (Business Features, EOD Summaries, and Advanced Reporting)*
 
 Note: The ProjectNavigation component now accepts an optional activeTab prop to allow explicit tab highlighting, used for the task details page to highlight "List". 

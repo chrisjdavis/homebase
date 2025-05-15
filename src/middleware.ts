@@ -100,7 +100,7 @@ export async function middleware(req: NextRequest) {
     response.headers.set("X-Content-Type-Options", "nosniff");
     response.headers.set(
       "Content-Security-Policy",
-      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline';"
+      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' https://homebase-bucket.sfo3.digitaloceanspaces.com;"
     );
 
     return response;
