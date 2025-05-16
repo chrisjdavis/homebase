@@ -14,7 +14,7 @@ export interface DashboardActivity {
 export interface DashboardStats {
   activeProjects: number;
   completedTasks: number;
-  upcomingDeadlines: number;
+  openTasks: number;
   recentActivity: DashboardActivity[];
   /** Total commits across all user projects this week */
   totalCommitsThisWeek: number;

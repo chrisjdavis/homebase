@@ -4,12 +4,12 @@ import { authConfig } from "@/auth.config"
 import { getDashboardStats } from "@/data/dashboard"
 
 export async function GET() {
-  const session = await getServerSession(authConfig)
+  const session = await getServerSession()
 
   if (!session?.user?.id) {
     return new NextResponse("Unauthorized", { status: 401 })
   }
 
   const stats = await getDashboardStats(session.user.id)
-  return NextResponse.json({ ...stats, serverTime: new Date().toISOString() })
+  return NextResponse.json(stats)
 } 

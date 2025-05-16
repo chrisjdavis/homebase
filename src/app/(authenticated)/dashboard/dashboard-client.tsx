@@ -104,7 +104,7 @@ export function DashboardClient({ initialStats, user }: DashboardClientProps) {
               <div className="text-sm text-muted-foreground">Completed Tasks</div>
             </div>
             <div className="text-center flex-1">
-              <div className="text-4xl font-bold text-foreground">{stats.upcomingDeadlines}</div>
+              <div className="text-4xl font-bold text-foreground">{stats.openTasks ?? 0}</div>
               <div className="text-sm text-muted-foreground">Open Tasks</div>
             </div>
             <div className="text-center flex-1">
@@ -160,29 +160,30 @@ export function DashboardClient({ initialStats, user }: DashboardClientProps) {
               <span className="font-semibold text-lg">Project Pulses</span>
             </div>
           </div>
-          {/* Server Time Display */}
-          {stats.serverTime && (
-            <div className="mb-4 text-xs text-muted-foreground text-right">
-              Server Time: {new Date(stats.serverTime).toLocaleString()}
-            </div>
-          )}
           <div className="space-y-4">
-            {stats.projectPulses.length > 0 ? (
-              <ul className="space-y-2">
-                {stats.projectPulses.map((pulse: { projectId: string; projectName: string; hasTodayRollup: boolean; pulseTime: string | null }) => (
-                  <li key={pulse.projectId} className="flex items-center gap-4">
-                    <span className="font-mono font-bold text-lg">{pulse.projectName}</span>
-                    <span className={pulse.hasTodayRollup ? 'text-green-600' : 'text-yellow-600'}>
-                      {pulse.hasTodayRollup
-                        ? <span className="flex items-center gap-1">✓ Pulse Complete <CheckCircle className="inline-block h-5 w-5 text-green-500" /></span>
-                        : <span>Scheduled for today{pulse.pulseTime ? ` at ${format12Hour(pulse.pulseTime.slice(0,5))}` : ''}</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-muted-foreground">No projects found</p>
-            )}
+            {(() => {
+              const pulses = Array.isArray(stats.projectPulses)
+                ? stats.projectPulses
+                : stats.projectPulses
+                  ? [stats.projectPulses]
+                  : [];
+              return pulses.length > 0 ? (
+                <ul className="space-y-2">
+                  {pulses.map((pulse: { projectId: string; projectName: string; hasTodayRollup: boolean; pulseTime: string | null }) => (
+                    <li key={pulse.projectId} className="flex items-center gap-4">
+                      <span className="font-mono font-bold text-lg">{pulse.projectName}</span>
+                      <span className={pulse.hasTodayRollup ? 'text-green-600' : 'text-yellow-600'}>
+                        {pulse.hasTodayRollup
+                          ? <span className="flex items-center gap-1">✓ Pulse Complete <CheckCircle className="inline-block h-5 w-5 text-green-500" /></span>
+                          : <span>Scheduled for today{pulse.pulseTime ? ` at ${format12Hour(pulse.pulseTime.slice(0,5))}` : ''}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted-foreground">No projects found</p>
+              );
+            })()}
           </div>
         </Card>
       </div>

@@ -83,8 +83,11 @@ export const authOptions: NextAuthOptions = {
             role: user.role,
             image: user.image,
           };
-        } catch (_error) {
-          return null;
+        } catch (error) {
+          if (error instanceof Error) {
+            throw error;
+          }
+          throw new Error("An unexpected error occurred");
         }
       },
     }),
@@ -169,8 +172,11 @@ export const authOptions: NextAuthOptions = {
           }
 
           return true;
-        } catch (_error) {
-          return false;
+        } catch (error) {
+          if (error instanceof Error) {
+            throw error;
+          }
+          throw new Error("An unexpected error occurred");
         }
       }
 

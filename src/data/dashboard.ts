@@ -27,53 +27,36 @@ export async function getDashboardStats(userId: string) {
   const [
     activeProjects,
     completedTasks,
-    upcomingDeadlines,
+    openTasks,
     recentActivity,
-    // New metrics below
     totalCommitsThisWeek,
+    projectPulses,
     activeTeamMembers,
-    dailyRollupStatus,
     connectedGitHubRepos,
     pendingInvitations,
   ] = await Promise.all([
-    // Get count of active projects
     prisma.project.count({
       where: {
         ownerId: userId,
         status: "active",
       },
     }),
-
-    // Get count of completed tasks this week
-    prisma.issue.count({
+    prisma.task.count({
       where: {
-        OR: [
-          { assigneeId: userId },
-          { creatorId: userId },
-        ],
-        status: "CLOSED",
+        projectId: { in: projectIds },
+        status: "DONE",
         updatedAt: {
           gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // Last 7 days
         },
       },
     }),
-
-    // Get count of upcoming deadlines
-    prisma.issue.count({
+    prisma.task.count({
       where: {
-        OR: [
-          { assigneeId: userId },
-          { creatorId: userId },
-        ],
+        projectId: { in: projectIds },
         status: "OPEN",
       },
     }),
-
-    // Get recent activity from all projects the user is a member of
     prisma.auditLog.findMany({
-      where: {
-        projectId: { in: projectIds },
-      },
       orderBy: {
         createdAt: "desc",
       },
@@ -86,9 +69,6 @@ export async function getDashboardStats(userId: string) {
         },
       },
     }),
-
-    // --- New metrics ---
-    // Total commits this week (across all user projects)
     prisma.taskCommit.count({
       where: {
         task: {
@@ -97,17 +77,6 @@ export async function getDashboardStats(userId: string) {
         createdAt: { gte: startOfWeek },
       },
     }),
-
-    // Unique team members across all user projects
-    prisma.projectMember.findMany({
-      where: {
-        projectId: { in: projectIds },
-        status: "ACTIVE",
-      },
-      select: { userId: true },
-    }),
-
-    // Daily rollup status for each project (has today rollup?)
     Promise.all(
       projects.map(async (project) => {
         const rollup = await prisma.dailyRollup.findFirst({
@@ -124,16 +93,19 @@ export async function getDashboardStats(userId: string) {
         };
       })
     ),
-
-    // Number of projects with GitHub integration
+    prisma.projectMember.findMany({
+      where: {
+        projectId: { in: projectIds },
+        status: "ACTIVE",
+      },
+      select: { userId: true },
+    }),
     prisma.project.count({
       where: {
         ownerId: userId,
         githubRepos: { some: {} },
       },
     }),
-
-    // Number of outstanding team invitations
     prisma.teamInvitation.count({
       where: {
         projectId: { in: projectIds },
@@ -142,15 +114,18 @@ export async function getDashboardStats(userId: string) {
     }),
   ]);
 
-  return {
+  const result = {
     activeProjects,
     completedTasks,
-    upcomingDeadlines,
+    openTasks,
     recentActivity,
     totalCommitsThisWeek,
-    activeTeamMembers: Array.isArray(activeTeamMembers) ? new Set(activeTeamMembers.map(m => m.userId)).size : 0,
-    projectPulses: dailyRollupStatus,
+    activeTeamMembers: Array.isArray(activeTeamMembers) && activeTeamMembers.length > 0 && 'userId' in activeTeamMembers[0]
+      ? new Set(activeTeamMembers.map((m: { userId: string }) => m.userId)).size
+      : 0,
+    projectPulses: Array.isArray(projectPulses) ? projectPulses : [],
     connectedGitHubRepos,
     pendingInvitations,
   };
+  return result;
 } 

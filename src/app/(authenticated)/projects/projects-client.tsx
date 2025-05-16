@@ -53,7 +53,11 @@ export function ProjectsClient() {
     {
       accessorKey: "description",
       header: "Description",
-      cell: ({ row }) => row.getValue("description") || "No description",
+      cell: ({ row }) => (
+        <div className="max-w-md truncate" title={row.getValue("description") || undefined}>
+          {row.getValue("description") || "No description"}
+        </div>
+      ),
     },
     {
       accessorKey: "status",

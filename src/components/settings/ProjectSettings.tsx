@@ -31,6 +31,16 @@ export function ProjectSettings({ projectId, project }: ProjectSettingsProps) {
     e.preventDefault();
     setLoading(true);
     try {
+      // Convert local time to UTC string (HH:mm)
+      let utcRollupTime = null;
+      if (pulseEnabled && rollupTime) {
+        const [hours, minutes] = rollupTime.split(":").map(Number);
+        const now = new Date();
+        now.setHours(hours, minutes, 0, 0);
+        const utcHours = now.getUTCHours().toString().padStart(2, '0');
+        const utcMinutes = now.getUTCMinutes().toString().padStart(2, '0');
+        utcRollupTime = `${utcHours}:${utcMinutes}`;
+      }
       const res = await fetch(`/api/projects/${projectId}/settings`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -39,7 +49,7 @@ export function ProjectSettings({ projectId, project }: ProjectSettingsProps) {
           description,
           status,
           pulseEnabled,
-          rollupTime: pulseEnabled ? rollupTime : null,
+          rollupTime: pulseEnabled ? utcRollupTime : null,
         }),
       });
       if (!res.ok) throw new Error('Failed to update project');
