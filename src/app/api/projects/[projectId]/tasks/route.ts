@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { TaskPriority, TaskStatus, taskTypes, taskPriorities, taskStatuses } from "@/types";
 import { authOptions } from "@/lib/auth";
+import { z } from "zod";
 
 export async function POST(
   req: Request,
@@ -29,7 +30,23 @@ export async function POST(
       return NextResponse.json({ error: "User not found" }, { status: 401 });
     }
 
-    const { title, description, priority, status, type, assigneeId, dueDate } = await req.json();
+    const rawData = await req.json();
+    const taskSchema = z.object({
+      title: z.string().min(1).max(100).transform((val) => val.trim()),
+      description: z.string().max(1000).optional().transform((val) => val?.trim()),
+      priority: z.enum(taskPriorities).optional(),
+      status: z.enum(taskStatuses).optional(),
+      type: z.enum(taskTypes).optional(),
+      assigneeId: z.string().optional(),
+      dueDate: z.string().datetime().optional(),
+    });
+    let validated;
+    try {
+      validated = taskSchema.parse(rawData);
+    } catch (err) {
+      return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+    }
+    const { title, description, priority, status, type, assigneeId, dueDate } = validated;
     console.log("[TASKS_POST] Request data:", { title, description, priority, status, type, assigneeId, dueDate });
 
     // Validate input
@@ -92,8 +109,9 @@ export async function POST(
     }
 
     // Generate the next shortId for this type in the project
+    const safeType = type || "TASK";
     const existingShortIds = await prisma.task.findMany({
-      where: { projectId, type },
+      where: { projectId, type: safeType },
       select: { shortId: true },
     });
     const numbers = existingShortIds
@@ -101,7 +119,7 @@ export async function POST(
       .map((t: { shortId: string | null }) => parseInt(t.shortId!.split('-')[1], 10))
       .filter((n: number) => !isNaN(n));
     const nextNumber = numbers.length > 0 ? Math.max(...numbers) + 1 : 1;
-    const shortId = `${type.toLowerCase()}-${nextNumber}`;
+    const shortId = `${safeType.toLowerCase()}-${nextNumber}`;
 
     console.log("[TASKS_POST] Creating task with data:", {
       shortId,
@@ -109,7 +127,7 @@ export async function POST(
       description,
       priority: priority || "MEDIUM",
       status: status || "OPEN",
-      type: type || "TASK",
+      type: safeType,
       projectId,
       assigneeId,
       creatorId: user.id,
@@ -123,7 +141,7 @@ export async function POST(
         description,
         priority: priority || "MEDIUM",
         status: status || "OPEN",
-        type: type || "TASK",
+        type: safeType,
         projectId,
         assigneeId,
         creatorId: user.id,

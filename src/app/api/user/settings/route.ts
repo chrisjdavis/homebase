@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { hash, compare } from "bcryptjs"
 import { uploadImage } from "@/lib/uploadImage"
 import { authOptions } from "@/lib/auth"
+import { z } from "zod"
 
 export async function PATCH(request: Request) {
   try {
@@ -21,6 +22,25 @@ export async function PATCH(request: Request) {
     const avatar = formData.get("avatar") as File | null
     const removeAvatar = formData.get("removeAvatar") === "true"
 
+    // Zod validation and normalization
+    const settingsSchema = z.object({
+      name: z.string().min(1).max(100).transform((val) => val.trim()),
+      email: z.string().email().transform((val) => val.trim().toLowerCase()),
+      currentPassword: z.string().min(6).max(100).optional().or(z.literal("")).transform((val) => val || undefined),
+      newPassword: z.string().min(6).max(100).optional().or(z.literal("")).transform((val) => val || undefined),
+    });
+    let validated;
+    try {
+      validated = settingsSchema.parse({ name, email, currentPassword, newPassword });
+    } catch (err) {
+      return new NextResponse("Invalid input", { status: 400 })
+    }
+    // Use validated values
+    const safeName = validated.name;
+    const safeEmail = validated.email;
+    const safeCurrentPassword = validated.currentPassword;
+    const safeNewPassword = validated.newPassword;
+
     // Get current user
     const user = await prisma.user.findUnique({
       where: { id: session.user.id },
@@ -36,11 +56,10 @@ export async function PATCH(request: Request) {
     }
 
     // Verify email is not taken
-    if (email !== user.email) {
+    if (safeEmail !== user.email) {
       const existingUser = await prisma.user.findUnique({
-        where: { email },
+        where: { email: safeEmail },
       })
-
       if (existingUser) {
         return new NextResponse("Email already taken", { status: 400 })
       }
@@ -48,12 +67,12 @@ export async function PATCH(request: Request) {
 
     // Handle password change only if both passwords are provided
     let hashedPassword: string | undefined
-    if (newPassword && currentPassword) {
-      const isValidPassword = await compare(currentPassword, user.password)
+    if (safeNewPassword && safeCurrentPassword) {
+      const isValidPassword = await compare(safeCurrentPassword, user.password)
       if (!isValidPassword) {
         return new NextResponse("Invalid current password", { status: 400 })
       }
-      hashedPassword = await hash(newPassword, 12)
+      hashedPassword = await hash(safeNewPassword, 12)
     }
 
     // Handle avatar upload or removal
@@ -73,8 +92,8 @@ export async function PATCH(request: Request) {
     const updatedUser = await prisma.user.update({
       where: { id: session.user.id },
       data: {
-        name,
-        email,
+        name: safeName,
+        email: safeEmail,
         ...(hashedPassword && { password: hashedPassword }),
         ...imageUpdate,
       },

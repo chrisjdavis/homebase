@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { getAppInvitationEmailTemplate } from "@/lib/email-templates/invitation";
 import { randomBytes } from "crypto";
+import { z } from "zod";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authConfig);
@@ -12,10 +13,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { email } = await req.json();
-  if (!email) {
-    return NextResponse.json({ error: "Email is required" }, { status: 400 });
+  const body = await req.json();
+  const emailSchema = z.object({
+    email: z.string().email().transform((val) => val.trim().toLowerCase()),
+  });
+  let validated;
+  try {
+    validated = emailSchema.parse(body);
+  } catch (err) {
+    return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
   }
+  const email = validated.email;
 
   // Check if user already exists
   const existingUser = await prisma.user.findUnique({ where: { email } });
