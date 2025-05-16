@@ -132,7 +132,7 @@ export function DashboardClient({ initialStats, user }: DashboardClientProps) {
             </div>
             <div className="text-center flex-1">
               <div className="text-4xl font-bold text-foreground">{stats.connectedGitHubRepos}</div>
-              <div className="text-sm text-muted-foreground">Connected GitHub Repos</div>
+              <div className="text-sm text-muted-foreground">Connected Repos</div>
             </div>
           </div>
         </Card>
@@ -160,6 +160,12 @@ export function DashboardClient({ initialStats, user }: DashboardClientProps) {
               <span className="font-semibold text-lg">Project Pulses</span>
             </div>
           </div>
+          {/* Server Time Display */}
+          {stats.serverTime && (
+            <div className="mb-4 text-xs text-muted-foreground text-right">
+              Server Time: {new Date(stats.serverTime).toLocaleString()}
+            </div>
+          )}
           <div className="space-y-4">
             {stats.projectPulses.length > 0 ? (
               <ul className="space-y-2">

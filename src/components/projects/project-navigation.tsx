@@ -130,7 +130,7 @@ export function ProjectNavigation({ projectId, activeTab, rollupTime, lastLogin 
             )}
           >
             <span className="relative flex items-center">
-              <item.icon className="h-4 w-4" />
+              <item.icon className="h-4 w-4 mr-2" />
               {item.label}
               {showPulseIndicator && (
                 <span className="absolute -top-1 -right-3 w-2 h-2 bg-green-500 rounded-full" />

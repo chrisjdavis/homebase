@@ -11,5 +11,5 @@ export async function GET() {
   }
 
   const stats = await getDashboardStats(session.user.id)
-  return NextResponse.json(stats)
+  return NextResponse.json({ ...stats, serverTime: new Date().toISOString() })
 } 
