@@ -84,6 +84,11 @@ export function ProjectNavigation({ projectId, activeTab, rollupTime, lastLogin 
       href: `/projects/${projectId}/board`,
       icon: Kanban,
     },
+    {
+      label: "Documents",
+      href: `/projects/${projectId}/documents`,
+      icon: FileText,
+    },
     ...(hasGitHub
       ? [
           {

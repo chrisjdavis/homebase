@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
 import { TaskPriority, TaskStatus, TaskType } from "@/types";
 import { toast } from "sonner";
 import { Calendar } from "@/components/ui/calendar";
@@ -17,6 +17,7 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import ReactDatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface Task {
   id: string;
@@ -153,141 +154,28 @@ export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: Crea
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          Add New Task
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Create New Task</DialogTitle>
-        </DialogHeader>
-        <form ref={formRef} onSubmit={onSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="title" className="text-sm font-medium">
-              Title
-            </label>
-            <Input
-              id="title"
-              name="title"
-              placeholder="Enter task title"
-              required
-            />
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="description" className="text-sm font-medium">
-              Description
-            </label>
-            <Textarea
-              id="description"
-              name="description"
-              placeholder="Enter task description"
-              rows={3}
-            />
-          </div>
-          <div className="grid grid-cols-3 gap-4">
-            <div className="space-y-2">
-              <label htmlFor="type" className="text-sm font-medium">
-                Type
-              </label>
-              <Select name="type" defaultValue="TASK">
-                <SelectTrigger>
-                  <SelectValue placeholder="Select type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="BUG">Bug</SelectItem>
-                  <SelectItem value="STORY">Story</SelectItem>
-                  <SelectItem value="TASK">Task</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="priority" className="text-sm font-medium">
-                Priority
-              </label>
-              <Select name="priority" defaultValue="MEDIUM">
-                <SelectTrigger>
-                  <SelectValue placeholder="Select priority" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="LOW">Low</SelectItem>
-                  <SelectItem value="MEDIUM">Medium</SelectItem>
-                  <SelectItem value="HIGH">High</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="status" className="text-sm font-medium">
-                Status
-              </label>
-              <Select name="status" defaultValue="OPEN">
-                <SelectTrigger>
-                  <SelectValue placeholder="Select status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="OPEN">To-do</SelectItem>
-                  <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                  <SelectItem value="DONE">Done</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="assignee" className="text-sm font-medium">
-              Assignee
-            </label>
-            <Select name="assignee">
-              <SelectTrigger>
-                <SelectValue placeholder="Select assignee" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="unassigned">Unassigned</SelectItem>
-                {teamMembers.map((member) => (
-                  <SelectItem key={member.id} value={member.id}>
-                    {member.name || member.email}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="dueDate" className="text-sm font-medium block">
-              Due Date
-            </label>
-            <ReactDatePicker
-              id="dueDate"
-              className="w-full"
-              selected={dueDate}
-              onChange={(date: Date | null) => setDueDate(date)}
-              dateFormat="PPP"
-              placeholderText="Pick a date"
-              customInput={<Input className="w-full" />}
-              isClearable
-              autoComplete="off"
-            />
-          </div>
-          {error && (
-            <div className="text-sm text-red-500">
-              {error}
-            </div>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => handleOpenChange(false)}
-              disabled={loading}
-            >
-              Cancel
+    <div className="flex gap-2">
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogTrigger asChild>
+          <Button>
+            <Plus className="h-4 w-4 mr-2" />
+            Add New Task
+          </Button>
+        </DialogTrigger>
+      </Dialog>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="outline" onClick={() => router.push(`/projects/${projectId}/tasks/generate-from-docs`)}>
+              <Sparkles className="h-4 w-4 mr-2 text-primary" />
+              Generate from Docs
             </Button>
-            <Button type="submit" disabled={loading}>
-              {loading ? "Creating..." : "Create Task"}
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </TooltipTrigger>
+          <TooltipContent>
+            <span>Generate tasks from Markdown documents using AI</span>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    </div>
   );
 } 
