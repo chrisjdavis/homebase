@@ -11,10 +11,12 @@ services:
       - "3000:3000"
     restart: always
   cron:
-    image: alpine:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: homebase-cron
     volumes:
-      - ./scripts:/app/scripts
+      - ./dist/scripts:/app/dist/scripts
       - ./crontab:/etc/cron.d/crontab
       - ./.env:/app/.env
     working_dir: /app

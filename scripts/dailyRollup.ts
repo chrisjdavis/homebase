@@ -35,7 +35,7 @@ async function main() {
 
   for (const project of projects) {
     try {
-      const rollup = await generateDailyRollup(project.id, project.ownerId);
+      const rollup = await generateDailyRollup(project.id, project.ownerId, now);
     } catch (err) {
     }
   }
