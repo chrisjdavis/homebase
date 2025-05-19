@@ -15,6 +15,8 @@ interface GitHubIntegrationProps {
 
 interface Integration {
   installationId: number;
+  accountLogin?: string;
+  accountType?: string;
   // Add other fields as needed
 }
 
@@ -184,15 +186,22 @@ export function GitHubIntegration({
                       <SelectValue placeholder="Select a GitHub connection" />
                     </SelectTrigger>
                     <SelectContent>
-                      {integrations.map((integration) => (
+                      {/* Deduplicate by installationId just in case */}
+                      {Array.from(new Map(integrations.map(i => [i.installationId, i])).values()).map((integration) => (
                         <SelectItem key={integration.installationId} value={integration.installationId.toString()}>
-                          Installation #{integration.installationId}
+                          {integration.accountLogin
+                            ? `${integration.accountType === 'Organization' ? 'Org' : 'User'}: @${integration.accountLogin}`
+                            : `Installation #${integration.installationId}`}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 ) : (
-                  <div>Installation #{integrations[0].installationId}</div>
+                  <div>
+                    {integrations[0].accountLogin
+                      ? `${integrations[0].accountType === 'Organization' ? 'Org' : 'User'}: @${integrations[0].accountLogin}`
+                      : `Installation #${integrations[0].installationId}`}
+                  </div>
                 )}
                 <div className="flex gap-2 justify-end">
                   <Button onClick={handleReuse} disabled={isLoading}>

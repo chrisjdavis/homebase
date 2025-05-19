@@ -113,6 +113,22 @@ export function RepoConnection({ projectId, repositories }: RepoConnectionProps)
     setWebhookModalRepo(null);
   };
 
+  // Fetch webhook info for a single repo
+  const fetchWebhookInfoForRepo = async (repo: GitHubRepo) => {
+    try {
+      const res = await fetch(`/api/projects/${projectId}/github/repositories/${repo.id}`);
+      const data = await res.json();
+      if (data.success && Array.isArray(data.webhooks)) {
+        const found = data.webhooks.find((w: WebhookInfo) => w.config?.url);
+        setWebhookInfo((prev) => ({ ...prev, [repo.id]: found || null }));
+      } else {
+        setWebhookInfo((prev) => ({ ...prev, [repo.id]: null }));
+      }
+    } catch {
+      setWebhookInfo((prev) => ({ ...prev, [repo.id]: null }));
+    }
+  };
+
   const handleCreateWebhook = async () => {
     setIsSubmitting(true);
     try {
@@ -127,6 +143,8 @@ export function RepoConnection({ projectId, repositories }: RepoConnectionProps)
         throw new Error(data.error || 'Failed to create webhook');
       }
       toast.success('Webhook created successfully!');
+      // Refresh webhook info for this repo
+      await fetchWebhookInfoForRepo(webhookModalRepo);
       handleCloseWebhookModal();
     } catch (error: unknown) {
       if (error instanceof Error) {

@@ -5,6 +5,9 @@ import { prisma } from "@/lib/prisma";
 import { getInstallationAccessToken } from '@/lib/services/github';
 import crypto from 'crypto';
 
+// Define a type for webhooks
+type Webhook = { config?: { url?: string } };
+
 export async function DELETE(
   request: Request,
 ) {
@@ -37,11 +40,37 @@ export async function DELETE(
       );
     }
 
-    // Delete the repository association
-    await prisma.gitHubRepository.delete({
-      where: {
-        id: repoId,
-        projectId,
+    // Get the repo from the DB
+    const repo = await prisma.gitHubRepository.findUnique({
+      where: { id: repoId },
+      include: { integration: true },
+    });
+    if (!repo || !repo.integration) {
+      return NextResponse.json({ error: "Repository not found or not integrated" }, { status: 404 });
+    }
+
+    // Remove the webhook from GitHub if it exists
+    if (repo.webhookId) {
+      const installationId = repo.integration.installationId;
+      const token = await getInstallationAccessToken(installationId);
+      if (token) {
+        const apiUrl = `https://api.github.com/repos/${repo.fullName}/hooks/${repo.webhookId}`;
+        await fetch(apiUrl, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+          },
+        });
+      }
+    }
+
+    // Clear the webhook fields in the DB
+    await prisma.gitHubRepository.update({
+      where: { id: repoId },
+      data: {
+        webhookId: null,
+        webhookSecret: null,
       },
     });
 
@@ -109,8 +138,7 @@ export async function POST(request: Request) {
     const webhookUrl = `${webhookDomain.replace(/\/$/, '')}/api/webhooks/github`;
 
     // Get installation access token
-    const installationId = repo.integration.installationId;
-    const token = await getInstallationAccessToken(installationId);
+    const token = await getInstallationAccessToken(repo.integration.installationId);
     if (!token) {
       return NextResponse.json({ error: "Failed to get GitHub installation token" }, { status: 500 });
     }
@@ -209,7 +237,20 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: error.message || 'Failed to fetch webhooks', details: error }, { status: 500 });
     }
     const webhooks = await res.json();
-    return NextResponse.json({ success: true, webhooks });
+
+    const nodeEnv = process.env.NODE_ENV;
+    let allowedWebhookUrl = '';
+    if (nodeEnv === 'production') {
+      allowedWebhookUrl = (process.env.WEBHOOK_URL_PROD || '').replace(/\/$/, '') + '/api/webhooks/github';
+    } else {
+      allowedWebhookUrl = (process.env.WEBHOOK_URL_DEV || '').replace(/\/$/, '') + '/api/webhooks/github';
+    }
+
+    const filteredWebhooks = webhooks.filter(
+      (hook: Webhook) => hook.config?.url === allowedWebhookUrl
+    );
+
+    return NextResponse.json({ success: true, webhooks: filteredWebhooks });
   } catch (error) {
     console.error("Error fetching webhooks:", error);
     return NextResponse.json({ error: "Failed to fetch webhooks" }, { status: 500 });

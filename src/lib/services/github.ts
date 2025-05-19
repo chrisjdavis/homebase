@@ -98,6 +98,28 @@ export class GitHubService {
       return false;
     }
   }
+
+  /**
+   * Fetches installation details (account login and type) for a given installationId
+   */
+  async getInstallationDetails(installationId: number): Promise<{ login: string; accountType: string }> {
+    const { data } = await this.appOctokit.rest.apps.getInstallation({
+      installation_id: installationId,
+    });
+    // Defensive: account can be null or have different shapes (User or Organization)
+    if (!data.account || typeof data.account !== 'object') {
+      return { login: 'unknown', accountType: 'unknown' };
+    }
+    // Try to get login and type, fallback to 'unknown' if not present
+    type Account = { login?: string; name?: string; type?: string };
+    const account = data.account as unknown as Account;
+    const login = account.login || account.name || 'unknown';
+    const accountType = account.type || 'unknown';
+    return {
+      login,
+      accountType,
+    };
+  }
 }
 
 const GITHUB_APP_ID = process.env.GITHUB_APP_ID!;

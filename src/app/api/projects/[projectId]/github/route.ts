@@ -42,9 +42,9 @@ export async function DELETE(
     const pathParts = new URL(request.url).pathname.split('/');
     const projectId = pathParts[3]; // projects/[projectId]
 
-    // Delete GitHub integration for the user
+    // Delete GitHub integration for the user and project only
     await prisma.gitHubIntegration.deleteMany({
-      where: { userId: session.user.id },
+      where: { userId: session.user.id, projectId },
     });
 
     // Also delete any repositories connected to this project
