@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoginSchema, LoginSchemaType } from "@/schemas";
@@ -33,6 +33,11 @@ export function LoginForm() {
     },
   });
 
+  // Clear error when form values change
+  useEffect(() => {
+    if (error) setError(null);
+  }, [form.watch(), error]);
+
   const onSubmit = form.handleSubmit(async (values: LoginSchemaType) => {
     try {
       setIsLoading(true);
@@ -48,7 +53,7 @@ export function LoginForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={onSubmit} className="space-y-4">
+      <form onSubmit={onSubmit} className="space-y-4" aria-label="Login form">
         <FormField
           control={form.control}
           name="email"
@@ -60,6 +65,7 @@ export function LoginForm() {
                   type="email"
                   placeholder="Enter your email"
                   disabled={isLoading}
+                  aria-describedby={error ? "login-error" : undefined}
                   {...field}
                 />
               </FormControl>
@@ -79,6 +85,7 @@ export function LoginForm() {
                   type="password"
                   placeholder="Enter your password"
                   disabled={isLoading}
+                  aria-describedby={error ? "login-error" : undefined}
                   {...field}
                 />
               </FormControl>
@@ -97,6 +104,7 @@ export function LoginForm() {
                   checked={field.value}
                   onCheckedChange={field.onChange}
                   disabled={isLoading}
+                  aria-label="Remember me on this device"
                 />
               </FormControl>
               <div className="space-y-1 leading-none">
@@ -107,12 +115,21 @@ export function LoginForm() {
         />
 
         {error && (
-          <div className="text-sm font-medium text-destructive">
+          <div 
+            id="login-error"
+            role="alert"
+            className="text-sm font-medium text-destructive"
+          >
             {error}
           </div>
         )}
 
-        <Button type="submit" className="w-full" disabled={isLoading}>
+        <Button 
+          type="submit" 
+          className="w-full" 
+          disabled={isLoading}
+          aria-busy={isLoading}
+        >
           {isLoading ? "Signing in..." : "Sign in"}
         </Button>
       </form>

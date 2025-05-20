@@ -98,26 +98,40 @@ export const authConfig: NextAuthOptions = {
   },
   callbacks: {
     async jwt({ token, user, trigger, session }) {
-      if (trigger === "update") {
+      if (trigger === "update" && session) {
         return { ...token, ...session };
       }
       
       if (user) {
-        token.id = (user as User).id;
-        token.role = (user as User).role;
-        token.picture = (user as User).image;
-        token.rememberMe = (user as ExtendedUser).rememberMe;
+        // Ensure all user data is copied to the token
+        return {
+          ...token,
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          picture: user.image,
+          rememberMe: (user as ExtendedUser).rememberMe,
+        };
       }
       return token;
     },
     async session({ session, token }) {
-      if (session.user) {
-        session.user.id = token.id as string;
-        (session.user as ExtendedSession['user']).role = token.role as string;
-        session.user.image = token.picture as string | null;
-        (session as ExtendedSession).rememberMe = token.rememberMe as boolean | undefined;
+      if (!token) {
+        return session;
       }
-      return session;
+
+      return {
+        ...session,
+        user: {
+          id: token.sub as string,
+          email: token.email as string,
+          name: token.name as string,
+          role: token.role as string,
+          image: token.picture as string | null,
+        },
+        rememberMe: token.rememberMe as boolean | undefined,
+      };
     },
   },
   events: {

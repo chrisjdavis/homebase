@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import {
@@ -28,31 +28,17 @@ import {
 } from '@/components/ui/select'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import * as z from 'zod'
-
-const signupSchema = z.object({
-  fullName: z.string().min(2, 'Name must be at least 2 characters'),
-  email: z.string().email('Please enter a valid email'),
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters')
-    .regex(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
-      'Password must contain at least one uppercase letter, one lowercase letter, and one number'
-    ),
-  role: z.enum(['freelancer', 'team', 'client'], {
-    required_error: 'Please select a role',
-  }),
-})
-
-type SignupValues = z.infer<typeof signupSchema>
+import { SignupSchema, SignupFormData } from '@/schemas'
+import { useAuth } from '@/hooks/use-auth'
 
 export function SignupForm() {
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const router = useRouter()
+  const { signup } = useAuth()
 
-  const form = useForm<SignupValues>({
-    resolver: zodResolver(signupSchema),
+  const form = useForm<SignupFormData>({
+    resolver: zodResolver(SignupSchema),
     defaultValues: {
       fullName: '',
       email: '',
@@ -61,14 +47,19 @@ export function SignupForm() {
     },
   })
 
-  async function onSubmit(data: SignupValues) {
-    setIsLoading(true)
+  // Clear error when form values change
+  useEffect(() => {
+    if (error) setError(null)
+  }, [form.watch(), error])
 
+  async function onSubmit(data: SignupFormData) {
     try {
-      // TODO: Implement signup logic
+      setIsLoading(true)
+      setError(null)
+      await signup(data)
       router.push('/dashboard')
     } catch (error) {
-      // Remove all console.log and console.error statements from this file.
+      setError(error instanceof Error ? error.message : 'An unexpected error occurred')
     } finally {
       setIsLoading(false)
     }
@@ -84,7 +75,7 @@ export function SignupForm() {
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" aria-label="Signup form">
             <FormField
               control={form.control}
               name="fullName"
@@ -92,7 +83,12 @@ export function SignupForm() {
                 <FormItem>
                   <FormLabel>Full Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="John Doe" {...field} />
+                    <Input 
+                      placeholder="John Doe" 
+                      {...field} 
+                      disabled={isLoading}
+                      aria-describedby={error ? "signup-error" : undefined}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -105,7 +101,13 @@ export function SignupForm() {
                 <FormItem>
                   <FormLabel>Email</FormLabel>
                   <FormControl>
-                    <Input placeholder="john@example.com" type="email" {...field} />
+                    <Input 
+                      placeholder="john@example.com" 
+                      type="email" 
+                      {...field} 
+                      disabled={isLoading}
+                      aria-describedby={error ? "signup-error" : undefined}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -118,7 +120,13 @@ export function SignupForm() {
                 <FormItem>
                   <FormLabel>Password</FormLabel>
                   <FormControl>
-                    <Input placeholder="••••••••" type="password" {...field} />
+                    <Input 
+                      placeholder="••••••••" 
+                      type="password" 
+                      {...field} 
+                      disabled={isLoading}
+                      aria-describedby={error ? "signup-error" : undefined}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -130,23 +138,43 @@ export function SignupForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>I am a...</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    defaultValue={field.value}
+                    disabled={isLoading}
+                  >
                     <FormControl>
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Select your role">
                         <SelectValue placeholder="Select your role" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="freelancer">Freelancer</SelectItem>
-                      <SelectItem value="team">Small Team</SelectItem>
-                      <SelectItem value="client">Client</SelectItem>
+                      <SelectItem value="FREELANCER">Freelancer</SelectItem>
+                      <SelectItem value="TEAM">Small Team</SelectItem>
+                      <SelectItem value="CLIENT">Client</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            
+            {error && (
+              <div 
+                id="signup-error"
+                role="alert"
+                className="text-sm font-medium text-destructive"
+              >
+                {error}
+              </div>
+            )}
+
+            <Button 
+              type="submit" 
+              className="w-full" 
+              disabled={isLoading}
+              aria-busy={isLoading}
+            >
               {isLoading ? 'Creating account...' : 'Create account'}
             </Button>
           </form>

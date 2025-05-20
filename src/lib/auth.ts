@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GitHubProvider from "next-auth/providers/github";
 import { prisma } from "@/lib/prisma";
 import { compare } from "bcryptjs";
+import { Role } from "@prisma/client";
 
 interface GitHubProfile {
   login: string;
@@ -13,26 +14,47 @@ interface GitHubProfile {
   email: string;
 }
 
-if (!process.env.NEXTAUTH_SECRET) {
-  throw new Error("Please provide process.env.NEXTAUTH_SECRET");
-}
+// Environment variable validation
+const requiredEnvVars = {
+  NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET,
+  NEXTAUTH_URL: process.env.NEXTAUTH_URL,
+  DATABASE_URL: process.env.DATABASE_URL,
+};
 
-if (!process.env.NEXTAUTH_URL) {
-  throw new Error("Please provide process.env.NEXTAUTH_URL");
-}
+Object.entries(requiredEnvVars).forEach(([key, value]) => {
+  if (!value) {
+    throw new Error(`Please provide process.env.${key}`);
+  }
+});
+
+// Session duration constants
+const SESSION_MAXAGE = 30 * 24 * 60 * 60; // 30 days
+const SESSION_UPDATEAGE = 24 * 60 * 60; // 24 hours
+const TOKEN_REFRESH_THRESHOLD = 60 * 60; // 1 hour
+
+// Error messages
+const AUTH_ERRORS = {
+  InvalidCredentials: "Invalid email or password",
+  EmailRequired: "Email is required",
+  GithubEmailRequired: "GitHub email is required",
+  UnexpectedError: "An unexpected error occurred",
+  UserNotFound: "User not found",
+  DatabaseError: "Database error occurred",
+} as const;
 
 export const authOptions: NextAuthOptions = {
   debug: process.env.NODE_ENV === "development",
   secret: process.env.NEXTAUTH_SECRET,
   session: {
     strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
-    updateAge: 24 * 60 * 60, // 24 hours
+    maxAge: SESSION_MAXAGE,
+    updateAge: SESSION_UPDATEAGE,
   },
   pages: {
     signIn: "/auth/login",
     signOut: "/auth/logout",
     error: "/auth/error",
+    verifyRequest: "/auth/verify",
   },
   providers: [
     ...(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET
@@ -42,8 +64,20 @@ export const authOptions: NextAuthOptions = {
             clientSecret: process.env.GITHUB_CLIENT_SECRET,
             authorization: {
               params: {
-                scope: "read:user user:email"
+                scope: "read:user user:email repo"
               },
+            },
+            profile(profile) {
+              if (!profile.email) {
+                throw new Error(AUTH_ERRORS.GithubEmailRequired);
+              }
+              return {
+                id: profile.id.toString(),
+                name: profile.name || profile.login,
+                email: profile.email,
+                image: profile.avatar_url,
+                role: "USER" as Role,
+              };
             },
           }),
         ]
@@ -51,43 +85,58 @@ export const authOptions: NextAuthOptions = {
     CredentialsProvider({
       name: "credentials",
       credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
+        email: { 
+          label: "Email", 
+          type: "email",
+          placeholder: "Enter your email",
+        },
+        password: { 
+          label: "Password", 
+          type: "password",
+          placeholder: "Enter your password",
+        },
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          return null;
+          throw new Error(AUTH_ERRORS.InvalidCredentials);
         }
 
         try {
           const user = await prisma.user.findUnique({
             where: {
-              email: credentials.email,
+              email: credentials.email.toLowerCase(),
+            },
+            select: {
+              id: true,
+              email: true,
+              name: true,
+              password: true,
+              role: true,
+              image: true,
+              emailVerified: true,
+              lastLogin: true,
             },
           });
 
           if (!user) {
+            console.warn(`Login attempt failed: User not found - ${credentials.email}`);
             return null;
           }
 
           const isPasswordValid = await compare(credentials.password, user.password);
 
           if (!isPasswordValid) {
+            console.warn(`Login attempt failed: Invalid password - ${credentials.email}`);
             return null;
           }
 
-          return {
-            id: user.id,
-            email: user.email,
-            name: user.name,
-            role: user.role,
-            image: user.image,
-          };
+          // Don't include sensitive data in the returned user object
+          const { password: _, emailVerified: __, lastLogin: ___, ...safeUser } = user;
+
+          return safeUser;
         } catch (error) {
-          if (error instanceof Error) {
-            throw error;
-          }
-          throw new Error("An unexpected error occurred");
+          console.error("Authorization error:", error);
+          throw new Error(AUTH_ERRORS.UnexpectedError);
         }
       },
     }),
@@ -96,29 +145,22 @@ export const authOptions: NextAuthOptions = {
     async session({ session, token }) {
       if (token && session.user) {
         session.user.id = token.sub as string;
-        session.user.role = token.role as string;
+        session.user.role = token.role as Role;
         session.user.image = token.picture as string | null;
         session.user.email = token.email as string;
         session.user.name = token.name as string;
-        
-        // Add session expiry check with buffer time
-        const sessionExpiry = new Date(token.exp as number * 1000);
-        const bufferTime = 5 * 60 * 1000; // 5 minutes buffer
-        if (sessionExpiry.getTime() - Date.now() < bufferTime) {
-          // Refresh token if close to expiry
-          token.exp = Math.floor((Date.now() + 30 * 24 * 60 * 60 * 1000) / 1000);
-        }
       }
       return session;
     },
     async jwt({ token, user, trigger, session }) {
       if (user) {
+        // Initial sign in
         token.sub = user.id;
         token.role = user.role;
         token.picture = user.image;
         token.email = user.email;
         token.name = user.name;
-        token.exp = Math.floor(Date.now() / 1000) + (30 * 24 * 60 * 60); // 30 days
+        token.exp = Math.floor(Date.now() / 1000) + SESSION_MAXAGE;
       }
 
       // Handle session updates
@@ -127,99 +169,121 @@ export const authOptions: NextAuthOptions = {
         token.name = session.user.name;
         token.email = session.user.email;
         token.role = session.user.role;
-        // Refresh token expiration on update
-        token.exp = Math.floor(Date.now() / 1000) + (30 * 24 * 60 * 60);
+        token.exp = Math.floor(Date.now() / 1000) + SESSION_MAXAGE;
       }
 
-      // Proactively refresh token if it's about to expire
+      // Refresh token if it's about to expire
       const tokenExpiry = token.exp as number;
       const timeUntilExpiry = tokenExpiry - Date.now() / 1000;
-      if (timeUntilExpiry < 60 * 60) { // Refresh if less than 1 hour remains
-        token.exp = Math.floor(Date.now() / 1000) + (30 * 24 * 60 * 60);
+      if (timeUntilExpiry < TOKEN_REFRESH_THRESHOLD) {
+        token.exp = Math.floor(Date.now() / 1000) + SESSION_MAXAGE;
       }
 
       return token;
     },
-    async signIn({ user, account, profile: _githubProfile }) {
-      if (account?.provider === "github") {
-        try {
-          const _unusedGithubProfile = _githubProfile as GitHubProfile;
+    async signIn({ user, account, profile }) {
+      try {
+        if (account?.provider === "github") {
+          const githubProfile = profile as GitHubProfile;
           
+          if (!user.email) {
+            throw new Error(AUTH_ERRORS.GithubEmailRequired);
+          }
+
           // Check if user exists
           let dbUser = await prisma.user.findUnique({
-            where: { email: user.email! },
-            include: { githubIntegrations: true },
+            where: { email: user.email },
+            select: {
+              id: true,
+              githubIntegrations: true,
+              emailVerified: true,
+            },
           });
 
           if (!dbUser) {
             // Create new user if doesn't exist
             dbUser = await prisma.user.create({
               data: {
-                email: user.email!,
-                name: user.name || user.email!.split("@")[0],
+                email: user.email,
+                name: user.name || user.email.split("@")[0],
                 password: "", // Empty password for OAuth users
                 image: user.image,
+                role: "USER",
+                emailVerified: new Date(), // OAuth users are automatically verified
               },
-              include: { githubIntegrations: true },
+              select: {
+                id: true,
+                githubIntegrations: true,
+                emailVerified: true,
+              },
             });
           }
 
-          // Update or create GitHub integration
-          if (account.access_token) {
-            // Note: We can't create a GitHub integration here because we need a projectId
-            // and installationId. These will be handled during the GitHub App installation
-            // process in the GitHub callback route.
-          }
-
           return true;
-        } catch (error) {
-          if (error instanceof Error) {
-            throw error;
-          }
-          throw new Error("An unexpected error occurred");
         }
-      }
 
-      return true;
+        return true;
+      } catch (error) {
+        console.error("Sign in error:", error);
+        return false;
+      }
     },
   },
   events: {
-    async signOut({ token: _token }) {
-      // Clear any custom session data if needed
+    async signIn({ user }) {
+      try {
+        if (user.email) {
+          await prisma.user.update({
+            where: { email: user.email },
+            data: { 
+              lastLogin: new Date(),
+            },
+          });
+        }
+      } catch (error) {
+        console.error("Error updating last login:", error);
+      }
     },
-    async session({ session: _session, token: _token }) {
-      // Log session updates for debugging
-      if (process.env.NODE_ENV === "development") {
-        // console.log("Session updated", { session, token });
+    async signOut({ token }) {
+      try {
+        if (token?.sub) {
+          // Add any necessary cleanup here
+          // For example, invalidate user sessions, clear caches, etc.
+        }
+      } catch (error) {
+        console.error("Sign out error:", error);
       }
     },
   },
   logger: {
-    error(_code, _metadata) {
-      // console.error(code, metadata);
+    error(code, metadata) {
+      console.error(`Auth error [${code}]:`, metadata);
     },
-    warn(_code) {
-      // console.warn(code);
+    warn(code) {
+      console.warn(`Auth warning [${code}]`);
     },
-    debug(_code, _metadata) {
-      // console.debug(code, metadata);
+    debug(code, metadata) {
+      if (process.env.NODE_ENV === "development") {
+        console.debug(`Auth debug [${code}]:`, metadata);
+      }
     },
   },
 };
 
+// Type augmentation for better type safety
 declare module "next-auth" {
   interface Session {
     user: {
       id: string;
       email: string;
       name: string;
-      role: string;
+      role: Role;
       image?: string | null;
     };
   }
 
   interface User {
-    role: string;
+    role: Role;
     image?: string | null;
   }
 } 

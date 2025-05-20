@@ -122,4 +122,13 @@
 - Address review comments promptly
 - Keep PRs focused and small
 - Test changes before submitting
-- Follow the checklist for new features 
+- Follow the checklist for new features
+
+# Refactoring Guidelines
+- Write the absolute minimum code required
+- No sweeping changes
+- No unrelated edits
+- Focus on just the task you're on
+- Make code precise, modular, testable
+- Don't break existing functionality
+- If user needs to do anything (e.g. Supabase/AWS config), communicate clearly 

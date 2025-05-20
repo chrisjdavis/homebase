@@ -8,7 +8,12 @@ export interface DashboardActivity {
   createdAt: Date;
   user: {
     name: string | null;
+    image: string | null;
   };
+  project: {
+    name: string;
+  };
+  details?: string;
 }
 
 export interface DashboardStats {

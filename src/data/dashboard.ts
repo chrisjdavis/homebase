@@ -1,4 +1,27 @@
 import { prisma } from "@/lib/prisma";
+import type { AuditLog } from "@prisma/client";
+
+function formatActivityDetails(activity: AuditLog & {
+  user: { name: string | null; image: string | null; };
+  project: { name: string; } | null;
+}): string {
+  const metadata = activity.metadata as Record<string, any> | null;
+  
+  switch (activity.entityType) {
+    case "TASK":
+      return metadata?.title ? `Task: ${metadata.title}` : `Task ${activity.entityId}`;
+    case "COMMENT":
+      return metadata?.content ? `Comment: ${metadata.content.substring(0, 50)}${metadata.content.length > 50 ? '...' : ''}` : 'Added a comment';
+    case "PROJECT":
+      return metadata?.name ? `Project: ${metadata.name}` : `Project ${activity.entityId}`;
+    case "DOCUMENT":
+      return metadata?.filename ? `Document: ${metadata.filename}` : `Document ${activity.entityId}`;
+    case "GITHUB":
+      return metadata?.repo ? `Repository: ${metadata.repo}` : `GitHub integration`;
+    default:
+      return `${activity.entityType}: ${activity.entityId}`;
+  }
+}
 
 export async function getDashboardStats(userId: string) {
   // Get today at midnight
@@ -57,6 +80,12 @@ export async function getDashboardStats(userId: string) {
       },
     }),
     prisma.auditLog.findMany({
+      where: {
+        OR: [
+          { projectId: { in: projectIds } },
+          { userId },
+        ],
+      },
       orderBy: {
         createdAt: "desc",
       },
@@ -65,10 +94,19 @@ export async function getDashboardStats(userId: string) {
         user: {
           select: {
             name: true,
+            image: true,
+          },
+        },
+        project: {
+          select: {
+            name: true,
           },
         },
       },
-    }),
+    }).then(activities => activities.map(activity => ({
+      ...activity,
+      details: formatActivityDetails(activity),
+    }))),
     prisma.taskCommit.count({
       where: {
         task: {
