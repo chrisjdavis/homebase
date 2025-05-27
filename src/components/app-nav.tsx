@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, FolderKanban } from "lucide-react";
+import { LayoutDashboard, FolderKanban, Settings } from "lucide-react";
+import { Session } from "next-auth";
+
+interface AppNavProps {
+  session: Session;
+}
 
 const navItems = [
   {
@@ -16,9 +21,14 @@ const navItems = [
     href: "/projects",
     icon: FolderKanban,
   },
+  {
+    title: "Settings",
+    href: "/settings",
+    icon: Settings,
+  },
 ];
 
-export function AppNav() {
+export function AppNav({ session }: AppNavProps) {
   const pathname = usePathname();
 
   return (

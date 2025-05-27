@@ -48,9 +48,10 @@ export function SignupForm() {
   })
 
   // Clear error when form values change
+  const formValues = form.watch();
   useEffect(() => {
-    if (error) setError(null)
-  }, [form.watch(), error])
+    if (error) setError(null);
+  }, [formValues, error]);
 
   async function onSubmit(data: SignupFormData) {
     try {

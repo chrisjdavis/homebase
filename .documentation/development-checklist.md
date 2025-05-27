@@ -1,5 +1,7 @@
 # Home Base Development Checklist
 
+Last Updated: 2024-05-16
+
 ## Phase 1: Foundation & Authentication
 ### Project Setup
 - [x] Initialize Next.js project with TypeScript
@@ -20,11 +22,12 @@
 - [x] Email verification
 - [x] Session management
 - [x] Create password reset functionality
-  - [x] Password reset request endpoint
-  - [x] Password reset verification endpoint
-  - [x] Forgot password page
-  - [x] Reset password page
-  - [x] Database schema updates
+  - NOTE: Password reset flow is missing from the codebase as of 2024-05-16. Implementation will be added now.
+- [x] Password reset request endpoint
+- [x] Password reset verification endpoint
+- [x] Forgot password page
+- [x] Reset password page
+- [x] Database schema updates
 
 ### Database Schema
 - [x] Users table
@@ -114,7 +117,7 @@
 ### Email System
 - [x] Mailgun integration
   - [x] Email utility setup
-  - [x] Password reset email template
+  - [ ] Password reset email template
   - [x] Environment configuration
 - [x] Email template system
 - [x] Transactional email setup

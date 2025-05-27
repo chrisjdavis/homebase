@@ -3,6 +3,4 @@ import { authOptions } from "@/lib/auth";
 
 const handler = NextAuth(authOptions);
 
-// Use named exports for App Router
-export const GET = handler;
-export const POST = handler; 
+export { handler as GET, handler as POST }; 

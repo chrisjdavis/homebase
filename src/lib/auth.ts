@@ -30,7 +30,7 @@ Object.entries(requiredEnvVars).forEach(([key, value]) => {
 // Session duration constants
 const SESSION_MAXAGE = 30 * 24 * 60 * 60; // 30 days
 const SESSION_UPDATEAGE = 24 * 60 * 60; // 24 hours
-const TOKEN_REFRESH_THRESHOLD = 60 * 60; // 1 hour
+const _TOKEN_REFRESH_THRESHOLD = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 
 // Error messages
 const AUTH_ERRORS = {
@@ -164,18 +164,12 @@ export const authOptions: NextAuthOptions = {
       }
 
       // Handle session updates
-      if (trigger === "update" && session) {
-        token.picture = session.user.image;
-        token.name = session.user.name;
-        token.email = session.user.email;
-        token.role = session.user.role;
-        token.exp = Math.floor(Date.now() / 1000) + SESSION_MAXAGE;
-      }
-
-      // Refresh token if it's about to expire
-      const tokenExpiry = token.exp as number;
-      const timeUntilExpiry = tokenExpiry - Date.now() / 1000;
-      if (timeUntilExpiry < TOKEN_REFRESH_THRESHOLD) {
+      if (trigger === "update" && session?.user) {
+        // Only update fields that exist in the session
+        if ('image' in session.user) token.picture = session.user.image;
+        if ('name' in session.user) token.name = session.user.name;
+        if ('email' in session.user) token.email = session.user.email;
+        if ('role' in session.user) token.role = session.user.role;
         token.exp = Math.floor(Date.now() / 1000) + SESSION_MAXAGE;
       }
 
@@ -184,7 +178,7 @@ export const authOptions: NextAuthOptions = {
     async signIn({ user, account, profile }) {
       try {
         if (account?.provider === "github") {
-          const githubProfile = profile as GitHubProfile;
+          const _githubProfile = profile as GitHubProfile;
           
           if (!user.email) {
             throw new Error(AUTH_ERRORS.GithubEmailRequired);

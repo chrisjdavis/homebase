@@ -35,8 +35,8 @@ export const LoginSchema = z.object({
   password: z.string()
     .min(1, "Password is required")
     .max(255, "Password is too long"),
-  rememberMe: z.boolean().default(false),
-});
+  rememberMe: z.boolean(),
+}).required();
 
 export type RegisterFormData = z.infer<typeof RegisterSchema>;
 export type LoginSchemaType = z.infer<typeof LoginSchema>;

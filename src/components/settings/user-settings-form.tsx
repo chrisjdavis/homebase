@@ -13,12 +13,14 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
-import { AvatarUpload } from "@/components/ui/avatar-upload"
 import { User } from "next-auth"
 import { useSession } from "next-auth/react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Loader2, Upload } from "lucide-react"
 
 const userSettingsSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -26,7 +28,6 @@ const userSettingsSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required").optional().or(z.literal("")),
   newPassword: z.string().min(6, "Password must be at least 6 characters").optional().or(z.literal("")),
   confirmPassword: z.string().optional().or(z.literal("")),
-  avatar: z.any().optional(),
 }).superRefine((data, ctx) => {
   // Only validate passwords if any password field is filled
   if (data.newPassword || data.currentPassword || data.confirmPassword) {
@@ -66,7 +67,8 @@ interface UserSettingsFormProps {
 export function UserSettingsForm({ user }: UserSettingsFormProps) {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
-  const [removeAvatar, setRemoveAvatar] = useState(false)
+  const [isUploading, setIsUploading] = useState(false)
+  const [imageError, setImageError] = useState(false)
   const { update } = useSession()
 
   const form = useForm<z.infer<typeof userSettingsSchema>>({
@@ -77,7 +79,6 @@ export function UserSettingsForm({ user }: UserSettingsFormProps) {
       currentPassword: "",
       newPassword: "",
       confirmPassword: "",
-      avatar: null,
     },
   })
 
@@ -87,16 +88,12 @@ export function UserSettingsForm({ user }: UserSettingsFormProps) {
       const formData = new FormData()
       formData.append("name", data.name)
       formData.append("email", data.email)
-      formData.append("removeAvatar", removeAvatar.toString())
       
       if (data.currentPassword) {
         formData.append("currentPassword", data.currentPassword)
       }
       if (data.newPassword) {
         formData.append("newPassword", data.newPassword)
-      }
-      if (data.avatar instanceof File) {
-        formData.append("avatar", data.avatar)
       }
 
       const response = await fetch("/api/user/settings", {
@@ -117,13 +114,9 @@ export function UserSettingsForm({ user }: UserSettingsFormProps) {
         ...result.user,
       })
 
-      // Force a hard refresh to ensure all components re-render with new data
-      window.location.reload()
-
       toast.success("Settings updated successfully")
       
-      // Reset form state
-      setRemoveAvatar(false)
+      // Reset password fields
       form.reset({
         ...data,
         currentPassword: "",
@@ -137,27 +130,105 @@ export function UserSettingsForm({ user }: UserSettingsFormProps) {
     }
   }
 
+  async function handleAvatarUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    // Reset error state
+    setImageError(false)
+
+    // Validate file type and size
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please upload an image file (JPEG, PNG, etc.)")
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be less than 5MB")
+      return
+    }
+
+    setIsUploading(true)
+    const formData = new FormData()
+    formData.append("avatar", file)
+
+    try {
+      const response = await fetch("/api/user/settings", {
+        method: "PATCH",
+        body: formData,
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.message || "Failed to upload avatar")
+      }
+
+      const result = await response.json()
+      await update({
+        ...user,
+        ...result.user,
+      })
+      
+      toast.success("Avatar updated successfully")
+      router.refresh()
+    } catch (error) {
+      setImageError(true)
+      toast.error(error instanceof Error ? error.message : "Failed to upload avatar")
+    } finally {
+      setIsUploading(false)
+    }
+  }
+
+  const userInitials = user.name
+    ?.split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <FormField
-          control={form.control}
-          name="avatar"
-          render={({ field: { value, onChange } }) => (
-            <FormItem>
-              <FormLabel>Profile Picture</FormLabel>
-              <FormControl>
-                <AvatarUpload
-                  value={value}
-                  onChange={onChange}
-                  currentImage={!removeAvatar ? user.image : null}
-                  onRemove={() => setRemoveAvatar(true)}
+        <div className="flex items-center gap-4">
+          <Avatar className="h-20 w-20">
+            {!imageError && user.image && (
+              <AvatarImage 
+                src={user.image} 
+                alt={user.name || ""}
+                onError={() => setImageError(true)}
+              />
+            )}
+            <AvatarFallback className="text-lg">{userInitials}</AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col gap-1">
+            <FormLabel>Profile Picture</FormLabel>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="relative"
+                disabled={isUploading}
+              >
+                <input
+                  type="file"
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  accept="image/*"
+                  onChange={handleAvatarUpload}
+                  disabled={isUploading}
                 />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+                {isUploading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Upload className="h-4 w-4" />
+                )}
+                <span className="ml-2">{isUploading ? "Uploading..." : "Upload"}</span>
+              </Button>
+            </div>
+            <FormDescription>
+              Upload a new profile picture (JPEG, PNG). Max size 5MB.
+            </FormDescription>
+          </div>
+        </div>
         
         <FormField
           control={form.control}
@@ -247,7 +318,14 @@ export function UserSettingsForm({ user }: UserSettingsFormProps) {
         </div>
 
         <Button type="submit" disabled={isLoading}>
-          {isLoading ? "Saving..." : "Save Changes"}
+          {isLoading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Saving...
+            </>
+          ) : (
+            "Save changes"
+          )}
         </Button>
       </form>
     </Form>

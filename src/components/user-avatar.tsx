@@ -1,6 +1,6 @@
 "use client";
 
-import { signOut, useSession } from "next-auth/react";
+import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -11,16 +11,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { User } from "next-auth";
 
-export function UserAvatar() {
-  const { data: session } = useSession();
+interface UserAvatarProps {
+  user: User;
+}
+
+export function UserAvatar({ user }: UserAvatarProps) {
   const router = useRouter();
   const [imageError, setImageError] = useState(false);
 
-  if (!session?.user) return null;
+  // Reset image error when user image changes
+  useEffect(() => {
+    setImageError(false);
+  }, [user.image]);
 
-  const userInitials = session.user.name
+  const userInitials = user.name
     ?.split(" ")
     .map((n) => n[0])
     .join("")
@@ -30,10 +37,10 @@ export function UserAvatar() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Avatar className="cursor-pointer">
-          {!imageError && session.user.image && (
+          {!imageError && user.image && (
             <AvatarImage 
-              src={session.user.image} 
-              alt={session.user.name || ""}
+              src={user.image}
+              alt={user.name || ""}
               onError={() => setImageError(true)}
             />
           )}
@@ -43,7 +50,7 @@ export function UserAvatar() {
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>My Account</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {(session.user.role === "ADMIN" || session.user.role === "OWNER") && (
+        {(user.role === "ADMIN" || user.role === "OWNER") && (
           <DropdownMenuItem onClick={() => router.push("/admin")}>Admin</DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={() => router.push("/profile")}>Profile</DropdownMenuItem>

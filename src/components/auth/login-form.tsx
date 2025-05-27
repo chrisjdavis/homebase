@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoginSchema, LoginSchemaType } from "@/schemas";
+import { LoginSchema, type LoginSchemaType } from "@/schemas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -34,11 +34,12 @@ export function LoginForm() {
   });
 
   // Clear error when form values change
+  const formValues = form.watch();
   useEffect(() => {
     if (error) setError(null);
-  }, [form.watch(), error]);
+  }, [formValues, error]);
 
-  const onSubmit = form.handleSubmit(async (values: LoginSchemaType) => {
+  const onSubmit: SubmitHandler<LoginSchemaType> = async (values) => {
     try {
       setIsLoading(true);
       setError(null);
@@ -49,11 +50,11 @@ export function LoginForm() {
     } finally {
       setIsLoading(false);
     }
-  });
+  };
 
   return (
     <Form {...form}>
-      <form onSubmit={onSubmit} className="space-y-4" aria-label="Login form">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" aria-label="Login form">
         <FormField
           control={form.control}
           name="email"
@@ -93,6 +94,15 @@ export function LoginForm() {
             </FormItem>
           )}
         />
+        {/* Forgot password link */}
+        <div className="flex justify-end mb-2">
+          <a
+            href="/auth/forgot"
+            className="text-sm text-blue-600 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-400 rounded"
+          >
+            Forgot password?
+          </a>
+        </div>
 
         <FormField
           control={form.control}

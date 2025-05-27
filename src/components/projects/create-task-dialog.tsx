@@ -162,6 +162,102 @@ export function CreateTaskDialog({ projectId, teamMembers, onTaskCreated }: Crea
             Add New Task
           </Button>
         </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create New Task</DialogTitle>
+          </DialogHeader>
+          <form ref={formRef} onSubmit={onSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <label htmlFor="title" className="block text-sm font-medium">Title</label>
+              <Input id="title" name="title" placeholder="Title" required maxLength={100} />
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="description" className="block text-sm font-medium">Description</label>
+              <Textarea id="description" name="description" placeholder="Description (optional)" maxLength={1000} />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label htmlFor="status" className="block text-sm font-medium">Status</label>
+                <Select name="status" defaultValue="OPEN">
+                  <SelectTrigger id="status">
+                    <SelectValue placeholder="Select status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="OPEN">Todo</SelectItem>
+                    <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
+                    <SelectItem value="DONE">Done</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="priority" className="block text-sm font-medium">Priority</label>
+                <Select name="priority" defaultValue="MEDIUM">
+                  <SelectTrigger id="priority">
+                    <SelectValue placeholder="Select priority" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="LOW">Low</SelectItem>
+                    <SelectItem value="MEDIUM">Medium</SelectItem>
+                    <SelectItem value="HIGH">High</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="type" className="block text-sm font-medium">Type</label>
+              <Select name="type" defaultValue="TASK">
+                <SelectTrigger id="type">
+                  <SelectValue placeholder="Select type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="TASK">Task</SelectItem>
+                  <SelectItem value="BUG">Bug</SelectItem>
+                  <SelectItem value="FEATURE">Feature</SelectItem>
+                  <SelectItem value="IMPROVEMENT">Improvement</SelectItem>
+                  <SelectItem value="STORY">Story</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="assignee" className="block text-sm font-medium">Assignee</label>
+              <Select name="assignee" defaultValue="unassigned">
+                <SelectTrigger id="assignee">
+                  <SelectValue placeholder="Unassigned" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="unassigned">Unassigned</SelectItem>
+                  {teamMembers?.map((member) => (
+                    <SelectItem key={member.id} value={member.id}>
+                      {member.name || member.email}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="dueDate" className="block text-sm font-medium">Due Date</label>
+              <ReactDatePicker
+                id="dueDate"
+                selected={dueDate}
+                onChange={(date: Date | null) => setDueDate(date)}
+                dateFormat="PPP"
+                placeholderText="Pick a date"
+                customInput={<Input className="w-full" />}
+                isClearable
+                autoComplete="off"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={loading}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={loading}>
+                {loading ? "Creating..." : "Create Task"}
+              </Button>
+            </div>
+            {error && <div className="text-red-500 text-sm mt-2">{error}</div>}
+          </form>
+        </DialogContent>
       </Dialog>
       <TooltipProvider>
         <Tooltip>

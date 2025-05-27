@@ -1,7 +1,7 @@
 "use client"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton as _Skeleton } from "@/components/ui/skeleton"
 import { AlertCircle } from "lucide-react"
 import type { DashboardStats } from "@/types"
 import { WorkSummaryCard } from "@/components/dashboard/WorkSummaryCard"

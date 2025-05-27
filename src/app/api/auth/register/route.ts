@@ -3,6 +3,7 @@ import { hash } from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { SignupSchema } from '@/schemas';
 import { Role } from '@prisma/client';
+import { ZodError } from 'zod';
 
 export async function POST(req: Request) {
   try {
@@ -46,9 +47,9 @@ export async function POST(req: Request) {
   } catch (error: unknown) {
     console.error('Registration error:', error);
     
-    if (error instanceof Error && error.name === 'ZodError') {
+    if (error instanceof ZodError) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: (error as any).errors },
+        { error: 'Invalid request data', details: error.errors },
         { status: 400 }
       );
     }

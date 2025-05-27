@@ -42,7 +42,7 @@ export default async function AdminLayout({
             <span className="font-bold">Admin</span>
             <div className="flex items-center gap-4">
               <Link href="/dashboard" className="text-blue-600 hover:underline text-sm font-medium">Back to App</Link>
-              <UserAvatar />
+              <UserAvatar user={session.user} />
             </div>
           </div>
         </header>

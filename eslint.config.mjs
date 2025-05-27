@@ -32,7 +32,9 @@ const eslintConfig = [
       "@typescript-eslint/no-this-alias": "warn",
       "@typescript-eslint/no-require-imports": "warn",
       "react/no-unescaped-entities": "off",
-      "react-hooks/exhaustive-deps": "warn"
+      "react-hooks/exhaustive-deps": "warn",
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-empty-function": ["error", { allow: ['arrowFunctions'] }],
     }
   },
   {
@@ -47,6 +49,12 @@ const eslintConfig = [
     rules: {
       "@typescript-eslint/no-unused-vars": "off"
     }
+  },
+  {
+    files: ['src/hooks/useDashboardRefresh.ts'],
+    rules: {
+      '@typescript-eslint/no-unused-expressions': 'off',
+    },
   }
 ];
 

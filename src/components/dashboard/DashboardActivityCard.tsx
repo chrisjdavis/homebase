@@ -3,6 +3,22 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useDashboardStore } from "@/store/dashboard-store"
 import type { DashboardActivity } from "@/types"
 import { formatDistanceToNow } from "date-fns"
+import { GitCommit, Plus, Edit, CheckCircle } from "lucide-react"
+
+function getActivityIcon(type: string) {
+  switch (type) {
+    case 'commit':
+      return <GitCommit className="h-4 w-4" />;
+    case 'task_created':
+      return <Plus className="h-4 w-4" />;
+    case 'task_updated':
+      return <Edit className="h-4 w-4" />;
+    case 'task_completed':
+      return <CheckCircle className="h-4 w-4" />;
+    default:
+      return null;
+  }
+}
 
 function ActivityList() {
   const { stats, isLoading, error } = useDashboardStore()
@@ -22,22 +38,36 @@ function ActivityList() {
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 space-y-1">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-medium leading-none">
-                {item.user?.name || 'Unknown user'}
+            <div className="flex items-center gap-2">
+              <span className="text-muted-foreground">
+                {getActivityIcon(item.type)}
+              </span>
+              <p className="text-sm font-medium">
+                {item.type === 'commit' ? (
+                  <a
+                    href={item.metadata?.commitUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline"
+                  >
+                    {item.title}
+                  </a>
+                ) : (
+                  item.title
+                )}
               </p>
               <p className="text-xs text-muted-foreground">
-                {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
+                {formatDistanceToNow(new Date(item.timestamp), { addSuffix: true })}
               </p>
             </div>
-            <p className="text-sm text-muted-foreground">
-              {item.action} in {item.project.name}
-            </p>
-            {item.details && (
-              <p className="text-sm text-muted-foreground mt-1">
-                {item.details}
+            {item.description && (
+              <p className="text-sm text-muted-foreground">
+                {item.description}
               </p>
             )}
+            <p className="text-sm text-muted-foreground">
+              in {item.project.name}
+            </p>
           </div>
         </li>
       ))}

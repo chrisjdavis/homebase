@@ -22,18 +22,18 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Plus } from "lucide-react"
+import { Plus, Upload, Loader2 } from "lucide-react"
 import { toast } from "sonner"
-import { AvatarUpload } from "@/components/ui/avatar-upload"
 import { useQueryClient } from "@tanstack/react-query"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 const projectSchema = z.object({
   name: z.string().min(1, "Project name is required"),
   description: z.string().optional(),
-  avatar: z.any().optional(), // We'll validate this on the server
 })
 
 type ProjectFormValues = z.infer<typeof projectSchema>
@@ -43,13 +43,15 @@ export function CreateProjectDialog() {
   const queryClient = useQueryClient()
   const [open, setOpen] = React.useState(false)
   const [isLoading, setIsLoading] = React.useState(false)
+  const [isUploading, setIsUploading] = React.useState(false)
+  const [imageError, setImageError] = React.useState(false)
+  const [projectAvatar, setProjectAvatar] = React.useState<File | null>(null)
 
   const form = useForm<ProjectFormValues>({
     resolver: zodResolver(projectSchema),
     defaultValues: {
       name: "",
       description: "",
-      avatar: null,
     },
   })
 
@@ -61,8 +63,8 @@ export function CreateProjectDialog() {
       if (data.description) {
         formData.append("description", data.description)
       }
-      if (data.avatar instanceof File) {
-        formData.append("avatar", data.avatar)
+      if (projectAvatar) {
+        formData.append("avatar", projectAvatar)
       }
 
       const response = await fetch("/api/projects", {
@@ -82,11 +84,33 @@ export function CreateProjectDialog() {
       router.push(`/projects/${project.id}`)
       setOpen(false)
       form.reset()
+      setProjectAvatar(null)
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to create project")
     } finally {
       setIsLoading(false)
     }
+  }
+
+  function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    // Reset error state
+    setImageError(false)
+
+    // Validate file type and size
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please upload an image file (JPEG, PNG, etc.)")
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be less than 5MB")
+      return
+    }
+
+    setProjectAvatar(file)
   }
 
   return (
@@ -106,22 +130,38 @@ export function CreateProjectDialog() {
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="avatar"
-              render={({ field: { value, onChange } }) => (
-                <FormItem>
-                  <FormLabel>Avatar</FormLabel>
-                  <FormControl>
-                    <AvatarUpload
-                      value={value}
-                      onChange={onChange}
+            <div className="flex items-center gap-4">
+              <Avatar className="h-20 w-20">
+                <AvatarFallback>
+                  <Upload className="h-8 w-8 text-muted-foreground" />
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col gap-1">
+                <FormLabel>Project Avatar</FormLabel>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="relative"
+                    disabled={isUploading}
+                  >
+                    <input
+                      type="file"
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      accept="image/*"
+                      onChange={handleAvatarChange}
+                      disabled={isUploading}
                     />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                    <Upload className="h-4 w-4" />
+                    <span className="ml-2">Upload</span>
+                  </Button>
+                </div>
+                <FormDescription>
+                  Upload a project avatar (JPEG, PNG). Max size 5MB.
+                </FormDescription>
+              </div>
+            </div>
             <FormField
               control={form.control}
               name="name"
@@ -154,7 +194,14 @@ export function CreateProjectDialog() {
             />
             <DialogFooter>
               <Button type="submit" disabled={isLoading}>
-                {isLoading ? "Creating..." : "Create Project"}
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Creating...
+                  </>
+                ) : (
+                  "Create Project"
+                )}
               </Button>
             </DialogFooter>
           </form>

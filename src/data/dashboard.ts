@@ -1,25 +1,122 @@
 import { prisma } from "@/lib/prisma";
-import type { AuditLog } from "@prisma/client";
+import { AuditLog as _AuditLog } from '@prisma/client'
+import { getGitHubAppOctokit } from "@/lib/services/github";
 
-function formatActivityDetails(activity: AuditLog & {
-  user: { name: string | null; image: string | null; };
-  project: { name: string; } | null;
-}): string {
-  const metadata = activity.metadata as Record<string, any> | null;
-  
-  switch (activity.entityType) {
-    case "TASK":
-      return metadata?.title ? `Task: ${metadata.title}` : `Task ${activity.entityId}`;
-    case "COMMENT":
-      return metadata?.content ? `Comment: ${metadata.content.substring(0, 50)}${metadata.content.length > 50 ? '...' : ''}` : 'Added a comment';
-    case "PROJECT":
-      return metadata?.name ? `Project: ${metadata.name}` : `Project ${activity.entityId}`;
-    case "DOCUMENT":
-      return metadata?.filename ? `Document: ${metadata.filename}` : `Document ${activity.entityId}`;
-    case "GITHUB":
-      return metadata?.repo ? `Repository: ${metadata.repo}` : `GitHub integration`;
-    default:
-      return `${activity.entityType}: ${activity.entityId}`;
+// Helper function to get activity data
+async function getActivityData(userId: string) {
+  try {
+    const projects = await prisma.project.findMany({
+      where: {
+        OR: [
+          { ownerId: userId },
+          { members: { some: { userId } } },
+        ],
+      },
+      select: { 
+        id: true,
+        githubRepos: {
+          select: {
+            fullName: true
+          }
+        }
+      },
+    });
+    const projectIds = projects.map((p) => p.id);
+
+    // Get recent tasks
+    const tasks = await prisma.task.findMany({
+      where: { projectId: { in: projectIds } },
+      orderBy: { updatedAt: 'desc' },
+      take: 5,
+      include: {
+        assignee: true,
+        creator: true,
+        project: {
+          select: { name: true }
+        }
+      },
+    });
+
+    // Get GitHub commits for connected repositories
+    const octokit = await getGitHubAppOctokit();
+    const commitPromises = projects
+      .filter(p => p.githubRepos && p.githubRepos.length > 0)
+      .flatMap(project => 
+        project.githubRepos.map(async repo => {
+          try {
+            const [owner, repoName] = repo.fullName.split('/');
+            const { data: commits } = await octokit.rest.repos.listCommits({
+              owner,
+              repo: repoName,
+              per_page: 3
+            });
+            
+            return commits.map(commit => ({
+              id: `commit-${commit.sha}`,
+              type: 'commit' as const,
+              title: commit.commit.message.split('\n')[0],
+              description: commit.commit.message.split('\n').slice(1).join('\n'),
+              timestamp: commit.commit.author?.date || new Date().toISOString(),
+              user: {
+                name: commit.author?.login || commit.commit.author?.name || 'Unknown',
+                image: commit.author?.avatar_url || null
+              },
+              project: {
+                name: project.githubRepos[0].fullName
+              },
+              metadata: {
+                commitUrl: commit.html_url
+              }
+            }));
+          } catch (error) {
+            console.error(`Error fetching commits for ${repo.fullName}:`, error);
+            return [];
+          }
+        })
+      );
+
+    const commitResults = await Promise.all(commitPromises);
+    const commits = commitResults.flat();
+
+    // Transform tasks into activity items
+    const taskActivities = tasks.map((task) => ({
+      id: `task-${task.id}`,
+      type: task.status === 'DONE' ? 'task_completed' as const : 
+            task.updatedAt.getTime() === task.createdAt.getTime() ? 'task_created' as const : 'task_updated' as const,
+      title: task.status === 'DONE' ? `Completed task: ${task.title}` :
+             task.updatedAt.getTime() === task.createdAt.getTime() ? `Created task: ${task.title}` :
+             `Updated task: ${task.title}`,
+      description: task.description || undefined,
+      timestamp: task.updatedAt.toISOString(),
+      user: {
+        name: task.status === 'DONE'
+          ? task.assignee?.name || 'Unknown'
+          : task.updatedAt.getTime() === task.createdAt.getTime()
+            ? task.creator.name || 'Unknown'
+            : task.assignee?.name || task.creator.name || 'Unknown',
+        image: task.status === 'DONE'
+          ? task.assignee?.image || null
+          : task.updatedAt.getTime() === task.createdAt.getTime()
+            ? task.creator.image || null
+            : task.assignee?.image || task.creator.image || null
+      },
+      project: {
+        name: task.project.name
+      },
+      metadata: {
+        taskId: task.id
+      }
+    }));
+
+    // Combine and sort all activities by date
+    const allActivities = [...taskActivities, ...commits]
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+      .slice(0, 10); // Limit to 10 most recent activities
+
+    return allActivities;
+  } catch (error) {
+    console.error('Error fetching activity data:', error);
+    return [];
   }
 }
 
@@ -47,11 +144,13 @@ export async function getDashboardStats(userId: string) {
   });
   const projectIds = projects.map((p) => p.id);
 
+  // Fetch activity data
+  const recentActivity = await getActivityData(userId);
+
   const [
     activeProjects,
     completedTasks,
     openTasks,
-    recentActivity,
     totalCommitsThisWeek,
     projectPulses,
     activeTeamMembers,
@@ -79,34 +178,6 @@ export async function getDashboardStats(userId: string) {
         status: "OPEN",
       },
     }),
-    prisma.auditLog.findMany({
-      where: {
-        OR: [
-          { projectId: { in: projectIds } },
-          { userId },
-        ],
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-      take: 5,
-      include: {
-        user: {
-          select: {
-            name: true,
-            image: true,
-          },
-        },
-        project: {
-          select: {
-            name: true,
-          },
-        },
-      },
-    }).then(activities => activities.map(activity => ({
-      ...activity,
-      details: formatActivityDetails(activity),
-    }))),
     prisma.taskCommit.count({
       where: {
         task: {

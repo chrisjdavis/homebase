@@ -2,10 +2,10 @@ import { type Prisma } from "@prisma/client";
 
 export interface DashboardActivity {
   id: string;
-  action: string;
-  entityType: string;
-  entityId: string;
-  createdAt: Date;
+  type: 'commit' | 'task_created' | 'task_updated' | 'task_completed';
+  title: string;
+  description?: string;
+  timestamp: string;
   user: {
     name: string | null;
     image: string | null;
@@ -13,7 +13,10 @@ export interface DashboardActivity {
   project: {
     name: string;
   };
-  details?: string;
+  metadata?: {
+    commitUrl?: string;
+    taskId?: string;
+  };
 }
 
 export interface DashboardStats {

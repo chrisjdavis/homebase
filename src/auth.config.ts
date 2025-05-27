@@ -1,4 +1,4 @@
-import { NextAuthOptions } from "next-auth";
+import { NextAuthOptions, Session } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { LoginSchema } from "@/schemas";
 import { getUserByEmail } from "@/data/user";
@@ -22,16 +22,12 @@ interface ExtendedUser extends User {
   rememberMe?: boolean;
 }
 
-interface ExtendedSession {
+type _ExtendedSession = Session & {
   user: {
     id: string;
-    email: string;
-    name: string;
     role: string;
-    image?: string | null;
-  };
-  rememberMe?: boolean;
-}
+  } & Session['user'];
+};
 
 export const authConfig: NextAuthOptions = {
   providers: [

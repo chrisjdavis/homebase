@@ -61,6 +61,7 @@ model User {
   appInvitations     AppInvitation[]     @relation("AppInviter")
   createdDailyRollups DailyRollup[]        @relation("CreatedDailyRollups")
   uploadedDocuments  ProjectDocument[]     @relation("UploadedDocuments")
+  passwordResetTokens PasswordResetToken[]
 }
 
 model VerificationToken {
@@ -362,4 +363,16 @@ model ProjectDocument {
   uploadedBy   User     @relation("UploadedDocuments", fields: [uploadedById], references: [id], onDelete: Cascade)
 
   @@index([projectId])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expires   DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expires])
 }
