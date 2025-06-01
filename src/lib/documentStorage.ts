@@ -111,9 +111,12 @@ export async function deleteDocument({
     const filePath = path.join(LOCAL_BASE, projectId, 'documents', filename);
     try {
       await fs.unlink(filePath);
-    } catch (err: any) {
-      if (err.code !== 'ENOENT') throw err;
-      // Ignore file not found
+    } catch (err: unknown) {
+      if (typeof err === 'object' && err !== null && 'code' in err && (err as { code?: string }).code === 'ENOENT') {
+        // Ignore file not found
+      } else {
+        throw err;
+      }
     }
   }
 } 

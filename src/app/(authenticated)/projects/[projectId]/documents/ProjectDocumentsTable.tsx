@@ -22,7 +22,7 @@ export function ProjectDocumentsTable({ documents }: { documents: ProjectDocumen
       const res = await fetch(`/api/projects/${projectId}/documents/${docId}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Failed to delete document");
       router.refresh();
-    } catch (err) {
+    } catch (_) {
       alert("Error deleting document");
     }
   }
