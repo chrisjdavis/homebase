@@ -3,7 +3,7 @@ import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 
 // For DigitalOcean Spaces (S3-compatible)
-import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 
 const USE_SPACES = process.env.NODE_ENV === 'production' && !!process.env.DO_SPACES_KEY;
 
@@ -89,5 +89,31 @@ export function getDocumentUrl({ projectId, filename }: { projectId: string; fil
     return `${process.env.DO_SPACES_PUBLIC_URL}/projects/${projectId}/documents/${filename}`;
   } else {
     return `/uploads/projects/${projectId}/documents/${filename}`;
+  }
+}
+
+export async function deleteDocument({
+  projectId,
+  filename,
+}: {
+  projectId: string;
+  filename: string;
+}): Promise<void> {
+  if (USE_SPACES && s3) {
+    const key = `projects/${projectId}/documents/${filename}`;
+    await s3.send(
+      new DeleteObjectCommand({
+        Bucket: BUCKET,
+        Key: key,
+      })
+    );
+  } else {
+    const filePath = path.join(LOCAL_BASE, projectId, 'documents', filename);
+    try {
+      await fs.unlink(filePath);
+    } catch (err: any) {
+      if (err.code !== 'ENOENT') throw err;
+      // Ignore file not found
+    }
   }
 } 

@@ -2,6 +2,7 @@
 import { DataTable } from "@/components/ui/data-table";
 import { format } from "date-fns";
 import React from "react";
+import { useRouter } from "next/navigation";
 
 export type ProjectDocument = {
   id: string;
@@ -14,6 +15,17 @@ export type ProjectDocument = {
 };
 
 export function ProjectDocumentsTable({ documents }: { documents: ProjectDocument[] }) {
+  const router = useRouter();
+  async function handleDelete(projectId: string, docId: string) {
+    if (!confirm("Are you sure you want to delete this document? This action cannot be undone.")) return;
+    try {
+      const res = await fetch(`/api/projects/${projectId}/documents/${docId}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Failed to delete document");
+      router.refresh();
+    } catch (err) {
+      alert("Error deleting document");
+    }
+  }
   const columns = [
     {
       accessorKey: "originalName",
@@ -46,6 +58,12 @@ export function ProjectDocumentsTable({ documents }: { documents: ProjectDocumen
           >
             View Document
           </a>
+          <button
+            className="text-red-600 hover:underline"
+            onClick={() => handleDelete(row.original.uploadedBy.id, row.original.id)}
+          >
+            Delete
+          </button>
         </div>
       ),
     },
